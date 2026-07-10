@@ -1,0 +1,131 @@
+default:
+all_set:
+  metrics:
+    mysql.stmt.errors:
+      enabled: true
+    mysql.stmt.exec_count:
+      enabled: true
+    mysql.stmt.lock_time:
+      enabled: true
+    mysql.stmt.max_total_memory:
+      enabled: true
+    mysql.stmt.no_good_index_used:
+      enabled: true
+    mysql.stmt.no_index_used:
+      enabled: true
+    mysql.stmt.p95:
+      enabled: true
+    mysql.stmt.p99:
+      enabled: true
+    mysql.stmt.rows_affected:
+      enabled: true
+    mysql.stmt.rows_examined:
+      enabled: true
+    mysql.stmt.rows_sent:
+      enabled: true
+    mysql.stmt.run_time:
+      enabled: true
+    mysql.stmt.select_full_join:
+      enabled: true
+    mysql.stmt.select_full_range_join:
+      enabled: true
+    mysql.stmt.select_range:
+      enabled: true
+    mysql.stmt.select_range_check:
+      enabled: true
+    mysql.stmt.select_scan:
+      enabled: true
+    mysql.stmt.sort_merge_passes:
+      enabled: true
+    mysql.stmt.sort_range:
+      enabled: true
+    mysql.stmt.sort_rows:
+      enabled: true
+    mysql.stmt.sort_scan:
+      enabled: true
+    mysql.stmt.tmp_disk_tables:
+      enabled: true
+    mysql.stmt.tmp_tables:
+      enabled: true
+    mysql.stmt.warnings:
+      enabled: true
+  resource_attributes:
+    db.system:
+      enabled: true
+    db.system.name:
+      enabled: true
+none_set:
+  metrics:
+    mysql.stmt.errors:
+      enabled: false
+    mysql.stmt.exec_count:
+      enabled: false
+    mysql.stmt.lock_time:
+      enabled: false
+    mysql.stmt.max_total_memory:
+      enabled: false
+    mysql.stmt.no_good_index_used:
+      enabled: false
+    mysql.stmt.no_index_used:
+      enabled: false
+    mysql.stmt.p95:
+      enabled: false
+    mysql.stmt.p99:
+      enabled: false
+    mysql.stmt.rows_affected:
+      enabled: false
+    mysql.stmt.rows_examined:
+      enabled: false
+    mysql.stmt.rows_sent:
+      enabled: false
+    mysql.stmt.run_time:
+      enabled: false
+    mysql.stmt.select_full_join:
+      enabled: false
+    mysql.stmt.select_full_range_join:
+      enabled: false
+    mysql.stmt.select_range:
+      enabled: false
+    mysql.stmt.select_range_check:
+      enabled: false
+    mysql.stmt.select_scan:
+      enabled: false
+    mysql.stmt.sort_merge_passes:
+      enabled: false
+    mysql.stmt.sort_range:
+      enabled: false
+    mysql.stmt.sort_rows:
+      enabled: false
+    mysql.stmt.sort_scan:
+      enabled: false
+    mysql.stmt.tmp_disk_tables:
+      enabled: false
+    mysql.stmt.tmp_tables:
+      enabled: false
+    mysql.stmt.warnings:
+      enabled: false
+  resource_attributes:
+    db.system:
+      enabled: false
+    db.system.name:
+      enabled: false
+filter_set_include:
+  resource_attributes:
+    db.system:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    db.system.name:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+filter_set_exclude:
+  resource_attributes:
+    db.system:
+      enabled: true
+      metrics_exclude:
+        - strict: "db.system-val"
+    db.system.name:
+      enabled: true
+      metrics_exclude:
+        - strict: "db.system.name-val"
