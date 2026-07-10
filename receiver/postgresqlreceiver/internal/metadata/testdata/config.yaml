@@ -1,0 +1,103 @@
+default:
+all_set:
+  metrics:
+    postgresql.stmt.blk_read_time:
+      enabled: true
+    postgresql.stmt.blk_write_time:
+      enabled: true
+    postgresql.stmt.calls:
+      enabled: true
+    postgresql.stmt.max_exec_time:
+      enabled: true
+    postgresql.stmt.mean_exec_time:
+      enabled: true
+    postgresql.stmt.min_exec_time:
+      enabled: true
+    postgresql.stmt.rows:
+      enabled: true
+    postgresql.stmt.shared_blks_dirtied:
+      enabled: true
+    postgresql.stmt.shared_blks_hit:
+      enabled: true
+    postgresql.stmt.shared_blks_read:
+      enabled: true
+    postgresql.stmt.shared_blks_written:
+      enabled: true
+    postgresql.stmt.stddev_exec_time:
+      enabled: true
+    postgresql.stmt.temp_blks_read:
+      enabled: true
+    postgresql.stmt.temp_blks_written:
+      enabled: true
+    postgresql.stmt.total_exec_time:
+      enabled: true
+    postgresql.stmt.wal_bytes:
+      enabled: true
+    postgresql.stmt.wal_records:
+      enabled: true
+  resource_attributes:
+    db.system:
+      enabled: true
+    db.system.name:
+      enabled: true
+none_set:
+  metrics:
+    postgresql.stmt.blk_read_time:
+      enabled: false
+    postgresql.stmt.blk_write_time:
+      enabled: false
+    postgresql.stmt.calls:
+      enabled: false
+    postgresql.stmt.max_exec_time:
+      enabled: false
+    postgresql.stmt.mean_exec_time:
+      enabled: false
+    postgresql.stmt.min_exec_time:
+      enabled: false
+    postgresql.stmt.rows:
+      enabled: false
+    postgresql.stmt.shared_blks_dirtied:
+      enabled: false
+    postgresql.stmt.shared_blks_hit:
+      enabled: false
+    postgresql.stmt.shared_blks_read:
+      enabled: false
+    postgresql.stmt.shared_blks_written:
+      enabled: false
+    postgresql.stmt.stddev_exec_time:
+      enabled: false
+    postgresql.stmt.temp_blks_read:
+      enabled: false
+    postgresql.stmt.temp_blks_written:
+      enabled: false
+    postgresql.stmt.total_exec_time:
+      enabled: false
+    postgresql.stmt.wal_bytes:
+      enabled: false
+    postgresql.stmt.wal_records:
+      enabled: false
+  resource_attributes:
+    db.system:
+      enabled: false
+    db.system.name:
+      enabled: false
+filter_set_include:
+  resource_attributes:
+    db.system:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    db.system.name:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+filter_set_exclude:
+  resource_attributes:
+    db.system:
+      enabled: true
+      metrics_exclude:
+        - strict: "db.system-val"
+    db.system.name:
+      enabled: true
+      metrics_exclude:
+        - strict: "db.system.name-val"
