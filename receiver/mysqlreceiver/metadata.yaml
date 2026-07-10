@@ -1,0 +1,268 @@
+type: mysql
+display_name: QueryComment MySQL Receiver
+scope_name: github.com/querycomment/collector
+status:
+  class: receiver
+  stability:
+    beta: [metrics]
+  distributions: [querycomment]
+  codeowners:
+    active: [querycomment]
+reaggregation_enabled: false
+resource_attributes:
+  db.system:
+    enabled: true
+    description: The database system.
+    type: string
+  db.system.name:
+    enabled: true
+    description: The database system name.
+    type: string
+attributes:
+  query_id:
+    description: The query identifier.
+    type: string
+    requirement_level: required
+  query_text:
+    description: The normalized query text.
+    type: string
+    requirement_level: required
+  schema_name:
+    description: The database schema name.
+    type: string
+    requirement_level: required
+metrics:
+  mysql.stmt.errors:
+    enabled: true
+    description: Total errors produced by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.exec_count:
+    enabled: true
+    description: Number of times the statement was executed.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.lock_time:
+    enabled: true
+    description: Total time spent waiting for statement locks.
+    unit: ns
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.max_total_memory:
+    enabled: true
+    description: Maximum total memory used by the statement during execution.
+    unit: By
+    gauge:
+      value_type: int
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.no_good_index_used:
+    enabled: true
+    description: Total executions for which no good index was found.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.no_index_used:
+    enabled: true
+    description: Total executions that did not use an index.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.p95:
+    enabled: true
+    description: Approximate 95th percentile statement latency.
+    unit: ms
+    gauge:
+      value_type: double
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.p99:
+    enabled: true
+    description: Approximate 99th percentile statement latency.
+    unit: ms
+    gauge:
+      value_type: double
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.rows_affected:
+    enabled: true
+    description: Total rows affected by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.rows_examined:
+    enabled: true
+    description: Total rows examined by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.rows_sent:
+    enabled: true
+    description: Total rows returned by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.run_time:
+    enabled: true
+    description: Total time spent executing the statement.
+    unit: ns
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.select_full_join:
+    enabled: true
+    description: Total full joins performed without indexes.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.select_full_range_join:
+    enabled: true
+    description: Total joins that used a range search on a reference table.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.select_range:
+    enabled: true
+    description: Total joins that used ranges on the first table.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.select_range_check:
+    enabled: true
+    description: Total joins without keys that checked key usage after each row.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.select_scan:
+    enabled: true
+    description: Total joins that performed a full scan of the first table.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.sort_merge_passes:
+    enabled: true
+    description: Total sort merge passes performed by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.sort_range:
+    enabled: true
+    description: Total sorts performed using ranges.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.sort_rows:
+    enabled: true
+    description: Total rows sorted by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.sort_scan:
+    enabled: true
+    description: Total sorts performed by scanning a table.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.tmp_disk_tables:
+    enabled: true
+    description: Total internal on-disk temporary tables created by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.tmp_tables:
+    enabled: true
+    description: Total internal temporary tables created by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
+  mysql.stmt.warnings:
+    enabled: true
+    description: Total warnings produced by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: [query_id, query_text, schema_name]
+    stability: development
