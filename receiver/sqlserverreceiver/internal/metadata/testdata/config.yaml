@@ -1,0 +1,79 @@
+default:
+all_set:
+  metrics:
+    azuresql.stmt.avg_elapsed_time_ms:
+      enabled: true
+    azuresql.stmt.execution_count:
+      enabled: true
+    azuresql.stmt.last_elapsed_time_ms:
+      enabled: true
+    azuresql.stmt.max_elapsed_time_ms:
+      enabled: true
+    azuresql.stmt.min_elapsed_time_ms:
+      enabled: true
+    azuresql.stmt.total_elapsed_time_ms:
+      enabled: true
+    azuresql.stmt.total_logical_reads:
+      enabled: true
+    azuresql.stmt.total_logical_writes:
+      enabled: true
+    azuresql.stmt.total_physical_reads:
+      enabled: true
+    azuresql.stmt.total_rows:
+      enabled: true
+    azuresql.stmt.total_worker_time_ms:
+      enabled: true
+  resource_attributes:
+    db.system:
+      enabled: true
+    db.system.name:
+      enabled: true
+none_set:
+  metrics:
+    azuresql.stmt.avg_elapsed_time_ms:
+      enabled: false
+    azuresql.stmt.execution_count:
+      enabled: false
+    azuresql.stmt.last_elapsed_time_ms:
+      enabled: false
+    azuresql.stmt.max_elapsed_time_ms:
+      enabled: false
+    azuresql.stmt.min_elapsed_time_ms:
+      enabled: false
+    azuresql.stmt.total_elapsed_time_ms:
+      enabled: false
+    azuresql.stmt.total_logical_reads:
+      enabled: false
+    azuresql.stmt.total_logical_writes:
+      enabled: false
+    azuresql.stmt.total_physical_reads:
+      enabled: false
+    azuresql.stmt.total_rows:
+      enabled: false
+    azuresql.stmt.total_worker_time_ms:
+      enabled: false
+  resource_attributes:
+    db.system:
+      enabled: false
+    db.system.name:
+      enabled: false
+filter_set_include:
+  resource_attributes:
+    db.system:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    db.system.name:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+filter_set_exclude:
+  resource_attributes:
+    db.system:
+      enabled: true
+      metrics_exclude:
+        - strict: "db.system-val"
+    db.system.name:
+      enabled: true
+      metrics_exclude:
+        - strict: "db.system.name-val"
