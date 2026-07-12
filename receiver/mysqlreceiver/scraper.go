@@ -22,6 +22,7 @@ import (
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 
+	"github.com/querycomment/collector/internal/querymetrics"
 	"github.com/querycomment/collector/receiver/mysqlreceiver/internal/metadata"
 )
 
@@ -44,14 +45,16 @@ type mySQLScraper struct {
 	version               string
 	statementsQuery       string
 	advancedDigestColumns bool
+	agentVersion          string
 	openDB                func(string, string) (*sql.DB, error)
 }
 
 func newMySQLScraper(settings receiver.Settings, cfg *Config) *mySQLScraper {
 	return &mySQLScraper{
-		cfg:    cfg,
-		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		openDB: sql.Open,
+		cfg:          cfg,
+		mb:           metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		agentVersion: settings.BuildInfo.Version,
+		openDB:       sql.Open,
 	}
 }
 
@@ -158,7 +161,7 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	resource.SetDbSystem("mysql")
 	resource.SetDbSystemName("mysql")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return s.mb.Emit(), nil
+	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
 func (s *mySQLScraper) hasAdvancedDigestColumns() bool {

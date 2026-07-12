@@ -51,6 +51,7 @@ type postgresScraper struct {
 	obfuscator      *sqllexer.Obfuscator
 	normalizer      *sqllexer.Normalizer
 	state           map[string]postgresStatementState
+	agentVersion    string
 }
 
 type postgresStatementState struct {
@@ -60,9 +61,10 @@ type postgresStatementState struct {
 
 func newPostgresScraper(settings receiver.Settings, cfg *Config) *postgresScraper {
 	return &postgresScraper{
-		cfg:    cfg,
-		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		openDB: sql.Open,
+		cfg:          cfg,
+		mb:           metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		agentVersion: settings.BuildInfo.Version,
+		openDB:       sql.Open,
 		obfuscator: sqllexer.NewObfuscator(
 			sqllexer.WithReplacePositionalParameter(true),
 			sqllexer.WithReplaceBoolean(true),
@@ -154,7 +156,7 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	resource.SetDbSystem("postgresql")
 	resource.SetDbSystemName("postgresql")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return s.mb.Emit(), nil
+	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
 func (s *postgresScraper) normalize(statement string) (string, bool) {
