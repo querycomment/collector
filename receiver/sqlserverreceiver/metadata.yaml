@@ -1,0 +1,220 @@
+type: sqlserver
+display_name: QueryComment SQL Server Receiver
+scope_name: github.com/querycomment/collector
+status:
+  class: receiver
+  stability:
+    beta: [metrics]
+  distributions: [querycomment]
+  codeowners:
+    active: [querycomment]
+reaggregation_enabled: false
+resource_attributes:
+  db.system:
+    enabled: true
+    description: The database system.
+    type: string
+  db.system.name:
+    enabled: true
+    description: The database system name.
+    type: string
+attributes:
+  database_name:
+    description: The database name associated with the statement.
+    type: string
+    requirement_level: required
+  query_hash:
+    description: The lowercase hexadecimal encoding of SQL Server's native query hash.
+    type: string
+    requirement_level: required
+  query_id:
+    description: The lowercase hexadecimal encoding of the first 128 bits of SHA-256 of the normalized query text.
+    type: string
+    requirement_level: required
+  query_plan_hash:
+    description: The lowercase hexadecimal encoding of SQL Server's native query plan hash.
+    type: string
+    requirement_level: required
+  query_text:
+    description: The normalized statement text.
+    type: string
+    requirement_level: required
+metrics:
+  azuresql.stmt.avg_elapsed_time_ms:
+    enabled: true
+    description: Average elapsed time across executions of the statement.
+    unit: ms
+    gauge:
+      value_type: double
+    attributes: &query_attributes [query_id, query_hash, query_plan_hash, query_text, database_name]
+    stability: development
+  azuresql.stmt.execution_count:
+    enabled: true
+    description: Total executions of the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_clr_time_ms:
+    enabled: true
+    description: Total time consumed inside Microsoft .NET CLR objects by the statement.
+    unit: ms
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_columnstore_segment_reads:
+    enabled: true
+    description: Total columnstore segments read by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_columnstore_segment_skips:
+    enabled: true
+    description: Total columnstore segments skipped by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_dop:
+    enabled: true
+    description: Total sum of the degrees of parallelism used by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_elapsed_time_ms:
+    enabled: true
+    description: Total elapsed time across executions of the statement.
+    unit: ms
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_grant_kb:
+    enabled: true
+    description: Total reserved memory grant received by the statement.
+    unit: KiBy
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_ideal_grant_kb:
+    enabled: true
+    description: Total ideal memory grant estimated for the statement.
+    unit: KiBy
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_logical_reads:
+    enabled: true
+    description: Total logical reads performed by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_logical_writes:
+    enabled: true
+    description: Total logical writes performed by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_physical_reads:
+    enabled: true
+    description: Total physical reads performed by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_reserved_threads:
+    enabled: true
+    description: Total reserved parallel threads for the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_rows:
+    enabled: true
+    description: Total rows returned by executions of the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_spills:
+    enabled: true
+    description: Total pages spilled by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_used_grant_kb:
+    enabled: true
+    description: Total reserved memory grant used by the statement.
+    unit: KiBy
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_used_threads:
+    enabled: true
+    description: Total parallel threads used by the statement.
+    unit: ""
+    sum:
+      value_type: int
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development
+  azuresql.stmt.total_worker_time_ms:
+    enabled: true
+    description: Total CPU time consumed by the statement.
+    unit: ms
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes: *query_attributes
+    stability: development

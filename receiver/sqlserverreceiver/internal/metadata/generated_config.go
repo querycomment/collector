@@ -29,17 +29,24 @@ func (ms *MetricConfig) Unmarshal(parser *confmap.Conf) error {
 
 // MetricsConfig provides config for sqlserver metrics.
 type MetricsConfig struct {
-	AzuresqlStmtAvgElapsedTimeMs   MetricConfig `mapstructure:"azuresql.stmt.avg_elapsed_time_ms"`
-	AzuresqlStmtExecutionCount     MetricConfig `mapstructure:"azuresql.stmt.execution_count"`
-	AzuresqlStmtLastElapsedTimeMs  MetricConfig `mapstructure:"azuresql.stmt.last_elapsed_time_ms"`
-	AzuresqlStmtMaxElapsedTimeMs   MetricConfig `mapstructure:"azuresql.stmt.max_elapsed_time_ms"`
-	AzuresqlStmtMinElapsedTimeMs   MetricConfig `mapstructure:"azuresql.stmt.min_elapsed_time_ms"`
-	AzuresqlStmtTotalElapsedTimeMs MetricConfig `mapstructure:"azuresql.stmt.total_elapsed_time_ms"`
-	AzuresqlStmtTotalLogicalReads  MetricConfig `mapstructure:"azuresql.stmt.total_logical_reads"`
-	AzuresqlStmtTotalLogicalWrites MetricConfig `mapstructure:"azuresql.stmt.total_logical_writes"`
-	AzuresqlStmtTotalPhysicalReads MetricConfig `mapstructure:"azuresql.stmt.total_physical_reads"`
-	AzuresqlStmtTotalRows          MetricConfig `mapstructure:"azuresql.stmt.total_rows"`
-	AzuresqlStmtTotalWorkerTimeMs  MetricConfig `mapstructure:"azuresql.stmt.total_worker_time_ms"`
+	AzuresqlStmtAvgElapsedTimeMs             MetricConfig `mapstructure:"azuresql.stmt.avg_elapsed_time_ms"`
+	AzuresqlStmtExecutionCount               MetricConfig `mapstructure:"azuresql.stmt.execution_count"`
+	AzuresqlStmtTotalClrTimeMs               MetricConfig `mapstructure:"azuresql.stmt.total_clr_time_ms"`
+	AzuresqlStmtTotalColumnstoreSegmentReads MetricConfig `mapstructure:"azuresql.stmt.total_columnstore_segment_reads"`
+	AzuresqlStmtTotalColumnstoreSegmentSkips MetricConfig `mapstructure:"azuresql.stmt.total_columnstore_segment_skips"`
+	AzuresqlStmtTotalDop                     MetricConfig `mapstructure:"azuresql.stmt.total_dop"`
+	AzuresqlStmtTotalElapsedTimeMs           MetricConfig `mapstructure:"azuresql.stmt.total_elapsed_time_ms"`
+	AzuresqlStmtTotalGrantKb                 MetricConfig `mapstructure:"azuresql.stmt.total_grant_kb"`
+	AzuresqlStmtTotalIdealGrantKb            MetricConfig `mapstructure:"azuresql.stmt.total_ideal_grant_kb"`
+	AzuresqlStmtTotalLogicalReads            MetricConfig `mapstructure:"azuresql.stmt.total_logical_reads"`
+	AzuresqlStmtTotalLogicalWrites           MetricConfig `mapstructure:"azuresql.stmt.total_logical_writes"`
+	AzuresqlStmtTotalPhysicalReads           MetricConfig `mapstructure:"azuresql.stmt.total_physical_reads"`
+	AzuresqlStmtTotalReservedThreads         MetricConfig `mapstructure:"azuresql.stmt.total_reserved_threads"`
+	AzuresqlStmtTotalRows                    MetricConfig `mapstructure:"azuresql.stmt.total_rows"`
+	AzuresqlStmtTotalSpills                  MetricConfig `mapstructure:"azuresql.stmt.total_spills"`
+	AzuresqlStmtTotalUsedGrantKb             MetricConfig `mapstructure:"azuresql.stmt.total_used_grant_kb"`
+	AzuresqlStmtTotalUsedThreads             MetricConfig `mapstructure:"azuresql.stmt.total_used_threads"`
+	AzuresqlStmtTotalWorkerTimeMs            MetricConfig `mapstructure:"azuresql.stmt.total_worker_time_ms"`
 }
 
 func DefaultMetricsConfig() MetricsConfig {
@@ -50,16 +57,25 @@ func DefaultMetricsConfig() MetricsConfig {
 		AzuresqlStmtExecutionCount: MetricConfig{
 			Enabled: true,
 		},
-		AzuresqlStmtLastElapsedTimeMs: MetricConfig{
+		AzuresqlStmtTotalClrTimeMs: MetricConfig{
 			Enabled: true,
 		},
-		AzuresqlStmtMaxElapsedTimeMs: MetricConfig{
+		AzuresqlStmtTotalColumnstoreSegmentReads: MetricConfig{
 			Enabled: true,
 		},
-		AzuresqlStmtMinElapsedTimeMs: MetricConfig{
+		AzuresqlStmtTotalColumnstoreSegmentSkips: MetricConfig{
+			Enabled: true,
+		},
+		AzuresqlStmtTotalDop: MetricConfig{
 			Enabled: true,
 		},
 		AzuresqlStmtTotalElapsedTimeMs: MetricConfig{
+			Enabled: true,
+		},
+		AzuresqlStmtTotalGrantKb: MetricConfig{
+			Enabled: true,
+		},
+		AzuresqlStmtTotalIdealGrantKb: MetricConfig{
 			Enabled: true,
 		},
 		AzuresqlStmtTotalLogicalReads: MetricConfig{
@@ -71,7 +87,19 @@ func DefaultMetricsConfig() MetricsConfig {
 		AzuresqlStmtTotalPhysicalReads: MetricConfig{
 			Enabled: true,
 		},
+		AzuresqlStmtTotalReservedThreads: MetricConfig{
+			Enabled: true,
+		},
 		AzuresqlStmtTotalRows: MetricConfig{
+			Enabled: true,
+		},
+		AzuresqlStmtTotalSpills: MetricConfig{
+			Enabled: true,
+		},
+		AzuresqlStmtTotalUsedGrantKb: MetricConfig{
+			Enabled: true,
+		},
+		AzuresqlStmtTotalUsedThreads: MetricConfig{
 			Enabled: true,
 		},
 		AzuresqlStmtTotalWorkerTimeMs: MetricConfig{

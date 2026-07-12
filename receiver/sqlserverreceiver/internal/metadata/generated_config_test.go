@@ -32,16 +32,25 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					AzuresqlStmtExecutionCount: MetricConfig{
 						Enabled: true,
 					},
-					AzuresqlStmtLastElapsedTimeMs: MetricConfig{
+					AzuresqlStmtTotalClrTimeMs: MetricConfig{
 						Enabled: true,
 					},
-					AzuresqlStmtMaxElapsedTimeMs: MetricConfig{
+					AzuresqlStmtTotalColumnstoreSegmentReads: MetricConfig{
 						Enabled: true,
 					},
-					AzuresqlStmtMinElapsedTimeMs: MetricConfig{
+					AzuresqlStmtTotalColumnstoreSegmentSkips: MetricConfig{
+						Enabled: true,
+					},
+					AzuresqlStmtTotalDop: MetricConfig{
 						Enabled: true,
 					},
 					AzuresqlStmtTotalElapsedTimeMs: MetricConfig{
+						Enabled: true,
+					},
+					AzuresqlStmtTotalGrantKb: MetricConfig{
+						Enabled: true,
+					},
+					AzuresqlStmtTotalIdealGrantKb: MetricConfig{
 						Enabled: true,
 					},
 					AzuresqlStmtTotalLogicalReads: MetricConfig{
@@ -53,7 +62,19 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					AzuresqlStmtTotalPhysicalReads: MetricConfig{
 						Enabled: true,
 					},
+					AzuresqlStmtTotalReservedThreads: MetricConfig{
+						Enabled: true,
+					},
 					AzuresqlStmtTotalRows: MetricConfig{
+						Enabled: true,
+					},
+					AzuresqlStmtTotalSpills: MetricConfig{
+						Enabled: true,
+					},
+					AzuresqlStmtTotalUsedGrantKb: MetricConfig{
+						Enabled: true,
+					},
+					AzuresqlStmtTotalUsedThreads: MetricConfig{
 						Enabled: true,
 					},
 					AzuresqlStmtTotalWorkerTimeMs: MetricConfig{
@@ -76,16 +97,25 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					AzuresqlStmtExecutionCount: MetricConfig{
 						Enabled: false,
 					},
-					AzuresqlStmtLastElapsedTimeMs: MetricConfig{
+					AzuresqlStmtTotalClrTimeMs: MetricConfig{
 						Enabled: false,
 					},
-					AzuresqlStmtMaxElapsedTimeMs: MetricConfig{
+					AzuresqlStmtTotalColumnstoreSegmentReads: MetricConfig{
 						Enabled: false,
 					},
-					AzuresqlStmtMinElapsedTimeMs: MetricConfig{
+					AzuresqlStmtTotalColumnstoreSegmentSkips: MetricConfig{
+						Enabled: false,
+					},
+					AzuresqlStmtTotalDop: MetricConfig{
 						Enabled: false,
 					},
 					AzuresqlStmtTotalElapsedTimeMs: MetricConfig{
+						Enabled: false,
+					},
+					AzuresqlStmtTotalGrantKb: MetricConfig{
+						Enabled: false,
+					},
+					AzuresqlStmtTotalIdealGrantKb: MetricConfig{
 						Enabled: false,
 					},
 					AzuresqlStmtTotalLogicalReads: MetricConfig{
@@ -97,7 +127,19 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					AzuresqlStmtTotalPhysicalReads: MetricConfig{
 						Enabled: false,
 					},
+					AzuresqlStmtTotalReservedThreads: MetricConfig{
+						Enabled: false,
+					},
 					AzuresqlStmtTotalRows: MetricConfig{
+						Enabled: false,
+					},
+					AzuresqlStmtTotalSpills: MetricConfig{
+						Enabled: false,
+					},
+					AzuresqlStmtTotalUsedGrantKb: MetricConfig{
+						Enabled: false,
+					},
+					AzuresqlStmtTotalUsedThreads: MetricConfig{
 						Enabled: false,
 					},
 					AzuresqlStmtTotalWorkerTimeMs: MetricConfig{

@@ -5,13 +5,19 @@ all_set:
       enabled: true
     azuresql.stmt.execution_count:
       enabled: true
-    azuresql.stmt.last_elapsed_time_ms:
+    azuresql.stmt.total_clr_time_ms:
       enabled: true
-    azuresql.stmt.max_elapsed_time_ms:
+    azuresql.stmt.total_columnstore_segment_reads:
       enabled: true
-    azuresql.stmt.min_elapsed_time_ms:
+    azuresql.stmt.total_columnstore_segment_skips:
+      enabled: true
+    azuresql.stmt.total_dop:
       enabled: true
     azuresql.stmt.total_elapsed_time_ms:
+      enabled: true
+    azuresql.stmt.total_grant_kb:
+      enabled: true
+    azuresql.stmt.total_ideal_grant_kb:
       enabled: true
     azuresql.stmt.total_logical_reads:
       enabled: true
@@ -19,7 +25,15 @@ all_set:
       enabled: true
     azuresql.stmt.total_physical_reads:
       enabled: true
+    azuresql.stmt.total_reserved_threads:
+      enabled: true
     azuresql.stmt.total_rows:
+      enabled: true
+    azuresql.stmt.total_spills:
+      enabled: true
+    azuresql.stmt.total_used_grant_kb:
+      enabled: true
+    azuresql.stmt.total_used_threads:
       enabled: true
     azuresql.stmt.total_worker_time_ms:
       enabled: true
@@ -34,13 +48,19 @@ none_set:
       enabled: false
     azuresql.stmt.execution_count:
       enabled: false
-    azuresql.stmt.last_elapsed_time_ms:
+    azuresql.stmt.total_clr_time_ms:
       enabled: false
-    azuresql.stmt.max_elapsed_time_ms:
+    azuresql.stmt.total_columnstore_segment_reads:
       enabled: false
-    azuresql.stmt.min_elapsed_time_ms:
+    azuresql.stmt.total_columnstore_segment_skips:
+      enabled: false
+    azuresql.stmt.total_dop:
       enabled: false
     azuresql.stmt.total_elapsed_time_ms:
+      enabled: false
+    azuresql.stmt.total_grant_kb:
+      enabled: false
+    azuresql.stmt.total_ideal_grant_kb:
       enabled: false
     azuresql.stmt.total_logical_reads:
       enabled: false
@@ -48,7 +68,15 @@ none_set:
       enabled: false
     azuresql.stmt.total_physical_reads:
       enabled: false
+    azuresql.stmt.total_reserved_threads:
+      enabled: false
     azuresql.stmt.total_rows:
+      enabled: false
+    azuresql.stmt.total_spills:
+      enabled: false
+    azuresql.stmt.total_used_grant_kb:
+      enabled: false
+    azuresql.stmt.total_used_threads:
       enabled: false
     azuresql.stmt.total_worker_time_ms:
       enabled: false
