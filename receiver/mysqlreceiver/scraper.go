@@ -37,12 +37,14 @@ var mysqlStatementsQueryTmpl = template.Must(
 var mysqlVersionPattern = regexp.MustCompile(`^(\d+)\.(\d+)\.(\d+)`)
 
 type mySQLScraper struct {
-	cfg     *Config
-	db      *sql.DB
-	mb      *metadata.MetricsBuilder
-	tlsName string
-	version string
-	openDB  func(string, string) (*sql.DB, error)
+	cfg                   *Config
+	db                    *sql.DB
+	mb                    *metadata.MetricsBuilder
+	tlsName               string
+	version               string
+	statementsQuery       string
+	advancedDigestColumns bool
+	openDB                func(string, string) (*sql.DB, error)
 }
 
 func newMySQLScraper(settings receiver.Settings, cfg *Config) *mySQLScraper {
@@ -77,6 +79,8 @@ func (s *mySQLScraper) start(ctx context.Context, _ component.Host) error {
 	if err := db.QueryRowContext(ctx, "SELECT VERSION()").Scan(&version); err == nil {
 		s.version = version
 	}
+	s.advancedDigestColumns = s.hasAdvancedDigestColumns()
+	s.statementsQuery = mysqlStatementsQuery(s.advancedDigestColumns, s.cfg.QueryMetrics.Limit)
 	s.db = db
 	return nil
 }
@@ -129,8 +133,7 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	}
 	now := pcommon.NewTimestampFromTime(time.Now())
 
-	advanced := s.hasAdvancedDigestColumns()
-	rows, err := s.db.QueryContext(ctx, mysqlStatementsQuery(advanced, s.cfg.QueryMetrics.Limit))
+	rows, err := s.db.QueryContext(ctx, s.statementsQuery)
 	if err != nil {
 		return pmetric.NewMetrics(), fmt.Errorf("collect MySQL query metrics: %w", err)
 	}
@@ -139,7 +142,7 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	statements := make([]mySQLStatementRow, 0, s.cfg.QueryMetrics.Limit)
 	for rows.Next() {
 		var row mySQLStatementRow
-		if err := row.scan(rows, advanced); err != nil {
+		if err := row.scan(rows, s.advancedDigestColumns); err != nil {
 			return pmetric.NewMetrics(), fmt.Errorf("scan MySQL query metrics: %w", err)
 		}
 		statements = append(statements, row)
@@ -149,7 +152,7 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	}
 
 	for i := range statements {
-		statements[i].record(s.mb, now, advanced)
+		statements[i].record(s.mb, now, s.advancedDigestColumns)
 	}
 	resource := s.mb.NewResourceBuilder()
 	resource.SetDbSystem("mysql")

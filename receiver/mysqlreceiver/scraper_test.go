@@ -63,7 +63,7 @@ func TestMySQLVersionSupportsAdvancedDigest(t *testing.T) {
 	}
 }
 
-func TestScrapeMySQLStatements(t *testing.T) {
+func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 
@@ -86,7 +86,9 @@ func TestScrapeMySQLStatements(t *testing.T) {
 
 	scraper := newMySQLScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
-	scraper.version = "8.0.31"
+	scraper.version = "8.0.30"
+	scraper.advancedDigestColumns = true
+	scraper.statementsQuery = mysqlStatementsQuery(scraper.advancedDigestColumns, scraper.cfg.QueryMetrics.Limit)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
