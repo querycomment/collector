@@ -1,4 +1,4 @@
-name: Release container
+name: Release
 
 on:
   push:
@@ -6,11 +6,14 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  release:
+  container:
+    name: Publish container
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v6
@@ -33,6 +36,11 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+      - name: Set collector version
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
+        run: |
+          sed -i "s/^  version: .*/  version: ${VERSION}/" builder-config.yaml
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -42,3 +50,104 @@ jobs:
           labels: ${{ steps.metadata.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  generate:
+    name: Generate collector source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Generate versioned source
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sed "s/^  version: .*/  version: ${version}/" builder-config.yaml > release-builder-config.yaml
+          go run go.opentelemetry.io/collector/cmd/builder@v0.153.0 \
+            --config release-builder-config.yaml \
+            --skip-compilation
+          grep -F "Version:     \"${version}\"" dist/main.go
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collector-source
+          path: dist/
+
+  binaries:
+    name: Binary (${{ matrix.goos }}/${{ matrix.goarch }})
+    needs: generate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: collector-source
+          path: dist
+      - name: Build and package binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          archive="querycommentcol_${version}_${GOOS}_${GOARCH}"
+          package="package/${archive}"
+          binary="querycommentcol"
+          if [ "$GOOS" = "windows" ]; then binary="querycommentcol.exe"; fi
+
+          mkdir -p "$package" artifacts
+          (cd dist && go build -trimpath -ldflags="-s -w" -o "../${package}/${binary}" .)
+          cp -R config "$package/config"
+          cp LICENSE "$package/"
+
+          if [ "$GOOS" = "windows" ]; then
+            (cd package && zip -q -r "../artifacts/${archive}.zip" "$archive")
+          else
+            tar -C package -czf "artifacts/${archive}.tar.gz" "$archive"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: artifacts/
+
+  github-release:
+    name: Publish GitHub Release
+    needs: [container, binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: artifacts
+          merge-multiple: true
+      - name: Generate checksums
+        run: (cd artifacts && sha256sum querycommentcol_* > checksums.txt)
+      - name: Publish release and binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release_flags=(--verify-tag --generate-notes)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then release_flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" artifacts/* "${release_flags[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "QueryComment Collector $GITHUB_REF_NAME"
