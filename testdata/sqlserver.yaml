@@ -1,0 +1,17 @@
+receivers:
+  sqlserver:
+    datasource: ${env:SQLSERVER_DATASOURCE}
+    collection_interval: 1s
+    query_metrics:
+      enabled: true
+      limit: 250
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    metrics:
+      receivers: [sqlserver]
+      exporters: [debug]

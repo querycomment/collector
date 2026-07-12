@@ -1,0 +1,24 @@
+receivers:
+  postgresql:
+    endpoint: ${env:PG_HOST}:${env:PG_PORT:-5432}
+    username: ${env:PG_USER}
+    password: ${env:PG_PASSWORD}
+    databases:
+      - ${env:PG_DATABASE}
+    collection_interval: 1s
+    tls:
+      insecure: ${env:PG_TLS_INSECURE:-false}
+      insecure_skip_verify: false
+    query_metrics:
+      enabled: true
+      limit: 250
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    metrics:
+      receivers: [postgresql]
+      exporters: [debug]

@@ -1,0 +1,23 @@
+receivers:
+  mysql:
+    endpoint: ${env:MYSQL_HOST}:${env:MYSQL_PORT:-3306}
+    username: ${env:MYSQL_USER}
+    password: ${env:MYSQL_PASSWORD}
+    database: ${env:MYSQL_DATABASE}
+    collection_interval: 1s
+    tls:
+      insecure: ${env:MYSQL_TLS_INSECURE:-false}
+      insecure_skip_verify: false
+    query_metrics:
+      enabled: true
+      limit: 250
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    metrics:
+      receivers: [mysql]
+      exporters: [debug]
