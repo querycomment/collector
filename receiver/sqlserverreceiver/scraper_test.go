@@ -13,6 +13,7 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 
@@ -86,7 +87,9 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	)
 	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats AS (")).WillReturnRows(rows)
 
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
+	scraper := newSQLServerScraper(receiver.Settings{
+		BuildInfo: component.BuildInfo{Version: "0.1.1"},
+	}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
 	scraper.statementQuery = statementQueryFor("WITH qstats AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
@@ -134,6 +137,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
 	require.Equal(t, "sqlserver", resourceAttributes.AsRaw()["db.system"])
 	require.Equal(t, "sqlserver", resourceAttributes.AsRaw()["db.system.name"])
+	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["qc_agent_version"])
 }
 
 func TestRankByElapsedTimeDelta(t *testing.T) {

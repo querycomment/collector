@@ -41,6 +41,8 @@ jobs:
           VERSION: ${{ steps.metadata.outputs.version }}
         run: |
           sed -i "s/^  version: .*/  version: ${VERSION}/" builder-config.yaml
+          # Keep the container's packaged configuration aligned with its release build.
+          sed -i -E "s|QC_AGENT_VERSION:-[^}]*|QC_AGENT_VERSION:-${VERSION}|" config/*.yaml
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -116,6 +118,8 @@ jobs:
           mkdir -p "$package" artifacts
           (cd dist && go build -trimpath -ldflags="-s -w" -o "../${package}/${binary}" .)
           cp -R config "$package/config"
+          # Keep the binary's packaged configuration aligned with its release build.
+          sed -i -E "s|QC_AGENT_VERSION:-[^}]*|QC_AGENT_VERSION:-${version}|" "$package"/config/*.yaml
           cp LICENSE "$package/"
 
           if [ "$GOOS" = "windows" ]; then

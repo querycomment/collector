@@ -10,6 +10,7 @@ import (
 	"github.com/DATA-DOG/go-sqlmock"
 	mysql "github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/confmap"
 	"go.opentelemetry.io/collector/pdata/pmetric"
@@ -84,7 +85,9 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 	)
 	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 250").WillReturnRows(rows)
 
-	scraper := newMySQLScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
+	scraper := newMySQLScraper(receiver.Settings{
+		BuildInfo: component.BuildInfo{Version: "0.1.1"},
+	}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
 	scraper.version = "8.0.30"
 	scraper.advancedDigestColumns = true
@@ -119,6 +122,7 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
 	require.Equal(t, "mysql", resourceAttributes.AsRaw()["db.system"])
 	require.Equal(t, "mysql", resourceAttributes.AsRaw()["db.system.name"])
+	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["qc_agent_version"])
 	require.Equal(t, "github.com/querycomment/collector", metrics.ResourceMetrics().At(0).ScopeMetrics().At(0).Scope().Name())
 }
 

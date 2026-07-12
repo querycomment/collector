@@ -12,6 +12,7 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
@@ -85,7 +86,9 @@ func TestScrapePostgresStatements(t *testing.T) {
 	)
 	mock.ExpectQuery("(?s)FROM pg_stat_statements").WillReturnRows(rows)
 
-	scraper := newPostgresScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
+	scraper := newPostgresScraper(receiver.Settings{
+		BuildInfo: component.BuildInfo{Version: "0.1.1"},
+	}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
 	scraper.applyServerVersion(160000)
 	metrics, err := scraper.scrape(context.Background())
@@ -119,6 +122,7 @@ func TestScrapePostgresStatements(t *testing.T) {
 	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
 	require.Equal(t, "postgresql", resourceAttributes.AsRaw()["db.system"])
 	require.Equal(t, "postgresql", resourceAttributes.AsRaw()["db.system.name"])
+	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["qc_agent_version"])
 	require.Equal(t, "github.com/querycomment/collector", metrics.ResourceMetrics().At(0).ScopeMetrics().At(0).Scope().Name())
 }
 

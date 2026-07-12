@@ -73,6 +73,7 @@ type sqlServerScraper struct {
 	statementQuery sqlServerStatementQuery
 	state          map[string]sqlServerStatementState
 	azureSQL       bool
+	agentVersion   string
 }
 
 type sqlServerStatementState struct {
@@ -82,9 +83,10 @@ type sqlServerStatementState struct {
 
 func newSQLServerScraper(settings receiver.Settings, cfg *Config) *sqlServerScraper {
 	return &sqlServerScraper{
-		cfg:    cfg,
-		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		openDB: sql.Open,
+		cfg:          cfg,
+		mb:           metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		agentVersion: settings.BuildInfo.Version,
+		openDB:       sql.Open,
 		obfuscator: sqllexer.NewObfuscator(
 			sqllexer.WithReplacePositionalParameter(true),
 			sqllexer.WithReplaceBoolean(true),
@@ -197,7 +199,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	resource.SetDbSystem("sqlserver")
 	resource.SetDbSystemName("sqlserver")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return s.mb.Emit(), nil
+	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
 func sqlServerQueryStatsColumns(ctx context.Context, db *sql.DB) (map[string]struct{}, error) {
