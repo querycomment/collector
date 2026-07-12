@@ -1,0 +1,54 @@
+WITH qstats AS (
+  SELECT
+    qs.query_hash,
+    qs.query_plan_hash,
+    SUBSTRING(
+      st.text,
+      (qs.statement_start_offset / 2) + 1,
+      ((CASE qs.statement_end_offset
+          WHEN -1 THEN DATALENGTH(st.text)
+          ELSE qs.statement_end_offset
+        END - qs.statement_start_offset) / 2) + 1
+    ) AS statement_text,
+{{if .AzureSQL}}    COALESCE(DB_NAME(st.dbid), DB_NAME()) AS database_name,
+{{else}}    COALESCE(
+      DB_NAME(TRY_CONVERT(int, (
+        SELECT value
+        FROM sys.dm_exec_plan_attributes(qs.plan_handle)
+        WHERE attribute = N'dbid'
+      ))),
+      DB_NAME(st.dbid),
+      DB_NAME()
+    ) AS database_name,
+{{end}}    qs.last_execution_time,
+    qs.last_elapsed_time{{range .Fields}},
+    qs.{{.}}{{end}}
+  FROM sys.dm_exec_query_stats AS qs
+  CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) AS st
+  WHERE qs.query_hash IS NOT NULL
+    AND st.text IS NOT NULL
+),
+qstats_aggregated AS (
+  SELECT
+    query_hash,
+    query_plan_hash,
+    database_name,
+    MIN(statement_text) AS statement_text,
+    MAX(last_execution_time) AS last_execution_time,
+    MAX(last_elapsed_time) AS last_elapsed_time{{range .Fields}},
+    SUM({{.}}) AS {{.}}{{end}}
+  FROM qstats
+  GROUP BY query_hash, query_plan_hash, database_name
+)
+SELECT TOP (@candidate_limit)
+  query_hash,
+  query_plan_hash,
+  statement_text,
+  database_name{{range .Fields}},
+  {{.}}{{end}}
+FROM qstats_aggregated
+WHERE statement_text IS NOT NULL
+  AND LTRIM(RTRIM(statement_text)) <> N''
+  AND DATEADD(ms, last_elapsed_time / 1000, last_execution_time) >
+    DATEADD(second, -@lookback_seconds, GETDATE())
+ORDER BY last_execution_time DESC
