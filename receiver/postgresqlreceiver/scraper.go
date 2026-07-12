@@ -118,8 +118,8 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	if s.db == nil {
 		return pmetric.NewMetrics(), errors.New("PostgreSQL query metrics scraper is not started")
 	}
-	scrapeTime := time.Now()
-	now := pcommon.NewTimestampFromTime(scrapeTime)
+	now := time.Now()
+	timestamp := pcommon.NewTimestampFromTime(now)
 
 	rows, err := s.db.QueryContext(ctx, s.statementsQuery)
 	if err != nil {
@@ -139,7 +139,7 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		return pmetric.NewMetrics(), fmt.Errorf("iterate PostgreSQL query metrics: %w", err)
 	}
 
-	selected := s.topStatementsByTotalTimeDelta(statements, scrapeTime)
+	selected := s.topStatementsByTotalTimeDelta(statements, now)
 	for i := range selected {
 		row := &selected[i]
 		normalized, ok := s.normalize(row.queryText)
@@ -148,7 +148,7 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		}
 		row.queryText = normalized
 		row.queryID = querymetrics.SQLSignature(normalized)
-		row.record(s.mb, now, s.walStats)
+		row.record(s.mb, timestamp, s.walStats)
 	}
 	resource := s.mb.NewResourceBuilder()
 	resource.SetDbSystem("postgresql")

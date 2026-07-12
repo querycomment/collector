@@ -24,7 +24,7 @@ Total time spent reading data file blocks by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -41,7 +41,7 @@ Total time spent writing data file blocks by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -58,7 +58,7 @@ Number of times the statement was executed.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -75,7 +75,7 @@ Maximum time spent executing the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -92,7 +92,7 @@ Mean time spent executing the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -109,7 +109,7 @@ Minimum time spent executing the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -126,7 +126,7 @@ Total number of rows retrieved or affected by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -143,7 +143,7 @@ Total shared blocks dirtied by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -160,7 +160,7 @@ Total shared block cache hits by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -177,7 +177,7 @@ Total shared blocks read by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -194,7 +194,7 @@ Total shared blocks written by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -211,7 +211,7 @@ Population standard deviation of statement execution time.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -228,7 +228,7 @@ Total temporary blocks read by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -245,7 +245,7 @@ Total temporary blocks written by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -262,7 +262,7 @@ Total time spent executing the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -279,7 +279,7 @@ Total WAL bytes generated by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
@@ -296,7 +296,7 @@ Total WAL records generated by the statement.
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
-| query_id | The query identifier. | Any Str | Required | - |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
 | query_text | The normalized query text. | Any Str | Required | - |
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
