@@ -4,23 +4,28 @@
 package postgresqlreceiver
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	_ "embed"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/url"
+	"slices"
 	"strings"
 	"text/template"
 	"time"
 
+	"github.com/DataDog/go-sqllexer"
 	_ "github.com/lib/pq"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 
+	"github.com/querycomment/collector/internal/querymetrics"
 	"github.com/querycomment/collector/receiver/postgresqlreceiver/internal/metadata"
 )
 
@@ -43,6 +48,14 @@ type postgresScraper struct {
 	statementsQuery string
 	walStats        bool // pg_stat_statements exposes wal_records/wal_bytes on PostgreSQL 13+
 	openDB          func(driverName, dsn string) (*sql.DB, error)
+	obfuscator      *sqllexer.Obfuscator
+	normalizer      *sqllexer.Normalizer
+	state           map[string]postgresStatementState
+}
+
+type postgresStatementState struct {
+	totalTime float64
+	lastSeen  time.Time
 }
 
 func newPostgresScraper(settings receiver.Settings, cfg *Config) *postgresScraper {
@@ -50,6 +63,17 @@ func newPostgresScraper(settings receiver.Settings, cfg *Config) *postgresScrape
 		cfg:    cfg,
 		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
 		openDB: sql.Open,
+		obfuscator: sqllexer.NewObfuscator(
+			sqllexer.WithReplacePositionalParameter(true),
+			sqllexer.WithReplaceBoolean(true),
+			sqllexer.WithReplaceNull(true),
+		),
+		normalizer: sqllexer.NewNormalizer(
+			sqllexer.WithCollectCommands(true),
+			sqllexer.WithCollectTables(true),
+			sqllexer.WithKeepSQLAlias(true),
+		),
+		state: make(map[string]postgresStatementState),
 	}
 }
 
@@ -94,9 +118,10 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	if s.db == nil {
 		return pmetric.NewMetrics(), errors.New("PostgreSQL query metrics scraper is not started")
 	}
-	now := pcommon.NewTimestampFromTime(time.Now())
+	scrapeTime := time.Now()
+	now := pcommon.NewTimestampFromTime(scrapeTime)
 
-	rows, err := s.db.QueryContext(ctx, s.statementsQuery, s.cfg.QueryMetrics.Limit)
+	rows, err := s.db.QueryContext(ctx, s.statementsQuery)
 	if err != nil {
 		return pmetric.NewMetrics(), fmt.Errorf("collect PostgreSQL query metrics: %w", err)
 	}
@@ -114,14 +139,62 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		return pmetric.NewMetrics(), fmt.Errorf("iterate PostgreSQL query metrics: %w", err)
 	}
 
-	for i := range statements {
-		statements[i].record(s.mb, now, s.walStats)
+	selected := s.topStatementsByTotalTimeDelta(statements, scrapeTime)
+	for i := range selected {
+		row := &selected[i]
+		normalized, ok := s.normalize(row.queryText)
+		if !ok {
+			continue
+		}
+		row.queryText = normalized
+		row.queryID = querymetrics.SQLSignature(normalized)
+		row.record(s.mb, now, s.walStats)
 	}
 	resource := s.mb.NewResourceBuilder()
 	resource.SetDbSystem("postgresql")
 	resource.SetDbSystemName("postgresql")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
 	return s.mb.Emit(), nil
+}
+
+func (s *postgresScraper) normalize(statement string) (string, bool) {
+	normalized, _, err := sqllexer.ObfuscateAndNormalize(
+		statement,
+		s.obfuscator,
+		s.normalizer,
+		sqllexer.WithDBMS(sqllexer.DBMSPostgres),
+	)
+	if err != nil || strings.TrimSpace(normalized) == "" {
+		return "", false
+	}
+	return strings.TrimSpace(normalized), true
+}
+
+// topStatementsByTotalTimeDelta records every row for the next snapshot, then
+// returns the configured number of statements that did work since the prior scrape.
+func (s *postgresScraper) topStatementsByTotalTimeDelta(rows []postgresStatementRow, now time.Time) []postgresStatementRow {
+	for i := range rows {
+		row := &rows[i]
+		key := row.key()
+		row.totalTimeDelta = row.totalTime
+		if previous, ok := s.state[key]; ok && row.totalTime >= previous.totalTime {
+			row.totalTimeDelta = row.totalTime - previous.totalTime
+		}
+		s.state[key] = postgresStatementState{totalTime: row.totalTime, lastSeen: now}
+	}
+	maps.DeleteFunc(s.state, func(_ string, previous postgresStatementState) bool {
+		return now.Sub(previous.lastSeen) > time.Hour
+	})
+	slices.SortStableFunc(rows, func(a, b postgresStatementRow) int {
+		return cmp.Compare(b.totalTimeDelta, a.totalTimeDelta)
+	})
+	activeEnd := slices.IndexFunc(rows, func(row postgresStatementRow) bool {
+		return row.totalTimeDelta <= 0
+	})
+	if activeEnd < 0 {
+		activeEnd = len(rows)
+	}
+	return rows[:min(s.cfg.QueryMetrics.Limit, activeEnd)]
 }
 
 func postgresDSN(cfg *Config) (string, error) {
@@ -194,15 +267,17 @@ func postgresStatementsQuery(serverVersion int) string {
 }
 
 type postgresStatementRow struct {
-	queryID, queryText, databaseName, roleName                             string
+	postgresQueryId, queryID, queryText, databaseName, roleName            string
+	databaseID, userID                                                     int64
 	calls, rows, sharedHit, sharedRead, sharedDirtied, sharedWritten       int64
 	tempRead, tempWritten, walRecords, walBytes                            int64
 	totalTime, meanTime, minTime, maxTime, stddevTime, readTime, writeTime float64
+	totalTimeDelta                                                         float64
 }
 
 func (r *postgresStatementRow) scan(rows *sql.Rows, walStats bool) error {
 	dest := []any{
-		&r.queryID, &r.queryText, &r.databaseName, &r.roleName,
+		&r.postgresQueryId, &r.databaseID, &r.userID, &r.queryText, &r.databaseName, &r.roleName,
 		&r.calls, &r.totalTime, &r.meanTime, &r.minTime, &r.maxTime, &r.stddevTime,
 		&r.rows, &r.sharedHit, &r.sharedRead, &r.sharedDirtied, &r.sharedWritten,
 		&r.tempRead, &r.tempWritten,
@@ -216,6 +291,10 @@ func (r *postgresStatementRow) scan(rows *sql.Rows, walStats bool) error {
 	}
 	r.queryText = strings.TrimSpace(r.queryText)
 	return nil
+}
+
+func (r *postgresStatementRow) key() string {
+	return fmt.Sprintf("%s\x00%d\x00%d", r.postgresQueryId, r.databaseID, r.userID)
 }
 
 func (r *postgresStatementRow) record(mb *metadata.MetricsBuilder, timestamp pcommon.Timestamp, walStats bool) {

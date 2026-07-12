@@ -1,5 +1,7 @@
 SELECT
   pgss.queryid::text,
+  pgss.dbid::bigint,
+  pgss.userid::bigint,
   pgss.query,
   COALESCE(pg_database.datname, 'unknown'),
   COALESCE(pg_roles.rolname, 'unknown'),
@@ -24,11 +26,3 @@ FROM pg_stat_statements AS pgss
 LEFT JOIN pg_roles ON pgss.userid = pg_roles.oid
 LEFT JOIN pg_database ON pgss.dbid = pg_database.oid
 WHERE pgss.queryid IS NOT NULL
-  AND pgss.query NOT ILIKE '%pg_stat_statements%'
-  AND pgss.query NOT ILIKE '%pg_catalog%'
-  AND pgss.query NOT ILIKE 'EXPLAIN%'
-  AND pgss.query NOT ILIKE 'PREPARE otel_%'
-  AND pgss.query !~* '^\s*(CREATE|ALTER|DROP|GRANT|REVOKE|DO|CALL)\M'
-  AND pgss.query !~* '\m(password|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)\M'
-ORDER BY {{.TotalTime}} DESC
-LIMIT $1

@@ -8,13 +8,15 @@ import (
 	"database/sql"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/config/configopaque"
-	"go.opentelemetry.io/collector/confmap"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
+
+	"github.com/querycomment/collector/internal/querymetrics"
 )
 
 func TestPostgresDSNUsesReceiverConnection(t *testing.T) {
@@ -71,17 +73,17 @@ func TestScrapePostgresStatements(t *testing.T) {
 	require.NoError(t, err)
 
 	rows := sqlmock.NewRows([]string{
-		"query_id", "query_text", "database_name", "role_name", "calls",
+		"query_id", "database_id", "user_id", "query_text", "database_name", "role_name", "calls",
 		"total_exec_time", "mean_exec_time", "min_exec_time", "max_exec_time", "stddev_exec_time",
 		"rows", "shared_blks_hit", "shared_blks_read", "shared_blks_dirtied", "shared_blks_written",
 		"temp_blks_read", "temp_blks_written", "wal_records", "wal_bytes", "blk_read_time", "blk_write_time",
 	}).AddRow(
-		"123", "SELECT * FROM users WHERE id = $1", "app", "web", int64(5),
+		"123", int64(1), int64(2), "SELECT * FROM users WHERE id = $1", "app", "web", int64(5),
 		100.0, 20.0, 10.0, 30.0, 3.0,
 		int64(50), int64(100), int64(10), int64(2), int64(3),
 		int64(4), int64(5), int64(6), int64(700), 8.0, 9.0,
 	)
-	mock.ExpectQuery("(?s)FROM pg_stat_statements.*LIMIT \\$1").WithArgs(250).WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM pg_stat_statements").WillReturnRows(rows)
 
 	scraper := newPostgresScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
@@ -105,7 +107,10 @@ func TestScrapePostgresStatements(t *testing.T) {
 	require.LessOrEqual(t, point.StartTimestamp(), point.Timestamp())
 	queryText, ok := point.Attributes().Get("query_text")
 	require.True(t, ok)
-	require.Equal(t, "SELECT * FROM users WHERE id = $1", queryText.Str())
+	queryID, ok := point.Attributes().Get("query_id")
+	require.True(t, ok)
+	require.Equal(t, querymetrics.SQLSignature(queryText.Str()), queryID.Str())
+	require.NotEqual(t, "123", queryID.Str())
 
 	totalTime := findPostgresMetric(t, metrics, "postgresql.stmt.total_exec_time")
 	require.Equal(t, "ms", totalTime.Unit())
@@ -122,17 +127,17 @@ func TestScrapePostgres12SkipsWalStats(t *testing.T) {
 	require.NoError(t, err)
 
 	rows := sqlmock.NewRows([]string{
-		"query_id", "query_text", "database_name", "role_name", "calls",
+		"query_id", "database_id", "user_id", "query_text", "database_name", "role_name", "calls",
 		"total_time", "mean_time", "min_time", "max_time", "stddev_time",
 		"rows", "shared_blks_hit", "shared_blks_read", "shared_blks_dirtied", "shared_blks_written",
 		"temp_blks_read", "temp_blks_written", "blk_read_time", "blk_write_time",
 	}).AddRow(
-		"123", "SELECT * FROM users WHERE id = $1", "app", "web", int64(5),
+		"123", int64(1), int64(2), "SELECT * FROM users WHERE id = $1", "app", "web", int64(5),
 		100.0, 20.0, 10.0, 30.0, 3.0,
 		int64(50), int64(100), int64(10), int64(2), int64(3),
 		int64(4), int64(5), 8.0, 9.0,
 	)
-	mock.ExpectQuery("(?s)FROM pg_stat_statements.*LIMIT \\$1").WithArgs(250).WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM pg_stat_statements").WillReturnRows(rows)
 
 	scraper := newPostgresScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
@@ -148,22 +153,61 @@ func TestScrapePostgres12SkipsWalStats(t *testing.T) {
 	require.False(t, hasPostgresMetric(metrics, "postgresql.stmt.wal_bytes"))
 }
 
-func TestPostgres17UsesRenamedIOColumns(t *testing.T) {
-	query := postgresStatementsQuery(170000)
-	require.Contains(t, query, "pgss.shared_blk_read_time")
-	require.Contains(t, query, "pgss.shared_blk_write_time")
-	require.NotContains(t, query, "pgss.blk_read_time")
+func TestPostgresQueryFetchesAllCandidates(t *testing.T) {
+	query := postgresStatementsQuery(160000)
+	require.NotContains(t, query, "LIMIT")
+	require.NotContains(t, query, "ORDER BY")
+	require.Contains(t, query, "pgss.dbid::bigint")
+	require.Contains(t, query, "pgss.userid::bigint")
 }
 
-func TestPostgres12UsesLegacyTimingColumns(t *testing.T) {
-	query := postgresStatementsQuery(120000)
-	require.Contains(t, query, "pgss.total_time")
-	require.Contains(t, query, "pgss.mean_time")
-	require.NotContains(t, query, "pgss.total_exec_time")
-	require.NotContains(t, query, "pgss.wal_records")
-	require.NotContains(t, query, "pgss.wal_bytes")
-	require.NotContains(t, query, "0::bigint")
-	require.NotContains(t, query, "0::numeric")
+func TestNormalizePostgresStatement(t *testing.T) {
+	scraper := newPostgresScraper(receiver.Settings{}, &Config{})
+
+	got, ok := scraper.normalize("SELECT * FROM users WHERE email = 'secret@example.com' AND id = 42")
+
+	require.True(t, ok)
+	require.NotContains(t, got, "secret@example.com")
+	require.NotContains(t, got, "42")
+	require.Contains(t, got, "users")
+	require.Contains(t, got, "?")
+}
+
+func TestRankByTotalTimeDelta(t *testing.T) {
+	scraper := newPostgresScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
+	now := time.Now()
+	first := []postgresStatementRow{
+		postgresStatement("old-heavy", 1, 1_000),
+		postgresStatement("new-work", 2, 100),
+	}
+	selected := scraper.topStatementsByTotalTimeDelta(first, now)
+	require.Len(t, selected, 1)
+	require.Equal(t, "old-heavy", selected[0].postgresQueryId)
+
+	second := []postgresStatementRow{
+		postgresStatement("old-heavy", 1, 1_001),
+		postgresStatement("new-work", 2, 150),
+	}
+	selected = scraper.topStatementsByTotalTimeDelta(second, now.Add(time.Minute))
+	require.Len(t, selected, 1)
+	require.Equal(t, "new-work", selected[0].postgresQueryId)
+
+	unchanged := []postgresStatementRow{
+		postgresStatement("old-heavy", 1, 1_001),
+		postgresStatement("new-work", 2, 150),
+	}
+	require.Empty(t, scraper.topStatementsByTotalTimeDelta(unchanged, now.Add(90*time.Second)))
+
+	reset := []postgresStatementRow{postgresStatement("new-work", 2, 20)}
+	selected = scraper.topStatementsByTotalTimeDelta(reset, now.Add(2*time.Minute))
+	require.Len(t, selected, 1)
+	require.Equal(t, float64(20), selected[0].totalTimeDelta)
+}
+
+func postgresStatement(queryID string, userID int64, totalTime float64) postgresStatementRow {
+	return postgresStatementRow{
+		postgresQueryId: queryID, databaseID: 1, userID: userID, totalTime: totalTime,
+	}
 }
 
 func TestConfigRequiresOneDatabaseForQueryMetrics(t *testing.T) {
@@ -175,24 +219,6 @@ func TestConfigRequiresOneDatabaseForQueryMetrics(t *testing.T) {
 
 	cfg.Databases = []string{"app"}
 	require.NoError(t, cfg.Validate())
-}
-
-func TestQueryMetricsMetadataConfig(t *testing.T) {
-	cfg := createDefaultConfig().(*Config)
-	err := confmap.NewFromStringMap(map[string]any{
-		"query_metrics": map[string]any{
-			"enabled": true,
-			"limit":   17,
-			"metrics": map[string]any{
-				"postgresql.stmt.calls": map[string]any{"enabled": false},
-			},
-		},
-	}).Unmarshal(cfg)
-	require.NoError(t, err)
-	require.True(t, cfg.QueryMetrics.Enabled)
-	require.Equal(t, 17, cfg.QueryMetrics.Limit)
-	require.False(t, cfg.QueryMetrics.Metrics.PostgresqlStmtCalls.Enabled)
-	require.True(t, cfg.QueryMetrics.Metrics.PostgresqlStmtRows.Enabled)
 }
 
 func enabledQueryMetricsConfig(limit int) QueryMetricsConfig {

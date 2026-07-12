@@ -24,7 +24,7 @@ attributes:
     type: string
     requirement_level: required
   query_id:
-    description: The query identifier.
+    description: The stable signature of the normalized query text.
     type: string
     requirement_level: required
   query_text:
