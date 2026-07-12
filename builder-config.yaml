@@ -1,0 +1,39 @@
+dist:
+  module: github.com/querycomment/collector/dist
+  name: querycommentcol
+  description: QueryComment database OpenTelemetry Collector
+  output_path: ./dist
+  version: 0.1.0
+
+extensions:
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckextension v0.153.0
+
+receivers:
+  - gomod: github.com/querycomment/collector v0.0.0
+    import: github.com/querycomment/collector/receiver/postgresqlreceiver
+    name: postgresqlreceiver
+    path: .
+  - gomod: github.com/querycomment/collector v0.0.0
+    import: github.com/querycomment/collector/receiver/mysqlreceiver
+    name: mysqlreceiver
+    path: .
+  - gomod: github.com/querycomment/collector v0.0.0
+    import: github.com/querycomment/collector/receiver/sqlserverreceiver
+    name: sqlserverreceiver
+    path: .
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver v0.153.0
+
+processors:
+  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.153.0
+  - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.153.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/resourcedetectionprocessor v0.153.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/resourceprocessor v0.153.0
+
+exporters:
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.153.0
+  - gomod: go.opentelemetry.io/collector/exporter/otlpexporter v0.153.0
+
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.59.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.59.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.59.0
