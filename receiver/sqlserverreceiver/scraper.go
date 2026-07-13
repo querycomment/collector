@@ -179,8 +179,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		return pmetric.NewMetrics(), fmt.Errorf("iterate SQL Server query metrics: %w", err)
 	}
 
-	s.rankByElapsedTimeDelta(planRows, scrapeTime)
-	selected := planRows[:min(s.cfg.QueryMetrics.Limit, len(planRows))]
+	selected := s.selectStatementRows(planRows, scrapeTime)
 	for i := range selected {
 		row := &selected[i]
 		normalized, ok := s.normalize(row.queryText)
@@ -198,6 +197,16 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	resource.SetDbSystemName("sqlserver")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
 	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
+}
+
+// selectStatementRows only computes interval deltas when SQL fetched a wider
+// pool than can be emitted. Equal limits already describe the same result set,
+// so sorting and retaining counter state cannot change the selection.
+func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow, now time.Time) []sqlServerStatementRow {
+	if s.cfg.QueryMetrics.CandidateLimit > s.cfg.QueryMetrics.Limit {
+		s.rankByElapsedTimeDelta(rows, now)
+	}
+	return rows[:min(s.cfg.QueryMetrics.Limit, len(rows))]
 }
 
 func sqlServerQueryStatsColumns(ctx context.Context, db *sql.DB) (map[string]struct{}, error) {

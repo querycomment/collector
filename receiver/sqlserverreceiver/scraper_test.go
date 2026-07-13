@@ -170,7 +170,26 @@ func TestRankByElapsedTimeDelta(t *testing.T) {
 	require.Equal(t, "new-work", string(second[0].rawQueryPlanHash))
 }
 
-func TestRankByElapsedTimeDeltaUsesNewValueAfterReset(t *testing.T) {
+func TestSelectStatementRowsSkipsDeltaRankingWhenLimitsMatch(t *testing.T) {
+	fields := []string{"total_elapsed_time"}
+	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(2)}
+	cfg.QueryMetrics.CandidateLimit = 2
+	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
+	scraper.statementQuery = statementQueryFor("", fields)
+	now := time.Now()
+	rows := []sqlServerStatementRow{
+		statementRow("hash", "recent-first", "app", 1),
+		statementRow("hash", "larger-total", "app", 10_000),
+	}
+
+	selected := scraper.selectStatementRows(rows, now)
+
+	require.Equal(t, "recent-first", string(selected[0].rawQueryPlanHash))
+	require.Equal(t, "larger-total", string(selected[1].rawQueryPlanHash))
+	require.Empty(t, scraper.state)
+}
+
+func TestRankByElapsedTimeDeltaClampsShrunkenTotals(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
 	scraper.statementQuery = statementQueryFor("", fields)
