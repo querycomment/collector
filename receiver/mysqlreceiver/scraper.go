@@ -79,7 +79,7 @@ func (s *mySQLScraper) start(ctx context.Context, _ component.Host) error {
 	// Version detection is cached for the lifetime of the scraper. The
 	// standard query remains the safe fallback if the version cannot be read.
 	var version string
-	if err := db.QueryRowContext(ctx, "SELECT VERSION()").Scan(&version); err == nil {
+	if err := db.QueryRowContext(ctx, "/* qc-agent */ SELECT VERSION()").Scan(&version); err == nil {
 		s.version = version
 	}
 	s.advancedDigestColumns = s.hasAdvancedDigestColumns()

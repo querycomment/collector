@@ -95,7 +95,7 @@ func (s *postgresScraper) start(ctx context.Context, _ component.Host) error {
 		return fmt.Errorf("connect for PostgreSQL query metrics: %w", err)
 	}
 	var serverVersion int
-	if err := db.QueryRowContext(ctx, "SELECT current_setting('server_version_num')::int").Scan(&serverVersion); err != nil {
+	if err := db.QueryRowContext(ctx, "/* qc-agent */ SELECT current_setting('server_version_num')::int").Scan(&serverVersion); err != nil {
 		_ = db.Close()
 		return fmt.Errorf("read PostgreSQL server version: %w", err)
 	}

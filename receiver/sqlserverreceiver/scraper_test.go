@@ -42,9 +42,9 @@ func TestStartDetectsCapabilitiesOnce(t *testing.T) {
 	db, mock, err := sqlmock.New(sqlmock.MonitorPingsOption(true))
 	require.NoError(t, err)
 	mock.ExpectPing()
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)")).
+	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */ SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)")).
 		WillReturnRows(sqlmock.NewRows([]string{"engine_edition"}).AddRow(5))
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT TOP 0 * FROM sys.dm_exec_query_stats")).
+	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */ SELECT TOP 0 * FROM sys.dm_exec_query_stats")).
 		WillReturnRows(sqlmock.NewRows([]string{"execution_count", "total_elapsed_time", "total_rows"}))
 
 	cfg := createDefaultConfig().(*Config)
@@ -87,7 +87,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		int64(5), int64(40_000), int64(10), int64(4), int64(100), int64(5_000),
 		int64(100_000), int64(50), int64(1_024),
 	)
-	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats_recent AS (")).
+	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).
 		WithArgs(
 			sql.Named("candidate_limit", 1_000),
 			sql.Named("lookback_seconds", 60),
@@ -100,7 +100,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
 	}, cfg)
 	scraper.db = db
-	scraper.statementQuery = statementQueryFor("WITH qstats_recent AS (", fields)
+	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -223,11 +223,11 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 	}, fields...)).
 		AddRow([]byte{0x01}, []byte{0x02}, "/* comment only */", "app", int64(1), int64(9_000)).
 		AddRow([]byte{0x03}, []byte{0x04}, "SELECT 1", "app", int64(1), int64(100))
-	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats_recent AS (")).WillReturnRows(rows)
+	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).WillReturnRows(rows)
 
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)})
 	scraper.db = db
-	scraper.statementQuery = statementQueryFor("WITH qstats_recent AS (", fields)
+	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -244,6 +244,7 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 func TestSQLServerQueryUsesDatadogPlanAttributeLookup(t *testing.T) {
 	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), false)
 	require.NoError(t, err)
+	require.True(t, strings.HasPrefix(query.text, "/* qc-agent */\nWITH"))
 	require.Contains(t, query.text, "SELECT value")
 	require.Contains(t, query.text, "FROM sys.dm_exec_plan_attributes(qs.plan_handle)")
 	require.NotContains(t, query.text, "OUTER APPLY")

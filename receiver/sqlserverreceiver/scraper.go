@@ -113,7 +113,7 @@ func (s *sqlServerScraper) start(ctx context.Context, _ component.Host) error {
 	}
 
 	var engineEdition int
-	if err := db.QueryRowContext(ctx, "SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)").Scan(&engineEdition); err != nil {
+	if err := db.QueryRowContext(ctx, "/* qc-agent */ SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)").Scan(&engineEdition); err != nil {
 		_ = db.Close()
 		return fmt.Errorf("detect SQL Server engine edition: %w", err)
 	}
@@ -210,7 +210,7 @@ func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow, now
 }
 
 func sqlServerQueryStatsColumns(ctx context.Context, db *sql.DB) (map[string]struct{}, error) {
-	rows, err := db.QueryContext(ctx, "SELECT TOP 0 * FROM sys.dm_exec_query_stats")
+	rows, err := db.QueryContext(ctx, "/* qc-agent */ SELECT TOP 0 * FROM sys.dm_exec_query_stats")
 	if err != nil {
 		return nil, fmt.Errorf("inspect SQL Server query metrics columns: %w", err)
 	}

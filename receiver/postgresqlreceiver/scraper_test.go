@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
@@ -44,7 +45,7 @@ func TestStartBuildsQueryForServerVersion(t *testing.T) {
 	db, mock, err := sqlmock.New(sqlmock.MonitorPingsOption(true))
 	require.NoError(t, err)
 	mock.ExpectPing()
-	mock.ExpectQuery("SELECT current_setting").WillReturnRows(
+	mock.ExpectQuery(`/\* qc-agent \*/ SELECT current_setting`).WillReturnRows(
 		sqlmock.NewRows([]string{"server_version_num"}).AddRow(170000),
 	)
 
@@ -159,6 +160,7 @@ func TestScrapePostgres12SkipsWalStats(t *testing.T) {
 
 func TestPostgresQueryFetchesAllCandidates(t *testing.T) {
 	query := postgresStatementsQuery(160000)
+	require.True(t, strings.HasPrefix(query, "/* qc-agent */\nSELECT"))
 	require.NotContains(t, query, "LIMIT")
 	require.NotContains(t, query, "ORDER BY")
 	require.Contains(t, query, "pgss.dbid::bigint")
