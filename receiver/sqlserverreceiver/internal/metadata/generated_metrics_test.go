@@ -69,75 +69,75 @@ func TestMetricsBuilder(t *testing.T) {
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtAvgElapsedTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtAvgElapsedTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtExecutionCountDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtExecutionCountDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalClrTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalClrTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalColumnstoreSegmentReadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalColumnstoreSegmentReadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalColumnstoreSegmentSkipsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalColumnstoreSegmentSkipsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalDopDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalDopDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalElapsedTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalElapsedTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalGrantKbDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalGrantKbDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalIdealGrantKbDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalIdealGrantKbDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalLogicalReadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalLogicalReadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalLogicalWritesDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalLogicalWritesDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalPhysicalReadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalPhysicalReadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalReservedThreadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalReservedThreadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalRowsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalRowsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalSpillsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalSpillsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalUsedGrantKbDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalUsedGrantKbDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalUsedThreadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalUsedThreadsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordAzuresqlStmtTotalWorkerTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
+			mb.RecordSqlserverStmtTotalWorkerTimeMsDataPoint(ts, 1, "query_id-val", "query_hash-val", "query_plan_hash-val", "query_text-val", "database_name-val")
 
 			rb := mb.NewResourceBuilder()
 			rb.SetDbSystem("db.system-val")
@@ -170,9 +170,9 @@ func TestMetricsBuilder(t *testing.T) {
 			validatedMetrics := make(map[string]bool)
 			for _, mi := range allMetricsList {
 				switch mi.Name() {
-				case "azuresql.stmt.avg_elapsed_time_ms":
-					assert.False(t, validatedMetrics["azuresql.stmt.avg_elapsed_time_ms"], "Found a duplicate in the metrics slice: azuresql.stmt.avg_elapsed_time_ms")
-					validatedMetrics["azuresql.stmt.avg_elapsed_time_ms"] = true
+				case "sqlserver.stmt.avg_elapsed_time_ms":
+					assert.False(t, validatedMetrics["sqlserver.stmt.avg_elapsed_time_ms"], "Found a duplicate in the metrics slice: sqlserver.stmt.avg_elapsed_time_ms")
+					validatedMetrics["sqlserver.stmt.avg_elapsed_time_ms"] = true
 					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
 					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
 					assert.Equal(t, "Average elapsed time across executions of the statement.", mi.Description())
@@ -197,9 +197,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.execution_count":
-					assert.False(t, validatedMetrics["azuresql.stmt.execution_count"], "Found a duplicate in the metrics slice: azuresql.stmt.execution_count")
-					validatedMetrics["azuresql.stmt.execution_count"] = true
+				case "sqlserver.stmt.execution_count":
+					assert.False(t, validatedMetrics["sqlserver.stmt.execution_count"], "Found a duplicate in the metrics slice: sqlserver.stmt.execution_count")
+					validatedMetrics["sqlserver.stmt.execution_count"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total executions of the statement.", mi.Description())
@@ -226,9 +226,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_clr_time_ms":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_clr_time_ms"], "Found a duplicate in the metrics slice: azuresql.stmt.total_clr_time_ms")
-					validatedMetrics["azuresql.stmt.total_clr_time_ms"] = true
+				case "sqlserver.stmt.total_clr_time_ms":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_clr_time_ms"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_clr_time_ms")
+					validatedMetrics["sqlserver.stmt.total_clr_time_ms"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total time consumed inside Microsoft .NET CLR objects by the statement.", mi.Description())
@@ -255,9 +255,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_columnstore_segment_reads":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_columnstore_segment_reads"], "Found a duplicate in the metrics slice: azuresql.stmt.total_columnstore_segment_reads")
-					validatedMetrics["azuresql.stmt.total_columnstore_segment_reads"] = true
+				case "sqlserver.stmt.total_columnstore_segment_reads":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_columnstore_segment_reads"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_columnstore_segment_reads")
+					validatedMetrics["sqlserver.stmt.total_columnstore_segment_reads"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total columnstore segments read by the statement.", mi.Description())
@@ -284,9 +284,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_columnstore_segment_skips":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_columnstore_segment_skips"], "Found a duplicate in the metrics slice: azuresql.stmt.total_columnstore_segment_skips")
-					validatedMetrics["azuresql.stmt.total_columnstore_segment_skips"] = true
+				case "sqlserver.stmt.total_columnstore_segment_skips":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_columnstore_segment_skips"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_columnstore_segment_skips")
+					validatedMetrics["sqlserver.stmt.total_columnstore_segment_skips"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total columnstore segments skipped by the statement.", mi.Description())
@@ -313,9 +313,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_dop":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_dop"], "Found a duplicate in the metrics slice: azuresql.stmt.total_dop")
-					validatedMetrics["azuresql.stmt.total_dop"] = true
+				case "sqlserver.stmt.total_dop":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_dop"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_dop")
+					validatedMetrics["sqlserver.stmt.total_dop"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total sum of the degrees of parallelism used by the statement.", mi.Description())
@@ -342,9 +342,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_elapsed_time_ms":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_elapsed_time_ms"], "Found a duplicate in the metrics slice: azuresql.stmt.total_elapsed_time_ms")
-					validatedMetrics["azuresql.stmt.total_elapsed_time_ms"] = true
+				case "sqlserver.stmt.total_elapsed_time_ms":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_elapsed_time_ms"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_elapsed_time_ms")
+					validatedMetrics["sqlserver.stmt.total_elapsed_time_ms"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total elapsed time across executions of the statement.", mi.Description())
@@ -371,9 +371,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_grant_kb":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_grant_kb"], "Found a duplicate in the metrics slice: azuresql.stmt.total_grant_kb")
-					validatedMetrics["azuresql.stmt.total_grant_kb"] = true
+				case "sqlserver.stmt.total_grant_kb":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_grant_kb"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_grant_kb")
+					validatedMetrics["sqlserver.stmt.total_grant_kb"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total reserved memory grant received by the statement.", mi.Description())
@@ -400,9 +400,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_ideal_grant_kb":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_ideal_grant_kb"], "Found a duplicate in the metrics slice: azuresql.stmt.total_ideal_grant_kb")
-					validatedMetrics["azuresql.stmt.total_ideal_grant_kb"] = true
+				case "sqlserver.stmt.total_ideal_grant_kb":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_ideal_grant_kb"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_ideal_grant_kb")
+					validatedMetrics["sqlserver.stmt.total_ideal_grant_kb"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total ideal memory grant estimated for the statement.", mi.Description())
@@ -429,9 +429,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_logical_reads":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_logical_reads"], "Found a duplicate in the metrics slice: azuresql.stmt.total_logical_reads")
-					validatedMetrics["azuresql.stmt.total_logical_reads"] = true
+				case "sqlserver.stmt.total_logical_reads":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_logical_reads"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_logical_reads")
+					validatedMetrics["sqlserver.stmt.total_logical_reads"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total logical reads performed by the statement.", mi.Description())
@@ -458,9 +458,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_logical_writes":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_logical_writes"], "Found a duplicate in the metrics slice: azuresql.stmt.total_logical_writes")
-					validatedMetrics["azuresql.stmt.total_logical_writes"] = true
+				case "sqlserver.stmt.total_logical_writes":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_logical_writes"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_logical_writes")
+					validatedMetrics["sqlserver.stmt.total_logical_writes"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total logical writes performed by the statement.", mi.Description())
@@ -487,9 +487,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_physical_reads":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_physical_reads"], "Found a duplicate in the metrics slice: azuresql.stmt.total_physical_reads")
-					validatedMetrics["azuresql.stmt.total_physical_reads"] = true
+				case "sqlserver.stmt.total_physical_reads":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_physical_reads"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_physical_reads")
+					validatedMetrics["sqlserver.stmt.total_physical_reads"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total physical reads performed by the statement.", mi.Description())
@@ -516,9 +516,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_reserved_threads":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_reserved_threads"], "Found a duplicate in the metrics slice: azuresql.stmt.total_reserved_threads")
-					validatedMetrics["azuresql.stmt.total_reserved_threads"] = true
+				case "sqlserver.stmt.total_reserved_threads":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_reserved_threads"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_reserved_threads")
+					validatedMetrics["sqlserver.stmt.total_reserved_threads"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total reserved parallel threads for the statement.", mi.Description())
@@ -545,9 +545,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_rows":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_rows"], "Found a duplicate in the metrics slice: azuresql.stmt.total_rows")
-					validatedMetrics["azuresql.stmt.total_rows"] = true
+				case "sqlserver.stmt.total_rows":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_rows"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_rows")
+					validatedMetrics["sqlserver.stmt.total_rows"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total rows returned by executions of the statement.", mi.Description())
@@ -574,9 +574,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_spills":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_spills"], "Found a duplicate in the metrics slice: azuresql.stmt.total_spills")
-					validatedMetrics["azuresql.stmt.total_spills"] = true
+				case "sqlserver.stmt.total_spills":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_spills"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_spills")
+					validatedMetrics["sqlserver.stmt.total_spills"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total pages spilled by the statement.", mi.Description())
@@ -603,9 +603,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_used_grant_kb":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_used_grant_kb"], "Found a duplicate in the metrics slice: azuresql.stmt.total_used_grant_kb")
-					validatedMetrics["azuresql.stmt.total_used_grant_kb"] = true
+				case "sqlserver.stmt.total_used_grant_kb":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_used_grant_kb"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_used_grant_kb")
+					validatedMetrics["sqlserver.stmt.total_used_grant_kb"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total reserved memory grant used by the statement.", mi.Description())
@@ -632,9 +632,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_used_threads":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_used_threads"], "Found a duplicate in the metrics slice: azuresql.stmt.total_used_threads")
-					validatedMetrics["azuresql.stmt.total_used_threads"] = true
+				case "sqlserver.stmt.total_used_threads":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_used_threads"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_used_threads")
+					validatedMetrics["sqlserver.stmt.total_used_threads"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total parallel threads used by the statement.", mi.Description())
@@ -661,9 +661,9 @@ func TestMetricsBuilder(t *testing.T) {
 					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
 					assert.True(t, ok)
 					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
-				case "azuresql.stmt.total_worker_time_ms":
-					assert.False(t, validatedMetrics["azuresql.stmt.total_worker_time_ms"], "Found a duplicate in the metrics slice: azuresql.stmt.total_worker_time_ms")
-					validatedMetrics["azuresql.stmt.total_worker_time_ms"] = true
+				case "sqlserver.stmt.total_worker_time_ms":
+					assert.False(t, validatedMetrics["sqlserver.stmt.total_worker_time_ms"], "Found a duplicate in the metrics slice: sqlserver.stmt.total_worker_time_ms")
+					validatedMetrics["sqlserver.stmt.total_worker_time_ms"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total CPU time consumed by the statement.", mi.Description())

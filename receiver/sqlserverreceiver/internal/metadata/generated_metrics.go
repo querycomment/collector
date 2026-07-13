@@ -13,103 +13,103 @@ import (
 )
 
 var MetricsInfo = metricsInfo{
-	AzuresqlStmtAvgElapsedTimeMs: metricInfo{
-		Name: "azuresql.stmt.avg_elapsed_time_ms",
+	SqlserverStmtAvgElapsedTimeMs: metricInfo{
+		Name: "sqlserver.stmt.avg_elapsed_time_ms",
 	},
-	AzuresqlStmtExecutionCount: metricInfo{
-		Name: "azuresql.stmt.execution_count",
+	SqlserverStmtExecutionCount: metricInfo{
+		Name: "sqlserver.stmt.execution_count",
 	},
-	AzuresqlStmtTotalClrTimeMs: metricInfo{
-		Name: "azuresql.stmt.total_clr_time_ms",
+	SqlserverStmtTotalClrTimeMs: metricInfo{
+		Name: "sqlserver.stmt.total_clr_time_ms",
 	},
-	AzuresqlStmtTotalColumnstoreSegmentReads: metricInfo{
-		Name: "azuresql.stmt.total_columnstore_segment_reads",
+	SqlserverStmtTotalColumnstoreSegmentReads: metricInfo{
+		Name: "sqlserver.stmt.total_columnstore_segment_reads",
 	},
-	AzuresqlStmtTotalColumnstoreSegmentSkips: metricInfo{
-		Name: "azuresql.stmt.total_columnstore_segment_skips",
+	SqlserverStmtTotalColumnstoreSegmentSkips: metricInfo{
+		Name: "sqlserver.stmt.total_columnstore_segment_skips",
 	},
-	AzuresqlStmtTotalDop: metricInfo{
-		Name: "azuresql.stmt.total_dop",
+	SqlserverStmtTotalDop: metricInfo{
+		Name: "sqlserver.stmt.total_dop",
 	},
-	AzuresqlStmtTotalElapsedTimeMs: metricInfo{
-		Name: "azuresql.stmt.total_elapsed_time_ms",
+	SqlserverStmtTotalElapsedTimeMs: metricInfo{
+		Name: "sqlserver.stmt.total_elapsed_time_ms",
 	},
-	AzuresqlStmtTotalGrantKb: metricInfo{
-		Name: "azuresql.stmt.total_grant_kb",
+	SqlserverStmtTotalGrantKb: metricInfo{
+		Name: "sqlserver.stmt.total_grant_kb",
 	},
-	AzuresqlStmtTotalIdealGrantKb: metricInfo{
-		Name: "azuresql.stmt.total_ideal_grant_kb",
+	SqlserverStmtTotalIdealGrantKb: metricInfo{
+		Name: "sqlserver.stmt.total_ideal_grant_kb",
 	},
-	AzuresqlStmtTotalLogicalReads: metricInfo{
-		Name: "azuresql.stmt.total_logical_reads",
+	SqlserverStmtTotalLogicalReads: metricInfo{
+		Name: "sqlserver.stmt.total_logical_reads",
 	},
-	AzuresqlStmtTotalLogicalWrites: metricInfo{
-		Name: "azuresql.stmt.total_logical_writes",
+	SqlserverStmtTotalLogicalWrites: metricInfo{
+		Name: "sqlserver.stmt.total_logical_writes",
 	},
-	AzuresqlStmtTotalPhysicalReads: metricInfo{
-		Name: "azuresql.stmt.total_physical_reads",
+	SqlserverStmtTotalPhysicalReads: metricInfo{
+		Name: "sqlserver.stmt.total_physical_reads",
 	},
-	AzuresqlStmtTotalReservedThreads: metricInfo{
-		Name: "azuresql.stmt.total_reserved_threads",
+	SqlserverStmtTotalReservedThreads: metricInfo{
+		Name: "sqlserver.stmt.total_reserved_threads",
 	},
-	AzuresqlStmtTotalRows: metricInfo{
-		Name: "azuresql.stmt.total_rows",
+	SqlserverStmtTotalRows: metricInfo{
+		Name: "sqlserver.stmt.total_rows",
 	},
-	AzuresqlStmtTotalSpills: metricInfo{
-		Name: "azuresql.stmt.total_spills",
+	SqlserverStmtTotalSpills: metricInfo{
+		Name: "sqlserver.stmt.total_spills",
 	},
-	AzuresqlStmtTotalUsedGrantKb: metricInfo{
-		Name: "azuresql.stmt.total_used_grant_kb",
+	SqlserverStmtTotalUsedGrantKb: metricInfo{
+		Name: "sqlserver.stmt.total_used_grant_kb",
 	},
-	AzuresqlStmtTotalUsedThreads: metricInfo{
-		Name: "azuresql.stmt.total_used_threads",
+	SqlserverStmtTotalUsedThreads: metricInfo{
+		Name: "sqlserver.stmt.total_used_threads",
 	},
-	AzuresqlStmtTotalWorkerTimeMs: metricInfo{
-		Name: "azuresql.stmt.total_worker_time_ms",
+	SqlserverStmtTotalWorkerTimeMs: metricInfo{
+		Name: "sqlserver.stmt.total_worker_time_ms",
 	},
 }
 
 type metricsInfo struct {
-	AzuresqlStmtAvgElapsedTimeMs             metricInfo
-	AzuresqlStmtExecutionCount               metricInfo
-	AzuresqlStmtTotalClrTimeMs               metricInfo
-	AzuresqlStmtTotalColumnstoreSegmentReads metricInfo
-	AzuresqlStmtTotalColumnstoreSegmentSkips metricInfo
-	AzuresqlStmtTotalDop                     metricInfo
-	AzuresqlStmtTotalElapsedTimeMs           metricInfo
-	AzuresqlStmtTotalGrantKb                 metricInfo
-	AzuresqlStmtTotalIdealGrantKb            metricInfo
-	AzuresqlStmtTotalLogicalReads            metricInfo
-	AzuresqlStmtTotalLogicalWrites           metricInfo
-	AzuresqlStmtTotalPhysicalReads           metricInfo
-	AzuresqlStmtTotalReservedThreads         metricInfo
-	AzuresqlStmtTotalRows                    metricInfo
-	AzuresqlStmtTotalSpills                  metricInfo
-	AzuresqlStmtTotalUsedGrantKb             metricInfo
-	AzuresqlStmtTotalUsedThreads             metricInfo
-	AzuresqlStmtTotalWorkerTimeMs            metricInfo
+	SqlserverStmtAvgElapsedTimeMs             metricInfo
+	SqlserverStmtExecutionCount               metricInfo
+	SqlserverStmtTotalClrTimeMs               metricInfo
+	SqlserverStmtTotalColumnstoreSegmentReads metricInfo
+	SqlserverStmtTotalColumnstoreSegmentSkips metricInfo
+	SqlserverStmtTotalDop                     metricInfo
+	SqlserverStmtTotalElapsedTimeMs           metricInfo
+	SqlserverStmtTotalGrantKb                 metricInfo
+	SqlserverStmtTotalIdealGrantKb            metricInfo
+	SqlserverStmtTotalLogicalReads            metricInfo
+	SqlserverStmtTotalLogicalWrites           metricInfo
+	SqlserverStmtTotalPhysicalReads           metricInfo
+	SqlserverStmtTotalReservedThreads         metricInfo
+	SqlserverStmtTotalRows                    metricInfo
+	SqlserverStmtTotalSpills                  metricInfo
+	SqlserverStmtTotalUsedGrantKb             metricInfo
+	SqlserverStmtTotalUsedThreads             metricInfo
+	SqlserverStmtTotalWorkerTimeMs            metricInfo
 }
 
 type metricInfo struct {
 	Name string
 }
 
-type metricAzuresqlStmtAvgElapsedTimeMs struct {
+type metricSqlserverStmtAvgElapsedTimeMs struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.avg_elapsed_time_ms metric with initial data.
-func (m *metricAzuresqlStmtAvgElapsedTimeMs) init() {
-	m.data.SetName("azuresql.stmt.avg_elapsed_time_ms")
+// init fills sqlserver.stmt.avg_elapsed_time_ms metric with initial data.
+func (m *metricSqlserverStmtAvgElapsedTimeMs) init() {
+	m.data.SetName("sqlserver.stmt.avg_elapsed_time_ms")
 	m.data.SetDescription("Average elapsed time across executions of the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptyGauge()
 	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtAvgElapsedTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtAvgElapsedTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -125,14 +125,14 @@ func (m *metricAzuresqlStmtAvgElapsedTimeMs) recordDataPoint(start pcommon.Times
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtAvgElapsedTimeMs) updateCapacity() {
+func (m *metricSqlserverStmtAvgElapsedTimeMs) updateCapacity() {
 	if m.data.Gauge().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Gauge().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtAvgElapsedTimeMs) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtAvgElapsedTimeMs) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -140,8 +140,8 @@ func (m *metricAzuresqlStmtAvgElapsedTimeMs) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtAvgElapsedTimeMs(cfg MetricConfig) metricAzuresqlStmtAvgElapsedTimeMs {
-	m := metricAzuresqlStmtAvgElapsedTimeMs{config: cfg}
+func newMetricSqlserverStmtAvgElapsedTimeMs(cfg MetricConfig) metricSqlserverStmtAvgElapsedTimeMs {
+	m := metricSqlserverStmtAvgElapsedTimeMs{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -150,15 +150,15 @@ func newMetricAzuresqlStmtAvgElapsedTimeMs(cfg MetricConfig) metricAzuresqlStmtA
 	return m
 }
 
-type metricAzuresqlStmtExecutionCount struct {
+type metricSqlserverStmtExecutionCount struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.execution_count metric with initial data.
-func (m *metricAzuresqlStmtExecutionCount) init() {
-	m.data.SetName("azuresql.stmt.execution_count")
+// init fills sqlserver.stmt.execution_count metric with initial data.
+func (m *metricSqlserverStmtExecutionCount) init() {
+	m.data.SetName("sqlserver.stmt.execution_count")
 	m.data.SetDescription("Total executions of the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -167,7 +167,7 @@ func (m *metricAzuresqlStmtExecutionCount) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtExecutionCount) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtExecutionCount) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -183,14 +183,14 @@ func (m *metricAzuresqlStmtExecutionCount) recordDataPoint(start pcommon.Timesta
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtExecutionCount) updateCapacity() {
+func (m *metricSqlserverStmtExecutionCount) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtExecutionCount) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtExecutionCount) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -198,8 +198,8 @@ func (m *metricAzuresqlStmtExecutionCount) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtExecutionCount(cfg MetricConfig) metricAzuresqlStmtExecutionCount {
-	m := metricAzuresqlStmtExecutionCount{config: cfg}
+func newMetricSqlserverStmtExecutionCount(cfg MetricConfig) metricSqlserverStmtExecutionCount {
+	m := metricSqlserverStmtExecutionCount{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -208,15 +208,15 @@ func newMetricAzuresqlStmtExecutionCount(cfg MetricConfig) metricAzuresqlStmtExe
 	return m
 }
 
-type metricAzuresqlStmtTotalClrTimeMs struct {
+type metricSqlserverStmtTotalClrTimeMs struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_clr_time_ms metric with initial data.
-func (m *metricAzuresqlStmtTotalClrTimeMs) init() {
-	m.data.SetName("azuresql.stmt.total_clr_time_ms")
+// init fills sqlserver.stmt.total_clr_time_ms metric with initial data.
+func (m *metricSqlserverStmtTotalClrTimeMs) init() {
+	m.data.SetName("sqlserver.stmt.total_clr_time_ms")
 	m.data.SetDescription("Total time consumed inside Microsoft .NET CLR objects by the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
@@ -225,7 +225,7 @@ func (m *metricAzuresqlStmtTotalClrTimeMs) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalClrTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalClrTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -241,14 +241,14 @@ func (m *metricAzuresqlStmtTotalClrTimeMs) recordDataPoint(start pcommon.Timesta
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalClrTimeMs) updateCapacity() {
+func (m *metricSqlserverStmtTotalClrTimeMs) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalClrTimeMs) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalClrTimeMs) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -256,8 +256,8 @@ func (m *metricAzuresqlStmtTotalClrTimeMs) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalClrTimeMs(cfg MetricConfig) metricAzuresqlStmtTotalClrTimeMs {
-	m := metricAzuresqlStmtTotalClrTimeMs{config: cfg}
+func newMetricSqlserverStmtTotalClrTimeMs(cfg MetricConfig) metricSqlserverStmtTotalClrTimeMs {
+	m := metricSqlserverStmtTotalClrTimeMs{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -266,15 +266,15 @@ func newMetricAzuresqlStmtTotalClrTimeMs(cfg MetricConfig) metricAzuresqlStmtTot
 	return m
 }
 
-type metricAzuresqlStmtTotalColumnstoreSegmentReads struct {
+type metricSqlserverStmtTotalColumnstoreSegmentReads struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_columnstore_segment_reads metric with initial data.
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) init() {
-	m.data.SetName("azuresql.stmt.total_columnstore_segment_reads")
+// init fills sqlserver.stmt.total_columnstore_segment_reads metric with initial data.
+func (m *metricSqlserverStmtTotalColumnstoreSegmentReads) init() {
+	m.data.SetName("sqlserver.stmt.total_columnstore_segment_reads")
 	m.data.SetDescription("Total columnstore segments read by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -283,7 +283,7 @@ func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalColumnstoreSegmentReads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -299,14 +299,14 @@ func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) recordDataPoint(start p
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) updateCapacity() {
+func (m *metricSqlserverStmtTotalColumnstoreSegmentReads) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalColumnstoreSegmentReads) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -314,8 +314,8 @@ func (m *metricAzuresqlStmtTotalColumnstoreSegmentReads) emit(metrics pmetric.Me
 	}
 }
 
-func newMetricAzuresqlStmtTotalColumnstoreSegmentReads(cfg MetricConfig) metricAzuresqlStmtTotalColumnstoreSegmentReads {
-	m := metricAzuresqlStmtTotalColumnstoreSegmentReads{config: cfg}
+func newMetricSqlserverStmtTotalColumnstoreSegmentReads(cfg MetricConfig) metricSqlserverStmtTotalColumnstoreSegmentReads {
+	m := metricSqlserverStmtTotalColumnstoreSegmentReads{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -324,15 +324,15 @@ func newMetricAzuresqlStmtTotalColumnstoreSegmentReads(cfg MetricConfig) metricA
 	return m
 }
 
-type metricAzuresqlStmtTotalColumnstoreSegmentSkips struct {
+type metricSqlserverStmtTotalColumnstoreSegmentSkips struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_columnstore_segment_skips metric with initial data.
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) init() {
-	m.data.SetName("azuresql.stmt.total_columnstore_segment_skips")
+// init fills sqlserver.stmt.total_columnstore_segment_skips metric with initial data.
+func (m *metricSqlserverStmtTotalColumnstoreSegmentSkips) init() {
+	m.data.SetName("sqlserver.stmt.total_columnstore_segment_skips")
 	m.data.SetDescription("Total columnstore segments skipped by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -341,7 +341,7 @@ func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalColumnstoreSegmentSkips) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -357,14 +357,14 @@ func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) recordDataPoint(start p
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) updateCapacity() {
+func (m *metricSqlserverStmtTotalColumnstoreSegmentSkips) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalColumnstoreSegmentSkips) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -372,8 +372,8 @@ func (m *metricAzuresqlStmtTotalColumnstoreSegmentSkips) emit(metrics pmetric.Me
 	}
 }
 
-func newMetricAzuresqlStmtTotalColumnstoreSegmentSkips(cfg MetricConfig) metricAzuresqlStmtTotalColumnstoreSegmentSkips {
-	m := metricAzuresqlStmtTotalColumnstoreSegmentSkips{config: cfg}
+func newMetricSqlserverStmtTotalColumnstoreSegmentSkips(cfg MetricConfig) metricSqlserverStmtTotalColumnstoreSegmentSkips {
+	m := metricSqlserverStmtTotalColumnstoreSegmentSkips{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -382,15 +382,15 @@ func newMetricAzuresqlStmtTotalColumnstoreSegmentSkips(cfg MetricConfig) metricA
 	return m
 }
 
-type metricAzuresqlStmtTotalDop struct {
+type metricSqlserverStmtTotalDop struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_dop metric with initial data.
-func (m *metricAzuresqlStmtTotalDop) init() {
-	m.data.SetName("azuresql.stmt.total_dop")
+// init fills sqlserver.stmt.total_dop metric with initial data.
+func (m *metricSqlserverStmtTotalDop) init() {
+	m.data.SetName("sqlserver.stmt.total_dop")
 	m.data.SetDescription("Total sum of the degrees of parallelism used by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -399,7 +399,7 @@ func (m *metricAzuresqlStmtTotalDop) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalDop) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalDop) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -415,14 +415,14 @@ func (m *metricAzuresqlStmtTotalDop) recordDataPoint(start pcommon.Timestamp, ts
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalDop) updateCapacity() {
+func (m *metricSqlserverStmtTotalDop) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalDop) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalDop) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -430,8 +430,8 @@ func (m *metricAzuresqlStmtTotalDop) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalDop(cfg MetricConfig) metricAzuresqlStmtTotalDop {
-	m := metricAzuresqlStmtTotalDop{config: cfg}
+func newMetricSqlserverStmtTotalDop(cfg MetricConfig) metricSqlserverStmtTotalDop {
+	m := metricSqlserverStmtTotalDop{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -440,15 +440,15 @@ func newMetricAzuresqlStmtTotalDop(cfg MetricConfig) metricAzuresqlStmtTotalDop 
 	return m
 }
 
-type metricAzuresqlStmtTotalElapsedTimeMs struct {
+type metricSqlserverStmtTotalElapsedTimeMs struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_elapsed_time_ms metric with initial data.
-func (m *metricAzuresqlStmtTotalElapsedTimeMs) init() {
-	m.data.SetName("azuresql.stmt.total_elapsed_time_ms")
+// init fills sqlserver.stmt.total_elapsed_time_ms metric with initial data.
+func (m *metricSqlserverStmtTotalElapsedTimeMs) init() {
+	m.data.SetName("sqlserver.stmt.total_elapsed_time_ms")
 	m.data.SetDescription("Total elapsed time across executions of the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
@@ -457,7 +457,7 @@ func (m *metricAzuresqlStmtTotalElapsedTimeMs) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalElapsedTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalElapsedTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -473,14 +473,14 @@ func (m *metricAzuresqlStmtTotalElapsedTimeMs) recordDataPoint(start pcommon.Tim
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalElapsedTimeMs) updateCapacity() {
+func (m *metricSqlserverStmtTotalElapsedTimeMs) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalElapsedTimeMs) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalElapsedTimeMs) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -488,8 +488,8 @@ func (m *metricAzuresqlStmtTotalElapsedTimeMs) emit(metrics pmetric.MetricSlice)
 	}
 }
 
-func newMetricAzuresqlStmtTotalElapsedTimeMs(cfg MetricConfig) metricAzuresqlStmtTotalElapsedTimeMs {
-	m := metricAzuresqlStmtTotalElapsedTimeMs{config: cfg}
+func newMetricSqlserverStmtTotalElapsedTimeMs(cfg MetricConfig) metricSqlserverStmtTotalElapsedTimeMs {
+	m := metricSqlserverStmtTotalElapsedTimeMs{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -498,15 +498,15 @@ func newMetricAzuresqlStmtTotalElapsedTimeMs(cfg MetricConfig) metricAzuresqlStm
 	return m
 }
 
-type metricAzuresqlStmtTotalGrantKb struct {
+type metricSqlserverStmtTotalGrantKb struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_grant_kb metric with initial data.
-func (m *metricAzuresqlStmtTotalGrantKb) init() {
-	m.data.SetName("azuresql.stmt.total_grant_kb")
+// init fills sqlserver.stmt.total_grant_kb metric with initial data.
+func (m *metricSqlserverStmtTotalGrantKb) init() {
+	m.data.SetName("sqlserver.stmt.total_grant_kb")
 	m.data.SetDescription("Total reserved memory grant received by the statement.")
 	m.data.SetUnit("KiBy")
 	m.data.SetEmptySum()
@@ -515,7 +515,7 @@ func (m *metricAzuresqlStmtTotalGrantKb) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalGrantKb) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalGrantKb) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -531,14 +531,14 @@ func (m *metricAzuresqlStmtTotalGrantKb) recordDataPoint(start pcommon.Timestamp
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalGrantKb) updateCapacity() {
+func (m *metricSqlserverStmtTotalGrantKb) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalGrantKb) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalGrantKb) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -546,8 +546,8 @@ func (m *metricAzuresqlStmtTotalGrantKb) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalGrantKb(cfg MetricConfig) metricAzuresqlStmtTotalGrantKb {
-	m := metricAzuresqlStmtTotalGrantKb{config: cfg}
+func newMetricSqlserverStmtTotalGrantKb(cfg MetricConfig) metricSqlserverStmtTotalGrantKb {
+	m := metricSqlserverStmtTotalGrantKb{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -556,15 +556,15 @@ func newMetricAzuresqlStmtTotalGrantKb(cfg MetricConfig) metricAzuresqlStmtTotal
 	return m
 }
 
-type metricAzuresqlStmtTotalIdealGrantKb struct {
+type metricSqlserverStmtTotalIdealGrantKb struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_ideal_grant_kb metric with initial data.
-func (m *metricAzuresqlStmtTotalIdealGrantKb) init() {
-	m.data.SetName("azuresql.stmt.total_ideal_grant_kb")
+// init fills sqlserver.stmt.total_ideal_grant_kb metric with initial data.
+func (m *metricSqlserverStmtTotalIdealGrantKb) init() {
+	m.data.SetName("sqlserver.stmt.total_ideal_grant_kb")
 	m.data.SetDescription("Total ideal memory grant estimated for the statement.")
 	m.data.SetUnit("KiBy")
 	m.data.SetEmptySum()
@@ -573,7 +573,7 @@ func (m *metricAzuresqlStmtTotalIdealGrantKb) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalIdealGrantKb) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalIdealGrantKb) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -589,14 +589,14 @@ func (m *metricAzuresqlStmtTotalIdealGrantKb) recordDataPoint(start pcommon.Time
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalIdealGrantKb) updateCapacity() {
+func (m *metricSqlserverStmtTotalIdealGrantKb) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalIdealGrantKb) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalIdealGrantKb) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -604,8 +604,8 @@ func (m *metricAzuresqlStmtTotalIdealGrantKb) emit(metrics pmetric.MetricSlice) 
 	}
 }
 
-func newMetricAzuresqlStmtTotalIdealGrantKb(cfg MetricConfig) metricAzuresqlStmtTotalIdealGrantKb {
-	m := metricAzuresqlStmtTotalIdealGrantKb{config: cfg}
+func newMetricSqlserverStmtTotalIdealGrantKb(cfg MetricConfig) metricSqlserverStmtTotalIdealGrantKb {
+	m := metricSqlserverStmtTotalIdealGrantKb{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -614,15 +614,15 @@ func newMetricAzuresqlStmtTotalIdealGrantKb(cfg MetricConfig) metricAzuresqlStmt
 	return m
 }
 
-type metricAzuresqlStmtTotalLogicalReads struct {
+type metricSqlserverStmtTotalLogicalReads struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_logical_reads metric with initial data.
-func (m *metricAzuresqlStmtTotalLogicalReads) init() {
-	m.data.SetName("azuresql.stmt.total_logical_reads")
+// init fills sqlserver.stmt.total_logical_reads metric with initial data.
+func (m *metricSqlserverStmtTotalLogicalReads) init() {
+	m.data.SetName("sqlserver.stmt.total_logical_reads")
 	m.data.SetDescription("Total logical reads performed by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -631,7 +631,7 @@ func (m *metricAzuresqlStmtTotalLogicalReads) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalLogicalReads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalLogicalReads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -647,14 +647,14 @@ func (m *metricAzuresqlStmtTotalLogicalReads) recordDataPoint(start pcommon.Time
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalLogicalReads) updateCapacity() {
+func (m *metricSqlserverStmtTotalLogicalReads) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalLogicalReads) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalLogicalReads) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -662,8 +662,8 @@ func (m *metricAzuresqlStmtTotalLogicalReads) emit(metrics pmetric.MetricSlice) 
 	}
 }
 
-func newMetricAzuresqlStmtTotalLogicalReads(cfg MetricConfig) metricAzuresqlStmtTotalLogicalReads {
-	m := metricAzuresqlStmtTotalLogicalReads{config: cfg}
+func newMetricSqlserverStmtTotalLogicalReads(cfg MetricConfig) metricSqlserverStmtTotalLogicalReads {
+	m := metricSqlserverStmtTotalLogicalReads{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -672,15 +672,15 @@ func newMetricAzuresqlStmtTotalLogicalReads(cfg MetricConfig) metricAzuresqlStmt
 	return m
 }
 
-type metricAzuresqlStmtTotalLogicalWrites struct {
+type metricSqlserverStmtTotalLogicalWrites struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_logical_writes metric with initial data.
-func (m *metricAzuresqlStmtTotalLogicalWrites) init() {
-	m.data.SetName("azuresql.stmt.total_logical_writes")
+// init fills sqlserver.stmt.total_logical_writes metric with initial data.
+func (m *metricSqlserverStmtTotalLogicalWrites) init() {
+	m.data.SetName("sqlserver.stmt.total_logical_writes")
 	m.data.SetDescription("Total logical writes performed by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -689,7 +689,7 @@ func (m *metricAzuresqlStmtTotalLogicalWrites) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalLogicalWrites) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalLogicalWrites) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -705,14 +705,14 @@ func (m *metricAzuresqlStmtTotalLogicalWrites) recordDataPoint(start pcommon.Tim
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalLogicalWrites) updateCapacity() {
+func (m *metricSqlserverStmtTotalLogicalWrites) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalLogicalWrites) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalLogicalWrites) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -720,8 +720,8 @@ func (m *metricAzuresqlStmtTotalLogicalWrites) emit(metrics pmetric.MetricSlice)
 	}
 }
 
-func newMetricAzuresqlStmtTotalLogicalWrites(cfg MetricConfig) metricAzuresqlStmtTotalLogicalWrites {
-	m := metricAzuresqlStmtTotalLogicalWrites{config: cfg}
+func newMetricSqlserverStmtTotalLogicalWrites(cfg MetricConfig) metricSqlserverStmtTotalLogicalWrites {
+	m := metricSqlserverStmtTotalLogicalWrites{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -730,15 +730,15 @@ func newMetricAzuresqlStmtTotalLogicalWrites(cfg MetricConfig) metricAzuresqlStm
 	return m
 }
 
-type metricAzuresqlStmtTotalPhysicalReads struct {
+type metricSqlserverStmtTotalPhysicalReads struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_physical_reads metric with initial data.
-func (m *metricAzuresqlStmtTotalPhysicalReads) init() {
-	m.data.SetName("azuresql.stmt.total_physical_reads")
+// init fills sqlserver.stmt.total_physical_reads metric with initial data.
+func (m *metricSqlserverStmtTotalPhysicalReads) init() {
+	m.data.SetName("sqlserver.stmt.total_physical_reads")
 	m.data.SetDescription("Total physical reads performed by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -747,7 +747,7 @@ func (m *metricAzuresqlStmtTotalPhysicalReads) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalPhysicalReads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalPhysicalReads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -763,14 +763,14 @@ func (m *metricAzuresqlStmtTotalPhysicalReads) recordDataPoint(start pcommon.Tim
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalPhysicalReads) updateCapacity() {
+func (m *metricSqlserverStmtTotalPhysicalReads) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalPhysicalReads) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalPhysicalReads) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -778,8 +778,8 @@ func (m *metricAzuresqlStmtTotalPhysicalReads) emit(metrics pmetric.MetricSlice)
 	}
 }
 
-func newMetricAzuresqlStmtTotalPhysicalReads(cfg MetricConfig) metricAzuresqlStmtTotalPhysicalReads {
-	m := metricAzuresqlStmtTotalPhysicalReads{config: cfg}
+func newMetricSqlserverStmtTotalPhysicalReads(cfg MetricConfig) metricSqlserverStmtTotalPhysicalReads {
+	m := metricSqlserverStmtTotalPhysicalReads{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -788,15 +788,15 @@ func newMetricAzuresqlStmtTotalPhysicalReads(cfg MetricConfig) metricAzuresqlStm
 	return m
 }
 
-type metricAzuresqlStmtTotalReservedThreads struct {
+type metricSqlserverStmtTotalReservedThreads struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_reserved_threads metric with initial data.
-func (m *metricAzuresqlStmtTotalReservedThreads) init() {
-	m.data.SetName("azuresql.stmt.total_reserved_threads")
+// init fills sqlserver.stmt.total_reserved_threads metric with initial data.
+func (m *metricSqlserverStmtTotalReservedThreads) init() {
+	m.data.SetName("sqlserver.stmt.total_reserved_threads")
 	m.data.SetDescription("Total reserved parallel threads for the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -805,7 +805,7 @@ func (m *metricAzuresqlStmtTotalReservedThreads) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalReservedThreads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalReservedThreads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -821,14 +821,14 @@ func (m *metricAzuresqlStmtTotalReservedThreads) recordDataPoint(start pcommon.T
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalReservedThreads) updateCapacity() {
+func (m *metricSqlserverStmtTotalReservedThreads) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalReservedThreads) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalReservedThreads) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -836,8 +836,8 @@ func (m *metricAzuresqlStmtTotalReservedThreads) emit(metrics pmetric.MetricSlic
 	}
 }
 
-func newMetricAzuresqlStmtTotalReservedThreads(cfg MetricConfig) metricAzuresqlStmtTotalReservedThreads {
-	m := metricAzuresqlStmtTotalReservedThreads{config: cfg}
+func newMetricSqlserverStmtTotalReservedThreads(cfg MetricConfig) metricSqlserverStmtTotalReservedThreads {
+	m := metricSqlserverStmtTotalReservedThreads{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -846,15 +846,15 @@ func newMetricAzuresqlStmtTotalReservedThreads(cfg MetricConfig) metricAzuresqlS
 	return m
 }
 
-type metricAzuresqlStmtTotalRows struct {
+type metricSqlserverStmtTotalRows struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_rows metric with initial data.
-func (m *metricAzuresqlStmtTotalRows) init() {
-	m.data.SetName("azuresql.stmt.total_rows")
+// init fills sqlserver.stmt.total_rows metric with initial data.
+func (m *metricSqlserverStmtTotalRows) init() {
+	m.data.SetName("sqlserver.stmt.total_rows")
 	m.data.SetDescription("Total rows returned by executions of the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -863,7 +863,7 @@ func (m *metricAzuresqlStmtTotalRows) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalRows) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalRows) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -879,14 +879,14 @@ func (m *metricAzuresqlStmtTotalRows) recordDataPoint(start pcommon.Timestamp, t
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalRows) updateCapacity() {
+func (m *metricSqlserverStmtTotalRows) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalRows) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalRows) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -894,8 +894,8 @@ func (m *metricAzuresqlStmtTotalRows) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalRows(cfg MetricConfig) metricAzuresqlStmtTotalRows {
-	m := metricAzuresqlStmtTotalRows{config: cfg}
+func newMetricSqlserverStmtTotalRows(cfg MetricConfig) metricSqlserverStmtTotalRows {
+	m := metricSqlserverStmtTotalRows{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -904,15 +904,15 @@ func newMetricAzuresqlStmtTotalRows(cfg MetricConfig) metricAzuresqlStmtTotalRow
 	return m
 }
 
-type metricAzuresqlStmtTotalSpills struct {
+type metricSqlserverStmtTotalSpills struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_spills metric with initial data.
-func (m *metricAzuresqlStmtTotalSpills) init() {
-	m.data.SetName("azuresql.stmt.total_spills")
+// init fills sqlserver.stmt.total_spills metric with initial data.
+func (m *metricSqlserverStmtTotalSpills) init() {
+	m.data.SetName("sqlserver.stmt.total_spills")
 	m.data.SetDescription("Total pages spilled by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -921,7 +921,7 @@ func (m *metricAzuresqlStmtTotalSpills) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalSpills) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalSpills) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -937,14 +937,14 @@ func (m *metricAzuresqlStmtTotalSpills) recordDataPoint(start pcommon.Timestamp,
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalSpills) updateCapacity() {
+func (m *metricSqlserverStmtTotalSpills) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalSpills) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalSpills) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -952,8 +952,8 @@ func (m *metricAzuresqlStmtTotalSpills) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalSpills(cfg MetricConfig) metricAzuresqlStmtTotalSpills {
-	m := metricAzuresqlStmtTotalSpills{config: cfg}
+func newMetricSqlserverStmtTotalSpills(cfg MetricConfig) metricSqlserverStmtTotalSpills {
+	m := metricSqlserverStmtTotalSpills{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -962,15 +962,15 @@ func newMetricAzuresqlStmtTotalSpills(cfg MetricConfig) metricAzuresqlStmtTotalS
 	return m
 }
 
-type metricAzuresqlStmtTotalUsedGrantKb struct {
+type metricSqlserverStmtTotalUsedGrantKb struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_used_grant_kb metric with initial data.
-func (m *metricAzuresqlStmtTotalUsedGrantKb) init() {
-	m.data.SetName("azuresql.stmt.total_used_grant_kb")
+// init fills sqlserver.stmt.total_used_grant_kb metric with initial data.
+func (m *metricSqlserverStmtTotalUsedGrantKb) init() {
+	m.data.SetName("sqlserver.stmt.total_used_grant_kb")
 	m.data.SetDescription("Total reserved memory grant used by the statement.")
 	m.data.SetUnit("KiBy")
 	m.data.SetEmptySum()
@@ -979,7 +979,7 @@ func (m *metricAzuresqlStmtTotalUsedGrantKb) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalUsedGrantKb) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalUsedGrantKb) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -995,14 +995,14 @@ func (m *metricAzuresqlStmtTotalUsedGrantKb) recordDataPoint(start pcommon.Times
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalUsedGrantKb) updateCapacity() {
+func (m *metricSqlserverStmtTotalUsedGrantKb) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalUsedGrantKb) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalUsedGrantKb) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -1010,8 +1010,8 @@ func (m *metricAzuresqlStmtTotalUsedGrantKb) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalUsedGrantKb(cfg MetricConfig) metricAzuresqlStmtTotalUsedGrantKb {
-	m := metricAzuresqlStmtTotalUsedGrantKb{config: cfg}
+func newMetricSqlserverStmtTotalUsedGrantKb(cfg MetricConfig) metricSqlserverStmtTotalUsedGrantKb {
+	m := metricSqlserverStmtTotalUsedGrantKb{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -1020,15 +1020,15 @@ func newMetricAzuresqlStmtTotalUsedGrantKb(cfg MetricConfig) metricAzuresqlStmtT
 	return m
 }
 
-type metricAzuresqlStmtTotalUsedThreads struct {
+type metricSqlserverStmtTotalUsedThreads struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_used_threads metric with initial data.
-func (m *metricAzuresqlStmtTotalUsedThreads) init() {
-	m.data.SetName("azuresql.stmt.total_used_threads")
+// init fills sqlserver.stmt.total_used_threads metric with initial data.
+func (m *metricSqlserverStmtTotalUsedThreads) init() {
+	m.data.SetName("sqlserver.stmt.total_used_threads")
 	m.data.SetDescription("Total parallel threads used by the statement.")
 	m.data.SetUnit("")
 	m.data.SetEmptySum()
@@ -1037,7 +1037,7 @@ func (m *metricAzuresqlStmtTotalUsedThreads) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalUsedThreads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalUsedThreads) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -1053,14 +1053,14 @@ func (m *metricAzuresqlStmtTotalUsedThreads) recordDataPoint(start pcommon.Times
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalUsedThreads) updateCapacity() {
+func (m *metricSqlserverStmtTotalUsedThreads) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalUsedThreads) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalUsedThreads) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -1068,8 +1068,8 @@ func (m *metricAzuresqlStmtTotalUsedThreads) emit(metrics pmetric.MetricSlice) {
 	}
 }
 
-func newMetricAzuresqlStmtTotalUsedThreads(cfg MetricConfig) metricAzuresqlStmtTotalUsedThreads {
-	m := metricAzuresqlStmtTotalUsedThreads{config: cfg}
+func newMetricSqlserverStmtTotalUsedThreads(cfg MetricConfig) metricSqlserverStmtTotalUsedThreads {
+	m := metricSqlserverStmtTotalUsedThreads{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -1078,15 +1078,15 @@ func newMetricAzuresqlStmtTotalUsedThreads(cfg MetricConfig) metricAzuresqlStmtT
 	return m
 }
 
-type metricAzuresqlStmtTotalWorkerTimeMs struct {
+type metricSqlserverStmtTotalWorkerTimeMs struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
 	capacity int            // max observed number of data points added to the metric.
 }
 
-// init fills azuresql.stmt.total_worker_time_ms metric with initial data.
-func (m *metricAzuresqlStmtTotalWorkerTimeMs) init() {
-	m.data.SetName("azuresql.stmt.total_worker_time_ms")
+// init fills sqlserver.stmt.total_worker_time_ms metric with initial data.
+func (m *metricSqlserverStmtTotalWorkerTimeMs) init() {
+	m.data.SetName("sqlserver.stmt.total_worker_time_ms")
 	m.data.SetDescription("Total CPU time consumed by the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
@@ -1095,7 +1095,7 @@ func (m *metricAzuresqlStmtTotalWorkerTimeMs) init() {
 	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
 }
 
-func (m *metricAzuresqlStmtTotalWorkerTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+func (m *metricSqlserverStmtTotalWorkerTimeMs) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -1111,14 +1111,14 @@ func (m *metricAzuresqlStmtTotalWorkerTimeMs) recordDataPoint(start pcommon.Time
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
-func (m *metricAzuresqlStmtTotalWorkerTimeMs) updateCapacity() {
+func (m *metricSqlserverStmtTotalWorkerTimeMs) updateCapacity() {
 	if m.data.Sum().DataPoints().Len() > m.capacity {
 		m.capacity = m.data.Sum().DataPoints().Len()
 	}
 }
 
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
-func (m *metricAzuresqlStmtTotalWorkerTimeMs) emit(metrics pmetric.MetricSlice) {
+func (m *metricSqlserverStmtTotalWorkerTimeMs) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
@@ -1126,8 +1126,8 @@ func (m *metricAzuresqlStmtTotalWorkerTimeMs) emit(metrics pmetric.MetricSlice) 
 	}
 }
 
-func newMetricAzuresqlStmtTotalWorkerTimeMs(cfg MetricConfig) metricAzuresqlStmtTotalWorkerTimeMs {
-	m := metricAzuresqlStmtTotalWorkerTimeMs{config: cfg}
+func newMetricSqlserverStmtTotalWorkerTimeMs(cfg MetricConfig) metricSqlserverStmtTotalWorkerTimeMs {
+	m := metricSqlserverStmtTotalWorkerTimeMs{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -1139,31 +1139,31 @@ func newMetricAzuresqlStmtTotalWorkerTimeMs(cfg MetricConfig) metricAzuresqlStmt
 // MetricsBuilder provides an interface for scrapers to report metrics while taking care of all the transformations
 // required to produce metric representation defined in metadata and user config.
 type MetricsBuilder struct {
-	config                                         MetricsBuilderConfig // config of the metrics builder.
-	startTime                                      pcommon.Timestamp    // start time that will be applied to all recorded data points.
-	metricsCapacity                                int                  // maximum observed number of metrics per resource.
-	metricsBuffer                                  pmetric.Metrics      // accumulates metrics data before emitting.
-	buildInfo                                      component.BuildInfo  // contains version information.
-	resourceAttributeIncludeFilter                 map[string]filter.Filter
-	resourceAttributeExcludeFilter                 map[string]filter.Filter
-	metricAzuresqlStmtAvgElapsedTimeMs             metricAzuresqlStmtAvgElapsedTimeMs
-	metricAzuresqlStmtExecutionCount               metricAzuresqlStmtExecutionCount
-	metricAzuresqlStmtTotalClrTimeMs               metricAzuresqlStmtTotalClrTimeMs
-	metricAzuresqlStmtTotalColumnstoreSegmentReads metricAzuresqlStmtTotalColumnstoreSegmentReads
-	metricAzuresqlStmtTotalColumnstoreSegmentSkips metricAzuresqlStmtTotalColumnstoreSegmentSkips
-	metricAzuresqlStmtTotalDop                     metricAzuresqlStmtTotalDop
-	metricAzuresqlStmtTotalElapsedTimeMs           metricAzuresqlStmtTotalElapsedTimeMs
-	metricAzuresqlStmtTotalGrantKb                 metricAzuresqlStmtTotalGrantKb
-	metricAzuresqlStmtTotalIdealGrantKb            metricAzuresqlStmtTotalIdealGrantKb
-	metricAzuresqlStmtTotalLogicalReads            metricAzuresqlStmtTotalLogicalReads
-	metricAzuresqlStmtTotalLogicalWrites           metricAzuresqlStmtTotalLogicalWrites
-	metricAzuresqlStmtTotalPhysicalReads           metricAzuresqlStmtTotalPhysicalReads
-	metricAzuresqlStmtTotalReservedThreads         metricAzuresqlStmtTotalReservedThreads
-	metricAzuresqlStmtTotalRows                    metricAzuresqlStmtTotalRows
-	metricAzuresqlStmtTotalSpills                  metricAzuresqlStmtTotalSpills
-	metricAzuresqlStmtTotalUsedGrantKb             metricAzuresqlStmtTotalUsedGrantKb
-	metricAzuresqlStmtTotalUsedThreads             metricAzuresqlStmtTotalUsedThreads
-	metricAzuresqlStmtTotalWorkerTimeMs            metricAzuresqlStmtTotalWorkerTimeMs
+	config                                          MetricsBuilderConfig // config of the metrics builder.
+	startTime                                       pcommon.Timestamp    // start time that will be applied to all recorded data points.
+	metricsCapacity                                 int                  // maximum observed number of metrics per resource.
+	metricsBuffer                                   pmetric.Metrics      // accumulates metrics data before emitting.
+	buildInfo                                       component.BuildInfo  // contains version information.
+	resourceAttributeIncludeFilter                  map[string]filter.Filter
+	resourceAttributeExcludeFilter                  map[string]filter.Filter
+	metricSqlserverStmtAvgElapsedTimeMs             metricSqlserverStmtAvgElapsedTimeMs
+	metricSqlserverStmtExecutionCount               metricSqlserverStmtExecutionCount
+	metricSqlserverStmtTotalClrTimeMs               metricSqlserverStmtTotalClrTimeMs
+	metricSqlserverStmtTotalColumnstoreSegmentReads metricSqlserverStmtTotalColumnstoreSegmentReads
+	metricSqlserverStmtTotalColumnstoreSegmentSkips metricSqlserverStmtTotalColumnstoreSegmentSkips
+	metricSqlserverStmtTotalDop                     metricSqlserverStmtTotalDop
+	metricSqlserverStmtTotalElapsedTimeMs           metricSqlserverStmtTotalElapsedTimeMs
+	metricSqlserverStmtTotalGrantKb                 metricSqlserverStmtTotalGrantKb
+	metricSqlserverStmtTotalIdealGrantKb            metricSqlserverStmtTotalIdealGrantKb
+	metricSqlserverStmtTotalLogicalReads            metricSqlserverStmtTotalLogicalReads
+	metricSqlserverStmtTotalLogicalWrites           metricSqlserverStmtTotalLogicalWrites
+	metricSqlserverStmtTotalPhysicalReads           metricSqlserverStmtTotalPhysicalReads
+	metricSqlserverStmtTotalReservedThreads         metricSqlserverStmtTotalReservedThreads
+	metricSqlserverStmtTotalRows                    metricSqlserverStmtTotalRows
+	metricSqlserverStmtTotalSpills                  metricSqlserverStmtTotalSpills
+	metricSqlserverStmtTotalUsedGrantKb             metricSqlserverStmtTotalUsedGrantKb
+	metricSqlserverStmtTotalUsedThreads             metricSqlserverStmtTotalUsedThreads
+	metricSqlserverStmtTotalWorkerTimeMs            metricSqlserverStmtTotalWorkerTimeMs
 }
 
 // MetricBuilderOption applies changes to default metrics builder.
@@ -1185,30 +1185,30 @@ func WithStartTime(startTime pcommon.Timestamp) MetricBuilderOption {
 }
 func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, options ...MetricBuilderOption) *MetricsBuilder {
 	mb := &MetricsBuilder{
-		config:                             mbc,
-		startTime:                          pcommon.NewTimestampFromTime(time.Now()),
-		metricsBuffer:                      pmetric.NewMetrics(),
-		buildInfo:                          settings.BuildInfo,
-		metricAzuresqlStmtAvgElapsedTimeMs: newMetricAzuresqlStmtAvgElapsedTimeMs(mbc.Metrics.AzuresqlStmtAvgElapsedTimeMs),
-		metricAzuresqlStmtExecutionCount:   newMetricAzuresqlStmtExecutionCount(mbc.Metrics.AzuresqlStmtExecutionCount),
-		metricAzuresqlStmtTotalClrTimeMs:   newMetricAzuresqlStmtTotalClrTimeMs(mbc.Metrics.AzuresqlStmtTotalClrTimeMs),
-		metricAzuresqlStmtTotalColumnstoreSegmentReads: newMetricAzuresqlStmtTotalColumnstoreSegmentReads(mbc.Metrics.AzuresqlStmtTotalColumnstoreSegmentReads),
-		metricAzuresqlStmtTotalColumnstoreSegmentSkips: newMetricAzuresqlStmtTotalColumnstoreSegmentSkips(mbc.Metrics.AzuresqlStmtTotalColumnstoreSegmentSkips),
-		metricAzuresqlStmtTotalDop:                     newMetricAzuresqlStmtTotalDop(mbc.Metrics.AzuresqlStmtTotalDop),
-		metricAzuresqlStmtTotalElapsedTimeMs:           newMetricAzuresqlStmtTotalElapsedTimeMs(mbc.Metrics.AzuresqlStmtTotalElapsedTimeMs),
-		metricAzuresqlStmtTotalGrantKb:                 newMetricAzuresqlStmtTotalGrantKb(mbc.Metrics.AzuresqlStmtTotalGrantKb),
-		metricAzuresqlStmtTotalIdealGrantKb:            newMetricAzuresqlStmtTotalIdealGrantKb(mbc.Metrics.AzuresqlStmtTotalIdealGrantKb),
-		metricAzuresqlStmtTotalLogicalReads:            newMetricAzuresqlStmtTotalLogicalReads(mbc.Metrics.AzuresqlStmtTotalLogicalReads),
-		metricAzuresqlStmtTotalLogicalWrites:           newMetricAzuresqlStmtTotalLogicalWrites(mbc.Metrics.AzuresqlStmtTotalLogicalWrites),
-		metricAzuresqlStmtTotalPhysicalReads:           newMetricAzuresqlStmtTotalPhysicalReads(mbc.Metrics.AzuresqlStmtTotalPhysicalReads),
-		metricAzuresqlStmtTotalReservedThreads:         newMetricAzuresqlStmtTotalReservedThreads(mbc.Metrics.AzuresqlStmtTotalReservedThreads),
-		metricAzuresqlStmtTotalRows:                    newMetricAzuresqlStmtTotalRows(mbc.Metrics.AzuresqlStmtTotalRows),
-		metricAzuresqlStmtTotalSpills:                  newMetricAzuresqlStmtTotalSpills(mbc.Metrics.AzuresqlStmtTotalSpills),
-		metricAzuresqlStmtTotalUsedGrantKb:             newMetricAzuresqlStmtTotalUsedGrantKb(mbc.Metrics.AzuresqlStmtTotalUsedGrantKb),
-		metricAzuresqlStmtTotalUsedThreads:             newMetricAzuresqlStmtTotalUsedThreads(mbc.Metrics.AzuresqlStmtTotalUsedThreads),
-		metricAzuresqlStmtTotalWorkerTimeMs:            newMetricAzuresqlStmtTotalWorkerTimeMs(mbc.Metrics.AzuresqlStmtTotalWorkerTimeMs),
-		resourceAttributeIncludeFilter:                 make(map[string]filter.Filter),
-		resourceAttributeExcludeFilter:                 make(map[string]filter.Filter),
+		config:                              mbc,
+		startTime:                           pcommon.NewTimestampFromTime(time.Now()),
+		metricsBuffer:                       pmetric.NewMetrics(),
+		buildInfo:                           settings.BuildInfo,
+		metricSqlserverStmtAvgElapsedTimeMs: newMetricSqlserverStmtAvgElapsedTimeMs(mbc.Metrics.SqlserverStmtAvgElapsedTimeMs),
+		metricSqlserverStmtExecutionCount:   newMetricSqlserverStmtExecutionCount(mbc.Metrics.SqlserverStmtExecutionCount),
+		metricSqlserverStmtTotalClrTimeMs:   newMetricSqlserverStmtTotalClrTimeMs(mbc.Metrics.SqlserverStmtTotalClrTimeMs),
+		metricSqlserverStmtTotalColumnstoreSegmentReads: newMetricSqlserverStmtTotalColumnstoreSegmentReads(mbc.Metrics.SqlserverStmtTotalColumnstoreSegmentReads),
+		metricSqlserverStmtTotalColumnstoreSegmentSkips: newMetricSqlserverStmtTotalColumnstoreSegmentSkips(mbc.Metrics.SqlserverStmtTotalColumnstoreSegmentSkips),
+		metricSqlserverStmtTotalDop:                     newMetricSqlserverStmtTotalDop(mbc.Metrics.SqlserverStmtTotalDop),
+		metricSqlserverStmtTotalElapsedTimeMs:           newMetricSqlserverStmtTotalElapsedTimeMs(mbc.Metrics.SqlserverStmtTotalElapsedTimeMs),
+		metricSqlserverStmtTotalGrantKb:                 newMetricSqlserverStmtTotalGrantKb(mbc.Metrics.SqlserverStmtTotalGrantKb),
+		metricSqlserverStmtTotalIdealGrantKb:            newMetricSqlserverStmtTotalIdealGrantKb(mbc.Metrics.SqlserverStmtTotalIdealGrantKb),
+		metricSqlserverStmtTotalLogicalReads:            newMetricSqlserverStmtTotalLogicalReads(mbc.Metrics.SqlserverStmtTotalLogicalReads),
+		metricSqlserverStmtTotalLogicalWrites:           newMetricSqlserverStmtTotalLogicalWrites(mbc.Metrics.SqlserverStmtTotalLogicalWrites),
+		metricSqlserverStmtTotalPhysicalReads:           newMetricSqlserverStmtTotalPhysicalReads(mbc.Metrics.SqlserverStmtTotalPhysicalReads),
+		metricSqlserverStmtTotalReservedThreads:         newMetricSqlserverStmtTotalReservedThreads(mbc.Metrics.SqlserverStmtTotalReservedThreads),
+		metricSqlserverStmtTotalRows:                    newMetricSqlserverStmtTotalRows(mbc.Metrics.SqlserverStmtTotalRows),
+		metricSqlserverStmtTotalSpills:                  newMetricSqlserverStmtTotalSpills(mbc.Metrics.SqlserverStmtTotalSpills),
+		metricSqlserverStmtTotalUsedGrantKb:             newMetricSqlserverStmtTotalUsedGrantKb(mbc.Metrics.SqlserverStmtTotalUsedGrantKb),
+		metricSqlserverStmtTotalUsedThreads:             newMetricSqlserverStmtTotalUsedThreads(mbc.Metrics.SqlserverStmtTotalUsedThreads),
+		metricSqlserverStmtTotalWorkerTimeMs:            newMetricSqlserverStmtTotalWorkerTimeMs(mbc.Metrics.SqlserverStmtTotalWorkerTimeMs),
+		resourceAttributeIncludeFilter:                  make(map[string]filter.Filter),
+		resourceAttributeExcludeFilter:                  make(map[string]filter.Filter),
 	}
 	if mbc.ResourceAttributes.DbSystem.MetricsInclude != nil {
 		mb.resourceAttributeIncludeFilter["db.system"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystem.MetricsInclude)
@@ -1291,24 +1291,24 @@ func (mb *MetricsBuilder) EmitForResource(options ...ResourceMetricsOption) {
 	ils.Scope().SetName(ScopeName)
 	ils.Scope().SetVersion(mb.buildInfo.Version)
 	ils.Metrics().EnsureCapacity(mb.metricsCapacity)
-	mb.metricAzuresqlStmtAvgElapsedTimeMs.emit(ils.Metrics())
-	mb.metricAzuresqlStmtExecutionCount.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalClrTimeMs.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalColumnstoreSegmentReads.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalColumnstoreSegmentSkips.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalDop.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalElapsedTimeMs.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalGrantKb.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalIdealGrantKb.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalLogicalReads.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalLogicalWrites.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalPhysicalReads.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalReservedThreads.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalRows.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalSpills.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalUsedGrantKb.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalUsedThreads.emit(ils.Metrics())
-	mb.metricAzuresqlStmtTotalWorkerTimeMs.emit(ils.Metrics())
+	mb.metricSqlserverStmtAvgElapsedTimeMs.emit(ils.Metrics())
+	mb.metricSqlserverStmtExecutionCount.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalClrTimeMs.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalColumnstoreSegmentReads.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalColumnstoreSegmentSkips.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalDop.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalElapsedTimeMs.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalGrantKb.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalIdealGrantKb.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalLogicalReads.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalLogicalWrites.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalPhysicalReads.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalReservedThreads.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalRows.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalSpills.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalUsedGrantKb.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalUsedThreads.emit(ils.Metrics())
+	mb.metricSqlserverStmtTotalWorkerTimeMs.emit(ils.Metrics())
 
 	for _, op := range options {
 		op.apply(rm)
@@ -1340,94 +1340,94 @@ func (mb *MetricsBuilder) Emit(options ...ResourceMetricsOption) pmetric.Metrics
 	return metrics
 }
 
-// RecordAzuresqlStmtAvgElapsedTimeMsDataPoint adds a data point to azuresql.stmt.avg_elapsed_time_ms metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtAvgElapsedTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtAvgElapsedTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtAvgElapsedTimeMsDataPoint adds a data point to sqlserver.stmt.avg_elapsed_time_ms metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtAvgElapsedTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtAvgElapsedTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtExecutionCountDataPoint adds a data point to azuresql.stmt.execution_count metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtExecutionCountDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtExecutionCount.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtExecutionCountDataPoint adds a data point to sqlserver.stmt.execution_count metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtExecutionCountDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtExecutionCount.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalClrTimeMsDataPoint adds a data point to azuresql.stmt.total_clr_time_ms metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalClrTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalClrTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalClrTimeMsDataPoint adds a data point to sqlserver.stmt.total_clr_time_ms metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalClrTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalClrTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalColumnstoreSegmentReadsDataPoint adds a data point to azuresql.stmt.total_columnstore_segment_reads metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalColumnstoreSegmentReadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalColumnstoreSegmentReads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalColumnstoreSegmentReadsDataPoint adds a data point to sqlserver.stmt.total_columnstore_segment_reads metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalColumnstoreSegmentReadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalColumnstoreSegmentReads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalColumnstoreSegmentSkipsDataPoint adds a data point to azuresql.stmt.total_columnstore_segment_skips metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalColumnstoreSegmentSkipsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalColumnstoreSegmentSkips.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalColumnstoreSegmentSkipsDataPoint adds a data point to sqlserver.stmt.total_columnstore_segment_skips metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalColumnstoreSegmentSkipsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalColumnstoreSegmentSkips.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalDopDataPoint adds a data point to azuresql.stmt.total_dop metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalDopDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalDop.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalDopDataPoint adds a data point to sqlserver.stmt.total_dop metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalDopDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalDop.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalElapsedTimeMsDataPoint adds a data point to azuresql.stmt.total_elapsed_time_ms metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalElapsedTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalElapsedTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalElapsedTimeMsDataPoint adds a data point to sqlserver.stmt.total_elapsed_time_ms metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalElapsedTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalElapsedTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalGrantKbDataPoint adds a data point to azuresql.stmt.total_grant_kb metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalGrantKbDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalGrantKb.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalGrantKbDataPoint adds a data point to sqlserver.stmt.total_grant_kb metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalGrantKbDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalGrantKb.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalIdealGrantKbDataPoint adds a data point to azuresql.stmt.total_ideal_grant_kb metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalIdealGrantKbDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalIdealGrantKb.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalIdealGrantKbDataPoint adds a data point to sqlserver.stmt.total_ideal_grant_kb metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalIdealGrantKbDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalIdealGrantKb.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalLogicalReadsDataPoint adds a data point to azuresql.stmt.total_logical_reads metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalLogicalReadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalLogicalReads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalLogicalReadsDataPoint adds a data point to sqlserver.stmt.total_logical_reads metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalLogicalReadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalLogicalReads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalLogicalWritesDataPoint adds a data point to azuresql.stmt.total_logical_writes metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalLogicalWritesDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalLogicalWrites.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalLogicalWritesDataPoint adds a data point to sqlserver.stmt.total_logical_writes metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalLogicalWritesDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalLogicalWrites.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalPhysicalReadsDataPoint adds a data point to azuresql.stmt.total_physical_reads metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalPhysicalReadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalPhysicalReads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalPhysicalReadsDataPoint adds a data point to sqlserver.stmt.total_physical_reads metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalPhysicalReadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalPhysicalReads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalReservedThreadsDataPoint adds a data point to azuresql.stmt.total_reserved_threads metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalReservedThreadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalReservedThreads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalReservedThreadsDataPoint adds a data point to sqlserver.stmt.total_reserved_threads metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalReservedThreadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalReservedThreads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalRowsDataPoint adds a data point to azuresql.stmt.total_rows metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalRowsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalRows.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalRowsDataPoint adds a data point to sqlserver.stmt.total_rows metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalRowsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalRows.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalSpillsDataPoint adds a data point to azuresql.stmt.total_spills metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalSpillsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalSpills.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalSpillsDataPoint adds a data point to sqlserver.stmt.total_spills metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalSpillsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalSpills.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalUsedGrantKbDataPoint adds a data point to azuresql.stmt.total_used_grant_kb metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalUsedGrantKbDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalUsedGrantKb.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalUsedGrantKbDataPoint adds a data point to sqlserver.stmt.total_used_grant_kb metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalUsedGrantKbDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalUsedGrantKb.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalUsedThreadsDataPoint adds a data point to azuresql.stmt.total_used_threads metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalUsedThreadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalUsedThreads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalUsedThreadsDataPoint adds a data point to sqlserver.stmt.total_used_threads metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalUsedThreadsDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalUsedThreads.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
-// RecordAzuresqlStmtTotalWorkerTimeMsDataPoint adds a data point to azuresql.stmt.total_worker_time_ms metric.
-func (mb *MetricsBuilder) RecordAzuresqlStmtTotalWorkerTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
-	mb.metricAzuresqlStmtTotalWorkerTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
+// RecordSqlserverStmtTotalWorkerTimeMsDataPoint adds a data point to sqlserver.stmt.total_worker_time_ms metric.
+func (mb *MetricsBuilder) RecordSqlserverStmtTotalWorkerTimeMsDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryHashAttributeValue string, queryPlanHashAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string) {
+	mb.metricSqlserverStmtTotalWorkerTimeMs.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryHashAttributeValue, queryPlanHashAttributeValue, queryTextAttributeValue, databaseNameAttributeValue)
 }
 
 // Reset resets metrics builder to its initial state. It should be used when external metrics source is restarted,

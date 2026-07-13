@@ -307,43 +307,43 @@ func (r *sqlServerStatementRow) record(mb *metadata.MetricsBuilder, timestamp pc
 		value := r.values[i]
 		switch field {
 		case "execution_count":
-			mb.RecordAzuresqlStmtExecutionCountDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtExecutionCountDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_worker_time":
-			mb.RecordAzuresqlStmtTotalWorkerTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalWorkerTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_physical_reads":
-			mb.RecordAzuresqlStmtTotalPhysicalReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalPhysicalReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_logical_writes":
-			mb.RecordAzuresqlStmtTotalLogicalWritesDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalLogicalWritesDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_logical_reads":
-			mb.RecordAzuresqlStmtTotalLogicalReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalLogicalReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_clr_time":
-			mb.RecordAzuresqlStmtTotalClrTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalClrTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_elapsed_time":
-			mb.RecordAzuresqlStmtTotalElapsedTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalElapsedTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_rows":
-			mb.RecordAzuresqlStmtTotalRowsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalRowsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_dop":
-			mb.RecordAzuresqlStmtTotalDopDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalDopDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_grant_kb":
-			mb.RecordAzuresqlStmtTotalGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_used_grant_kb":
-			mb.RecordAzuresqlStmtTotalUsedGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalUsedGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_ideal_grant_kb":
-			mb.RecordAzuresqlStmtTotalIdealGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalIdealGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_reserved_threads":
-			mb.RecordAzuresqlStmtTotalReservedThreadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalReservedThreadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_used_threads":
-			mb.RecordAzuresqlStmtTotalUsedThreadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalUsedThreadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_columnstore_segment_reads":
-			mb.RecordAzuresqlStmtTotalColumnstoreSegmentReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalColumnstoreSegmentReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_columnstore_segment_skips":
-			mb.RecordAzuresqlStmtTotalColumnstoreSegmentSkipsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalColumnstoreSegmentSkipsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		case "total_spills":
-			mb.RecordAzuresqlStmtTotalSpillsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+			mb.RecordSqlserverStmtTotalSpillsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 		}
 	}
 	if executions := r.values[query.executions]; executions > 0 {
 		average := float64(r.values[query.elapsed]) / float64(executions) / 1000
-		mb.RecordAzuresqlStmtAvgElapsedTimeMsDataPoint(timestamp, average, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
+		mb.RecordSqlserverStmtAvgElapsedTimeMsDataPoint(timestamp, average, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
 	}
 }

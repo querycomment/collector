@@ -40,7 +40,7 @@ attributes:
     type: string
     requirement_level: required
 metrics:
-  azuresql.stmt.avg_elapsed_time_ms:
+  sqlserver.stmt.avg_elapsed_time_ms:
     enabled: true
     description: Average elapsed time across executions of the statement.
     unit: ms
@@ -48,7 +48,7 @@ metrics:
       value_type: double
     attributes: &query_attributes [query_id, query_hash, query_plan_hash, query_text, database_name]
     stability: development
-  azuresql.stmt.execution_count:
+  sqlserver.stmt.execution_count:
     enabled: true
     description: Total executions of the statement.
     unit: ""
@@ -58,7 +58,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_clr_time_ms:
+  sqlserver.stmt.total_clr_time_ms:
     enabled: true
     description: Total time consumed inside Microsoft .NET CLR objects by the statement.
     unit: ms
@@ -68,7 +68,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_columnstore_segment_reads:
+  sqlserver.stmt.total_columnstore_segment_reads:
     enabled: true
     description: Total columnstore segments read by the statement.
     unit: ""
@@ -78,7 +78,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_columnstore_segment_skips:
+  sqlserver.stmt.total_columnstore_segment_skips:
     enabled: true
     description: Total columnstore segments skipped by the statement.
     unit: ""
@@ -88,7 +88,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_dop:
+  sqlserver.stmt.total_dop:
     enabled: true
     description: Total sum of the degrees of parallelism used by the statement.
     unit: ""
@@ -98,7 +98,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_elapsed_time_ms:
+  sqlserver.stmt.total_elapsed_time_ms:
     enabled: true
     description: Total elapsed time across executions of the statement.
     unit: ms
@@ -108,7 +108,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_grant_kb:
+  sqlserver.stmt.total_grant_kb:
     enabled: true
     description: Total reserved memory grant received by the statement.
     unit: KiBy
@@ -118,7 +118,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_ideal_grant_kb:
+  sqlserver.stmt.total_ideal_grant_kb:
     enabled: true
     description: Total ideal memory grant estimated for the statement.
     unit: KiBy
@@ -128,7 +128,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_logical_reads:
+  sqlserver.stmt.total_logical_reads:
     enabled: true
     description: Total logical reads performed by the statement.
     unit: ""
@@ -138,7 +138,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_logical_writes:
+  sqlserver.stmt.total_logical_writes:
     enabled: true
     description: Total logical writes performed by the statement.
     unit: ""
@@ -148,7 +148,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_physical_reads:
+  sqlserver.stmt.total_physical_reads:
     enabled: true
     description: Total physical reads performed by the statement.
     unit: ""
@@ -158,7 +158,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_reserved_threads:
+  sqlserver.stmt.total_reserved_threads:
     enabled: true
     description: Total reserved parallel threads for the statement.
     unit: ""
@@ -168,7 +168,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_rows:
+  sqlserver.stmt.total_rows:
     enabled: true
     description: Total rows returned by executions of the statement.
     unit: ""
@@ -178,7 +178,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_spills:
+  sqlserver.stmt.total_spills:
     enabled: true
     description: Total pages spilled by the statement.
     unit: ""
@@ -188,7 +188,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_used_grant_kb:
+  sqlserver.stmt.total_used_grant_kb:
     enabled: true
     description: Total reserved memory grant used by the statement.
     unit: KiBy
@@ -198,7 +198,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_used_threads:
+  sqlserver.stmt.total_used_threads:
     enabled: true
     description: Total parallel threads used by the statement.
     unit: ""
@@ -208,7 +208,7 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
-  azuresql.stmt.total_worker_time_ms:
+  sqlserver.stmt.total_worker_time_ms:
     enabled: true
     description: Total CPU time consumed by the statement.
     unit: ms

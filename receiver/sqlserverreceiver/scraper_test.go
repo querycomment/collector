@@ -98,7 +98,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	require.NoError(t, db.Close())
 	require.NoError(t, mock.ExpectationsWereMet())
 
-	executions := findSQLServerMetric(t, metrics, "azuresql.stmt.execution_count")
+	executions := findSQLServerMetric(t, metrics, "sqlserver.stmt.execution_count")
 	require.Equal(t, pmetric.MetricTypeSum, executions.Type())
 	require.Empty(t, executions.Unit())
 	require.True(t, executions.Sum().IsMonotonic())
@@ -123,14 +123,14 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "ccdd", queryPlanHash.Str())
 
-	totalTime := findSQLServerMetric(t, metrics, "azuresql.stmt.total_elapsed_time_ms")
+	totalTime := findSQLServerMetric(t, metrics, "sqlserver.stmt.total_elapsed_time_ms")
 	require.Equal(t, "ms", totalTime.Unit())
 	require.Equal(t, float64(100), totalTime.Sum().DataPoints().At(0).DoubleValue())
-	averageTime := findSQLServerMetric(t, metrics, "azuresql.stmt.avg_elapsed_time_ms")
+	averageTime := findSQLServerMetric(t, metrics, "sqlserver.stmt.avg_elapsed_time_ms")
 	require.Equal(t, float64(20), averageTime.Gauge().DataPoints().At(0).DoubleValue())
-	clrTime := findSQLServerMetric(t, metrics, "azuresql.stmt.total_clr_time_ms")
+	clrTime := findSQLServerMetric(t, metrics, "sqlserver.stmt.total_clr_time_ms")
 	require.Equal(t, float64(5), clrTime.Sum().DataPoints().At(0).DoubleValue())
-	grant := findSQLServerMetric(t, metrics, "azuresql.stmt.total_grant_kb")
+	grant := findSQLServerMetric(t, metrics, "sqlserver.stmt.total_grant_kb")
 	require.Equal(t, "KiBy", grant.Unit())
 	require.Equal(t, int64(1_024), grant.Sum().DataPoints().At(0).IntValue())
 
@@ -196,7 +196,7 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 	require.NoError(t, db.Close())
 	require.NoError(t, mock.ExpectationsWereMet())
 
-	executions := findSQLServerMetric(t, metrics, "azuresql.stmt.execution_count")
+	executions := findSQLServerMetric(t, metrics, "sqlserver.stmt.execution_count")
 	require.Equal(t, 1, executions.Sum().DataPoints().Len())
 	queryText, ok := executions.Sum().DataPoints().At(0).Attributes().Get("query_text")
 	require.True(t, ok)
