@@ -12,7 +12,7 @@ metrics:
     enabled: false
 ```
 
-### azuresql.stmt.avg_elapsed_time_ms
+### sqlserver.stmt.avg_elapsed_time_ms
 
 Average elapsed time across executions of the statement.
 
@@ -30,7 +30,7 @@ Average elapsed time across executions of the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.execution_count
+### sqlserver.stmt.execution_count
 
 Total executions of the statement.
 
@@ -48,7 +48,7 @@ Total executions of the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_clr_time_ms
+### sqlserver.stmt.total_clr_time_ms
 
 Total time consumed inside Microsoft .NET CLR objects by the statement.
 
@@ -66,7 +66,7 @@ Total time consumed inside Microsoft .NET CLR objects by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_columnstore_segment_reads
+### sqlserver.stmt.total_columnstore_segment_reads
 
 Total columnstore segments read by the statement.
 
@@ -84,7 +84,7 @@ Total columnstore segments read by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_columnstore_segment_skips
+### sqlserver.stmt.total_columnstore_segment_skips
 
 Total columnstore segments skipped by the statement.
 
@@ -102,7 +102,7 @@ Total columnstore segments skipped by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_dop
+### sqlserver.stmt.total_dop
 
 Total sum of the degrees of parallelism used by the statement.
 
@@ -120,7 +120,7 @@ Total sum of the degrees of parallelism used by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_elapsed_time_ms
+### sqlserver.stmt.total_elapsed_time_ms
 
 Total elapsed time across executions of the statement.
 
@@ -138,7 +138,7 @@ Total elapsed time across executions of the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_grant_kb
+### sqlserver.stmt.total_grant_kb
 
 Total reserved memory grant received by the statement.
 
@@ -156,7 +156,7 @@ Total reserved memory grant received by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_ideal_grant_kb
+### sqlserver.stmt.total_ideal_grant_kb
 
 Total ideal memory grant estimated for the statement.
 
@@ -174,7 +174,7 @@ Total ideal memory grant estimated for the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_logical_reads
+### sqlserver.stmt.total_logical_reads
 
 Total logical reads performed by the statement.
 
@@ -192,7 +192,7 @@ Total logical reads performed by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_logical_writes
+### sqlserver.stmt.total_logical_writes
 
 Total logical writes performed by the statement.
 
@@ -210,7 +210,7 @@ Total logical writes performed by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_physical_reads
+### sqlserver.stmt.total_physical_reads
 
 Total physical reads performed by the statement.
 
@@ -228,7 +228,7 @@ Total physical reads performed by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_reserved_threads
+### sqlserver.stmt.total_reserved_threads
 
 Total reserved parallel threads for the statement.
 
@@ -246,7 +246,7 @@ Total reserved parallel threads for the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_rows
+### sqlserver.stmt.total_rows
 
 Total rows returned by executions of the statement.
 
@@ -264,7 +264,7 @@ Total rows returned by executions of the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_spills
+### sqlserver.stmt.total_spills
 
 Total pages spilled by the statement.
 
@@ -282,7 +282,7 @@ Total pages spilled by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_used_grant_kb
+### sqlserver.stmt.total_used_grant_kb
 
 Total reserved memory grant used by the statement.
 
@@ -300,7 +300,7 @@ Total reserved memory grant used by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_used_threads
+### sqlserver.stmt.total_used_threads
 
 Total parallel threads used by the statement.
 
@@ -318,7 +318,7 @@ Total parallel threads used by the statement.
 | query_text | The normalized statement text. | Any Str | Required | - |
 | database_name | The database name associated with the statement. | Any Str | Required | - |
 
-### azuresql.stmt.total_worker_time_ms
+### sqlserver.stmt.total_worker_time_ms
 
 Total CPU time consumed by the statement.
 
