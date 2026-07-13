@@ -24,10 +24,11 @@ receivers:
 
   sqlserver:
     datasource: ${env:SQLSERVER_DATASOURCE}
-    collection_interval: 20s
+    collection_interval: 60s
     query_metrics:
       enabled: ${env:QC_QUERY_METRICS_ENABLED:-true}
       limit: ${env:QC_QUERY_METRICS_LIMIT:-250}
+      candidate_limit: ${env:QC_QUERY_METRICS_CANDIDATE_LIMIT:-1000}
 
 processors:
   memory_limiter:

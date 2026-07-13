@@ -35,8 +35,6 @@ var sqlServerStatementsQueryTmpl = template.Must(
 	template.New("sqlServerStatementsQuery").Option("missingkey=error").Parse(sqlServerStatementsQueryTemplate),
 )
 
-const sqlServerCandidateLimit = 10_000
-
 var sqlServerStatementFields = []string{
 	"execution_count",
 	"total_worker_time",
@@ -115,7 +113,7 @@ func (s *sqlServerScraper) start(ctx context.Context, _ component.Host) error {
 	}
 
 	var engineEdition int
-	if err := db.QueryRowContext(ctx, "SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)").Scan(&engineEdition); err != nil {
+	if err := db.QueryRowContext(ctx, "/* qc-agent */ SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)").Scan(&engineEdition); err != nil {
 		_ = db.Close()
 		return fmt.Errorf("detect SQL Server engine edition: %w", err)
 	}
@@ -161,7 +159,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	rows, err := s.db.QueryContext(
 		ctx,
 		s.statementQuery.text,
-		sql.Named("candidate_limit", sqlServerCandidateLimit),
+		sql.Named("candidate_limit", s.cfg.QueryMetrics.CandidateLimit),
 		sql.Named("lookback_seconds", lookback),
 	)
 	if err != nil {
@@ -181,8 +179,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		return pmetric.NewMetrics(), fmt.Errorf("iterate SQL Server query metrics: %w", err)
 	}
 
-	s.rankByElapsedTimeDelta(planRows, scrapeTime)
-	selected := planRows[:min(s.cfg.QueryMetrics.Limit, len(planRows))]
+	selected := s.selectStatementRows(planRows, scrapeTime)
 	for i := range selected {
 		row := &selected[i]
 		normalized, ok := s.normalize(row.queryText)
@@ -202,8 +199,18 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
+// selectStatementRows only computes interval deltas when SQL fetched a wider
+// pool than can be emitted. Equal limits already describe the same result set,
+// so sorting and retaining counter state cannot change the selection.
+func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow, now time.Time) []sqlServerStatementRow {
+	if s.cfg.QueryMetrics.CandidateLimit > s.cfg.QueryMetrics.Limit {
+		s.rankByElapsedTimeDelta(rows, now)
+	}
+	return rows[:min(s.cfg.QueryMetrics.Limit, len(rows))]
+}
+
 func sqlServerQueryStatsColumns(ctx context.Context, db *sql.DB) (map[string]struct{}, error) {
-	rows, err := db.QueryContext(ctx, "SELECT TOP 0 * FROM sys.dm_exec_query_stats")
+	rows, err := db.QueryContext(ctx, "/* qc-agent */ SELECT TOP 0 * FROM sys.dm_exec_query_stats")
 	if err != nil {
 		return nil, fmt.Errorf("inspect SQL Server query metrics columns: %w", err)
 	}
@@ -267,8 +274,12 @@ func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, 
 		key := row.key()
 		total := row.values[s.statementQuery.elapsed]
 		row.elapsedDelta = total
-		if previous, ok := s.state[key]; ok && total >= previous.totalElapsed {
-			row.elapsedDelta = total - previous.totalElapsed
+		if previous, ok := s.state[key]; ok {
+			// Group sums cover only recently executed cache rows, so a smaller
+			// total usually means members aged out of the lookback window, not
+			// new work; ranking it as the full total would let stale cumulative
+			// time crowd out genuinely active statements.
+			row.elapsedDelta = max(total-previous.totalElapsed, 0)
 		}
 		s.state[key] = sqlServerStatementState{totalElapsed: total, lastSeen: now}
 	}

@@ -5,6 +5,7 @@ package mysqlreceiver
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
@@ -38,11 +39,13 @@ func TestMySQLDSNUsesReceiverConnection(t *testing.T) {
 
 func TestMySQLStatementsQueryTemplate(t *testing.T) {
 	standard := mysqlStatementsQuery(false, 25)
+	require.True(t, strings.HasPrefix(standard, "/* qc-agent */\nSELECT"))
 	require.Contains(t, standard, "SUM_SORT_SCAN\nFROM performance_schema.events_statements_summary_by_digest")
 	require.NotContains(t, standard, "QUANTILE_95")
 	require.Contains(t, standard, "LIMIT 25")
 
 	advanced := mysqlStatementsQuery(true, 25)
+	require.True(t, strings.HasPrefix(advanced, "/* qc-agent */\nSELECT"))
 	require.Contains(t, advanced, "SUM_SORT_SCAN,\n  ROUND(QUANTILE_95 / 1000000, 3)")
 	require.Contains(t, advanced, "MAX_TOTAL_MEMORY\nFROM performance_schema.events_statements_summary_by_digest")
 }

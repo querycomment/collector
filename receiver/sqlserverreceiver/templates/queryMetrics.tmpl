@@ -1,54 +1,76 @@
-WITH qstats AS (
+/* qc-agent */
+WITH qstats_recent AS (
   SELECT
     qs.query_hash,
     qs.query_plan_hash,
-    SUBSTRING(
-      st.text,
-      (qs.statement_start_offset / 2) + 1,
-      ((CASE qs.statement_end_offset
-          WHEN -1 THEN DATALENGTH(st.text)
-          ELSE qs.statement_end_offset
-        END - qs.statement_start_offset) / 2) + 1
-    ) AS statement_text,
-{{if .AzureSQL}}    COALESCE(DB_NAME(st.dbid), DB_NAME()) AS database_name,
-{{else}}    COALESCE(
-      DB_NAME(TRY_CONVERT(int, (
+    qs.sql_handle,
+    qs.statement_start_offset,
+    qs.statement_end_offset,
+    qs.last_execution_time,
+{{if .AzureSQL}}    DB_ID() AS database_id{{else}}    COALESCE(
+      TRY_CONVERT(int, (
         SELECT value
         FROM sys.dm_exec_plan_attributes(qs.plan_handle)
         WHERE attribute = N'dbid'
-      ))),
-      DB_NAME(st.dbid),
-      DB_NAME()
-    ) AS database_name,
-{{end}}    qs.last_execution_time,
-    qs.last_elapsed_time{{range .Fields}},
+      )),
+      DB_ID()
+    ) AS database_id{{end}}{{range .Fields}},
     qs.{{.}}{{end}}
   FROM sys.dm_exec_query_stats AS qs
-  CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) AS st
   WHERE qs.query_hash IS NOT NULL
-    AND st.text IS NOT NULL
+    AND DATEADD(ms, qs.last_elapsed_time / 1000, qs.last_execution_time) >
+      DATEADD(second, -@lookback_seconds, GETDATE())
 ),
-qstats_aggregated AS (
+qstats_grouped AS (
   SELECT
     query_hash,
     query_plan_hash,
-    database_name,
-    MIN(statement_text) AS statement_text,
-    MAX(last_execution_time) AS last_execution_time,
-    MAX(last_elapsed_time) AS last_elapsed_time{{range .Fields}},
+    database_id,
+    MAX(CONCAT(
+      CONVERT(varchar(130), CONVERT(binary(64), sql_handle), 1),
+      CONVERT(varchar(10), CONVERT(binary(4), statement_start_offset), 1),
+      CONVERT(varchar(10), CONVERT(binary(4), statement_end_offset), 1)
+    )) AS representative_tuple,
+    MAX(last_execution_time) AS last_execution_time{{range .Fields}},
     SUM({{.}}) AS {{.}}{{end}}
-  FROM qstats
-  GROUP BY query_hash, query_plan_hash, database_name
+  FROM qstats_recent
+  GROUP BY query_hash, query_plan_hash, database_id
+),
+candidates AS (
+  SELECT TOP (@candidate_limit)
+    query_hash,
+    query_plan_hash,
+    database_id,
+    representative_tuple,
+    last_execution_time{{range .Fields}},
+    {{.}}{{end}}
+  FROM qstats_grouped
+  ORDER BY last_execution_time DESC
 )
-SELECT TOP (@candidate_limit)
-  query_hash,
-  query_plan_hash,
-  statement_text,
-  database_name{{range .Fields}},
-  {{.}}{{end}}
-FROM qstats_aggregated
-WHERE statement_text IS NOT NULL
-  AND LTRIM(RTRIM(statement_text)) <> N''
-  AND DATEADD(ms, last_elapsed_time / 1000, last_execution_time) >
-    DATEADD(second, -@lookback_seconds, GETDATE())
-ORDER BY last_execution_time DESC
+SELECT
+  candidates.query_hash,
+  candidates.query_plan_hash,
+  resolved.statement_text,
+{{if .AzureSQL}}  DB_NAME() AS database_name{{else}}  COALESCE(DB_NAME(candidates.database_id), DB_NAME()) AS database_name{{end}}{{range .Fields}},
+  candidates.{{.}}{{end}}
+FROM candidates
+CROSS APPLY (VALUES (
+  CONVERT(varbinary(64), SUBSTRING(candidates.representative_tuple, 1, 130), 1),
+  CONVERT(int, CONVERT(binary(4), SUBSTRING(candidates.representative_tuple, 131, 10), 1)),
+  CONVERT(int, CONVERT(binary(4), SUBSTRING(candidates.representative_tuple, 141, 10), 1))
+)) AS representative(sql_handle, statement_start_offset, statement_end_offset)
+CROSS APPLY sys.dm_exec_sql_text(representative.sql_handle) AS sql_text
+CROSS APPLY (VALUES (
+  SUBSTRING(
+    sql_text.text,
+    (representative.statement_start_offset / 2) + 1,
+    ((CASE representative.statement_end_offset
+        WHEN -1 THEN DATALENGTH(sql_text.text)
+        ELSE representative.statement_end_offset
+      END - representative.statement_start_offset) / 2) + 1
+  )
+)) AS resolved(statement_text)
+WHERE sql_text.encrypted = 0
+  AND resolved.statement_text IS NOT NULL
+  AND LTRIM(RTRIM(resolved.statement_text)) <> N''
+ORDER BY candidates.last_execution_time DESC
