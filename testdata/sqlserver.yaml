@@ -5,6 +5,7 @@ receivers:
     query_metrics:
       enabled: true
       limit: 250
+      candidate_limit: 1000
 
 exporters:
   debug:

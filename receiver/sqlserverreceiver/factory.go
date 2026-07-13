@@ -5,6 +5,7 @@ package sqlserverreceiver
 
 import (
 	"context"
+	"time"
 
 	upstream "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/sqlserverreceiver"
 	"go.opentelemetry.io/collector/component"
@@ -29,6 +30,9 @@ func NewFactory() receiver.Factory {
 
 func createDefaultConfig() component.Config {
 	base := upstream.NewFactory().CreateDefaultConfig().(*upstream.Config)
+	// One scrape per minute keeps the plan-cache scan cost low; the lookback
+	// window scales with the interval, so no recent activity is skipped.
+	base.ControllerConfig.CollectionInterval = time.Minute
 	return &Config{
 		Config:       *base,
 		QueryMetrics: defaultQueryMetricsConfig(),

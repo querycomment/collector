@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -58,7 +59,8 @@ func TestStartDetectsCapabilitiesOnce(t *testing.T) {
 	require.True(t, scraper.azureSQL)
 	require.Equal(t, []string{"execution_count", "total_elapsed_time", "total_rows"}, scraper.statementQuery.fields)
 	require.NotContains(t, scraper.statementQuery.text, "sys.dm_exec_plan_attributes")
-	require.Contains(t, scraper.statementQuery.text, "COALESCE(DB_NAME(st.dbid), DB_NAME())")
+	require.Contains(t, scraper.statementQuery.text, "DB_ID() AS database_id")
+	require.Contains(t, scraper.statementQuery.text, "DB_NAME() AS database_name")
 	mock.ExpectClose()
 	require.NoError(t, scraper.shutdown(context.Background()))
 	require.NoError(t, mock.ExpectationsWereMet())
@@ -85,13 +87,20 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		int64(5), int64(40_000), int64(10), int64(4), int64(100), int64(5_000),
 		int64(100_000), int64(50), int64(1_024),
 	)
-	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats AS (")).WillReturnRows(rows)
+	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats_recent AS (")).
+		WithArgs(
+			sql.Named("candidate_limit", 1_000),
+			sql.Named("lookback_seconds", 60),
+		).
+		WillReturnRows(rows)
 
+	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
+	cfg.ControllerConfig.CollectionInterval = 30 * time.Second
 	scraper := newSQLServerScraper(receiver.Settings{
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
-	}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
+	}, cfg)
 	scraper.db = db
-	scraper.statementQuery = statementQueryFor("WITH qstats AS (", fields)
+	scraper.statementQuery = statementQueryFor("WITH qstats_recent AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -166,14 +175,24 @@ func TestRankByElapsedTimeDeltaUsesNewValueAfterReset(t *testing.T) {
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
 	scraper.statementQuery = statementQueryFor("", fields)
 	now := time.Now().Truncate(time.Millisecond)
-	first := statementRow("hash", "plan", "app", 1_000)
-	scraper.rankByElapsedTimeDelta([]sqlServerStatementRow{first}, now)
 
-	resetTime := now.Add(time.Minute)
-	reset := statementRow("hash", "plan", "app", 20)
-	scraper.rankByElapsedTimeDelta([]sqlServerStatementRow{reset}, resetTime)
+	first := []sqlServerStatementRow{
+		statementRow("hash", "shrinking", "app", 10_000),
+		statementRow("hash", "growing", "app", 100),
+	}
+	scraper.rankByElapsedTimeDelta(first, now)
 
-	require.Equal(t, int64(20), scraper.state[reset.key()].totalElapsed)
+	// The shrinking group lost cache rows to the lookback window; its lifetime
+	// total must not be mistaken for fresh interval work.
+	second := []sqlServerStatementRow{
+		statementRow("hash", "shrinking", "app", 6_000),
+		statementRow("hash", "growing", "app", 150),
+	}
+	scraper.rankByElapsedTimeDelta(second, now.Add(time.Minute))
+
+	require.Equal(t, "growing", string(second[0].rawQueryPlanHash))
+	require.Equal(t, int64(0), second[1].elapsedDelta)
+	require.Equal(t, int64(6_000), scraper.state[second[1].key()].totalElapsed)
 }
 
 func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
@@ -185,11 +204,11 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 	}, fields...)).
 		AddRow([]byte{0x01}, []byte{0x02}, "/* comment only */", "app", int64(1), int64(9_000)).
 		AddRow([]byte{0x03}, []byte{0x04}, "SELECT 1", "app", int64(1), int64(100))
-	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats AS (")).WillReturnRows(rows)
+	mock.ExpectQuery(regexp.QuoteMeta("WITH qstats_recent AS (")).WillReturnRows(rows)
 
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)})
 	scraper.db = db
-	scraper.statementQuery = statementQueryFor("WITH qstats AS (", fields)
+	scraper.statementQuery = statementQueryFor("WITH qstats_recent AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -217,9 +236,73 @@ func TestSQLServerQuerySelectsEveryAvailableDatadogField(t *testing.T) {
 	for _, field := range sqlServerStatementFields {
 		require.Contains(t, query.text, "qs."+field)
 		require.Contains(t, query.text, "SUM("+field+") AS "+field)
+		require.Contains(t, query.text, "candidates."+field)
 	}
-	require.Contains(t, query.text, "GROUP BY query_hash, query_plan_hash, database_name")
 	require.NotContains(t, query.text, "last_elapsed_time_ms")
+}
+
+func TestSQLServerQueryResolvesTextOnlyForCandidates(t *testing.T) {
+	for name, azureSQL := range map[string]bool{"azure": true, "sqlserver": false} {
+		t.Run(name, func(t *testing.T) {
+			query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), azureSQL)
+			require.NoError(t, err)
+			text := query.text
+
+			limitAt := strings.Index(text, "TOP (@candidate_limit)")
+			require.GreaterOrEqual(t, limitAt, 0)
+			require.Equal(t, 1, strings.Count(text, "dm_exec_sql_text"))
+			require.Greater(t, strings.Index(text, "dm_exec_sql_text"), limitAt)
+			require.Greater(t, strings.Index(text, "SUBSTRING"), limitAt)
+
+			// Everything before the candidate stage stays free of statement text.
+			aggregation := text[:strings.Index(text, "candidates AS (")]
+			require.NotContains(t, aggregation, "statement_text")
+			require.NotContains(t, aggregation, "dm_exec_sql_text")
+			require.NotContains(t, aggregation, "SUBSTRING")
+			require.NotContains(t, aggregation, "database_name")
+		})
+	}
+}
+
+func TestSQLServerQueryAppliesLookbackBeforeAggregation(t *testing.T) {
+	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), true)
+	require.NoError(t, err)
+	firstStage := query.text[:strings.Index(query.text, "qstats_grouped")]
+	require.Contains(t, firstStage,
+		"DATEADD(ms, qs.last_elapsed_time / 1000, qs.last_execution_time)")
+	require.Contains(t, firstStage, "DATEADD(second, -@lookback_seconds, GETDATE())")
+	require.NotContains(t, query.text, "HAVING")
+}
+
+func TestSQLServerQueryAggregatesOneCoherentRepresentativeTuple(t *testing.T) {
+	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), false)
+	require.NoError(t, err)
+	require.NotContains(t, query.text, "ROW_NUMBER()")
+	require.NotContains(t, query.text, "representative_rank")
+	require.Contains(t, query.text, "MAX(CONCAT(")
+	require.Contains(t, query.text, "CONVERT(varchar(130), CONVERT(binary(64), sql_handle), 1)")
+	require.Contains(t, query.text, "CONVERT(varchar(10), CONVERT(binary(4), statement_start_offset), 1)")
+	require.Contains(t, query.text, "CONVERT(varchar(10), CONVERT(binary(4), statement_end_offset), 1)")
+	require.Contains(t, query.text, "MAX(last_execution_time) AS last_execution_time")
+	require.Contains(t, query.text, "GROUP BY query_hash, query_plan_hash, database_id")
+	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 1, 130)")
+	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 131, 10)")
+	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 141, 10)")
+	require.NotContains(t, query.text, "MAX(sql_handle)")
+	require.NotContains(t, query.text, "MAX(statement_start_offset)")
+	require.NotContains(t, query.text, "MAX(statement_end_offset)")
+	// Each CTE is consumed exactly once (definition plus one reference), so SQL
+	// Server does not need a second pass to recover the representative tuple.
+	require.Equal(t, 2, strings.Count(query.text, "qstats_grouped"))
+	require.Equal(t, 2, strings.Count(query.text, "qstats_recent"))
+}
+
+func TestSQLServerQueryFiltersUnusableTextAfterResolution(t *testing.T) {
+	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), true)
+	require.NoError(t, err)
+	require.Contains(t, query.text, "sql_text.encrypted = 0")
+	require.Contains(t, query.text, "resolved.statement_text IS NOT NULL")
+	require.Contains(t, query.text, "LTRIM(RTRIM(resolved.statement_text)) <> N''")
 }
 
 func TestSQLServerQueryOmitsUnavailableFields(t *testing.T) {
@@ -245,6 +328,32 @@ func TestConfigRequiresConnectionForQueryMetrics(t *testing.T) {
 
 	cfg.DataSource = "sqlserver://querycomment:test@localhost:1433?database=app"
 	require.NoError(t, cfg.Validate())
+}
+
+func TestConfigValidatesCandidateLimit(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	cfg.DataSource = "sqlserver://querycomment:test@localhost:1433?database=app"
+	cfg.QueryMetrics.Enabled = true
+	require.Equal(t, 1_000, cfg.QueryMetrics.CandidateLimit)
+	require.NoError(t, cfg.Validate())
+
+	cfg.QueryMetrics.CandidateLimit = 0
+	require.ErrorContains(t, cfg.Validate(), "candidate_limit must be greater than zero")
+
+	cfg.QueryMetrics.CandidateLimit = cfg.QueryMetrics.Limit - 1
+	require.ErrorContains(t, cfg.Validate(), "must be at least query_metrics.limit")
+
+	cfg.QueryMetrics.CandidateLimit = 10_001
+	require.ErrorContains(t, cfg.Validate(), "must not exceed 10000")
+
+	disabled := defaultQueryMetricsConfig()
+	disabled.CandidateLimit = 0
+	require.NoError(t, disabled.Validate())
+}
+
+func TestDefaultConfigCollectsOncePerMinute(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	require.Equal(t, time.Minute, cfg.ControllerConfig.CollectionInterval)
 }
 
 func enabledQueryMetricsConfig(limit int) QueryMetricsConfig {

@@ -35,8 +35,6 @@ var sqlServerStatementsQueryTmpl = template.Must(
 	template.New("sqlServerStatementsQuery").Option("missingkey=error").Parse(sqlServerStatementsQueryTemplate),
 )
 
-const sqlServerCandidateLimit = 10_000
-
 var sqlServerStatementFields = []string{
 	"execution_count",
 	"total_worker_time",
@@ -161,7 +159,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	rows, err := s.db.QueryContext(
 		ctx,
 		s.statementQuery.text,
-		sql.Named("candidate_limit", sqlServerCandidateLimit),
+		sql.Named("candidate_limit", s.cfg.QueryMetrics.CandidateLimit),
 		sql.Named("lookback_seconds", lookback),
 	)
 	if err != nil {
@@ -267,8 +265,12 @@ func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, 
 		key := row.key()
 		total := row.values[s.statementQuery.elapsed]
 		row.elapsedDelta = total
-		if previous, ok := s.state[key]; ok && total >= previous.totalElapsed {
-			row.elapsedDelta = total - previous.totalElapsed
+		if previous, ok := s.state[key]; ok {
+			// Group sums cover only recently executed cache rows, so a smaller
+			// total usually means members aged out of the lookback window, not
+			// new work; ranking it as the full total would let stale cumulative
+			// time crowd out genuinely active statements.
+			row.elapsedDelta = max(total-previous.totalElapsed, 0)
 		}
 		s.state[key] = sqlServerStatementState{totalElapsed: total, lastSeen: now}
 	}
