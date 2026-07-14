@@ -44,7 +44,7 @@ processors:
   resource/database:
     attributes:
       - key: qc_agent_version
-        value: ${env:QC_AGENT_VERSION:-0.1.1}
+        value: ${env:QC_AGENT_VERSION:-0.1.2}
         action: insert
       - key: db.system
         value: ${env:QC_DB_SYSTEM:-sqlserver}
