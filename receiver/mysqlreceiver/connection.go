@@ -10,49 +10,9 @@ import (
 	"time"
 
 	mysql "github.com/go-sql-driver/mysql"
-	"go.opentelemetry.io/collector/component"
 )
 
 var tlsConfigCounter atomic.Uint64
-
-func (s *mySQLScraper) start(ctx context.Context, _ component.Host) error {
-	dsn, err := s.mySQLDSN(ctx)
-	if err != nil {
-		return err
-	}
-	db, err := s.openDB("mysql", dsn)
-	if err != nil {
-		s.deregisterTLS()
-		return err
-	}
-	db.SetMaxOpenConns(2)
-	db.SetMaxIdleConns(1)
-	db.SetConnMaxLifetime(5 * time.Minute)
-	if err := db.PingContext(ctx); err != nil {
-		_ = db.Close()
-		s.deregisterTLS()
-		return fmt.Errorf("connect for MySQL query metrics: %w", err)
-	}
-	var version string
-	_ = db.QueryRowContext(ctx, "/* qc-agent */ SELECT VERSION()").Scan(&version)
-	s.statementCapabilities = mysqlStatementCapabilitiesForVersion(version)
-	s.statementsQuery = mysqlStatementsQuery(
-		s.statementCapabilities,
-		s.cfg.QueryMetrics.CandidateLimit,
-		s.cfg.QueryMetrics.LookbackTime,
-	)
-	s.db = db
-	return nil
-}
-
-func (s *mySQLScraper) shutdown(context.Context) error {
-	var err error
-	if s.db != nil {
-		err = s.db.Close()
-	}
-	s.deregisterTLS()
-	return err
-}
 
 func (s *mySQLScraper) mySQLDSN(ctx context.Context) (string, error) {
 	driverConfig := mysql.NewConfig()

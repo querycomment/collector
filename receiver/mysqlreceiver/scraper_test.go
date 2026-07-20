@@ -7,6 +7,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
 	mysql "github.com/go-sql-driver/mysql"
@@ -14,10 +15,12 @@ import (
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/confmap"
+	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 
 	"github.com/querycomment/collector/internal/querymetrics"
+	"github.com/querycomment/collector/receiver/mysqlreceiver/internal/metadata"
 )
 
 func TestMySQLDSNUsesReceiverConnection(t *testing.T) {
@@ -40,19 +43,23 @@ func TestMySQLDSNUsesReceiverConnection(t *testing.T) {
 }
 
 func TestMySQLStatementsQueryTemplate(t *testing.T) {
-	standard := mysqlStatementsQuery(false, 25)
+	standard := mysqlStatementsQuery(mysqlStatementCapabilities{}, 25, 2*time.Minute)
 	require.True(t, strings.HasPrefix(standard, "/* qc-agent */\nSELECT"))
+	require.Contains(t, standard, "COALESCE(NULLIF(DIGEST_TEXT, ''), DIGEST, '')")
 	require.Contains(t, standard, "SUM_SORT_SCAN\nFROM performance_schema.events_statements_summary_by_digest")
 	require.NotContains(t, standard, "QUANTILE_95")
+	require.NotContains(t, standard, "DIGEST_TEXT NOT LIKE")
+	require.Contains(t, standard, "LAST_SEEN >= NOW() - INTERVAL 120 SECOND")
+	require.Contains(t, standard, "SCHEMA_NAME IS NOT NULL")
 	require.Contains(t, standard, "LIMIT 25")
 
-	advanced := mysqlStatementsQuery(true, 25)
-	require.True(t, strings.HasPrefix(advanced, "/* qc-agent */\nSELECT"))
-	require.Contains(t, advanced, "SUM_SORT_SCAN,\n  ROUND(QUANTILE_95 / 1000000, 3)")
-	require.Contains(t, advanced, "MAX_TOTAL_MEMORY\nFROM performance_schema.events_statements_summary_by_digest")
+	mysql8 := mysqlStatementsQuery(mysqlStatementCapabilities{mysql8DigestColumns: true}, 25, 2*time.Minute)
+	require.True(t, strings.HasPrefix(mysql8, "/* qc-agent */\nSELECT"))
+	require.Contains(t, mysql8, "SUM_SORT_SCAN,\n  ROUND(QUANTILE_95 / 1000000000, 3)")
+	require.Contains(t, mysql8, "MAX_TOTAL_MEMORY\nFROM performance_schema.events_statements_summary_by_digest")
 }
 
-func TestMySQLVersionSupportsAdvancedDigest(t *testing.T) {
+func TestMySQLVersionSupportsMySQL8DigestColumns(t *testing.T) {
 	for _, test := range []struct {
 		version   string
 		supported bool
@@ -60,11 +67,12 @@ func TestMySQLVersionSupportsAdvancedDigest(t *testing.T) {
 		{version: "8.0.30", supported: false},
 		{version: "8.0.31", supported: true},
 		{version: "8.4.0", supported: true},
+		{version: "9.0.1", supported: true},
 		{version: "10.11.6-MariaDB", supported: false},
 		{version: "unknown", supported: false},
 	} {
 		t.Run(test.version, func(t *testing.T) {
-			require.Equal(t, test.supported, mysqlVersionSupportsAdvancedDigest(test.version))
+			require.Equal(t, test.supported, mysqlVersionSupportsMySQL8DigestColumns(test.version))
 		})
 	}
 }
@@ -88,15 +96,19 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 		int64(12), int64(13), int64(14), int64(15), int64(16),
 		20.5, 30.5, int64(4096),
 	)
-	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 250").WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
 
 	scraper := newMySQLScraper(receiver.Settings{
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
 	}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
-	scraper.version = "8.0.30"
-	scraper.advancedDigestColumns = true
-	scraper.statementsQuery = mysqlStatementsQuery(scraper.advancedDigestColumns, scraper.cfg.QueryMetrics.Limit)
+	scraper.statementCapabilities.mysql8DigestColumns = true
+	scraper.statementsQuery = mysqlStatementsQuery(
+		scraper.statementCapabilities,
+		scraper.cfg.QueryMetrics.CandidateLimit,
+		scraper.cfg.QueryMetrics.LookbackTime,
+	)
+	scraper.state[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -131,6 +143,58 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 	require.Equal(t, "github.com/querycomment/collector", metrics.ResourceMetrics().At(0).ScopeMetrics().At(0).Scope().Name())
 }
 
+func TestTopMySQLStatementsUsePositiveIntervalRunTimeAndUpdateEveryCandidate(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	cfg.QueryMetrics.Enabled = true
+	cfg.QueryMetrics.Limit = 1
+	cfg.QueryMetrics.CandidateLimit = 3
+	scraper := newMySQLScraper(receiver.Settings{}, cfg)
+
+	first := []mySQLStatementRow{
+		{queryID: "new-heavy", schemaName: "app", runTime: 10},
+		{queryID: "old-heavy", schemaName: "app", runTime: 1_000},
+		{queryID: "outside-top", schemaName: "app", runTime: 500},
+	}
+	selected := scraper.selectStatementRows(first)
+	require.Empty(t, selected)
+	require.Len(t, scraper.state, 3)
+
+	second := []mySQLStatementRow{
+		{queryID: "new-heavy", schemaName: "app", runTime: 510},
+		{queryID: "old-heavy", schemaName: "app", runTime: 1_010},
+		{queryID: "outside-top", schemaName: "app", runTime: 700},
+	}
+	selected = scraper.selectStatementRows(second)
+	require.Equal(t, "new-heavy", selected[0].queryID)
+	require.Equal(t, int64(500), selected[0].runTimeDelta)
+
+	reset := []mySQLStatementRow{
+		{queryID: "new-heavy", schemaName: "app", runTime: 1},
+		{queryID: "old-heavy", schemaName: "app", runTime: 1_020},
+	}
+	selected = scraper.selectStatementRows(reset)
+	require.Equal(t, "old-heavy", selected[0].queryID)
+	require.Equal(t, int64(10), selected[0].runTimeDelta)
+	require.Len(t, scraper.state, 2)
+}
+
+func TestMySQLStatementRecordLimitsQueryTextBytes(t *testing.T) {
+	mb := metadata.NewMetricsBuilder(metadata.NewDefaultMetricsBuilderConfig(), receiver.Settings{})
+	row := mySQLStatementRow{
+		queryID:    "AABB",
+		queryText:  strings.Repeat("x", querymetrics.MaxQueryTextBytes+1),
+		schemaName: "app",
+		execCount:  1,
+	}
+	row.record(mb, pcommon.NewTimestampFromTime(time.Unix(1, 0)), mysqlStatementCapabilities{})
+
+	metrics := mb.Emit()
+	executions := findMySQLMetric(t, metrics, "mysql.stmt.exec_count")
+	queryText, ok := executions.Sum().DataPoints().At(0).Attributes().Get("query_text")
+	require.True(t, ok)
+	require.Len(t, queryText.Str(), querymetrics.MaxQueryTextBytes)
+}
+
 func TestConfigRequiresDatabaseForQueryMetrics(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
 	cfg.QueryMetrics.Enabled = true
@@ -144,8 +208,10 @@ func TestQueryMetricsMetadataConfig(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
 	err := confmap.NewFromStringMap(map[string]any{
 		"query_metrics": map[string]any{
-			"enabled": true,
-			"limit":   17,
+			"enabled":         true,
+			"limit":           17,
+			"candidate_limit": 18,
+			"lookback_time":   "45s",
 			"metrics": map[string]any{
 				"mysql.stmt.exec_count": map[string]any{"enabled": false},
 			},
@@ -154,6 +220,8 @@ func TestQueryMetricsMetadataConfig(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, cfg.QueryMetrics.Enabled)
 	require.Equal(t, 17, cfg.QueryMetrics.Limit)
+	require.Equal(t, 18, cfg.QueryMetrics.CandidateLimit)
+	require.Equal(t, 45*time.Second, cfg.QueryMetrics.LookbackTime)
 	require.False(t, cfg.QueryMetrics.Metrics.MysqlStmtExecCount.Enabled)
 	require.True(t, cfg.QueryMetrics.Metrics.MysqlStmtRunTime.Enabled)
 }
