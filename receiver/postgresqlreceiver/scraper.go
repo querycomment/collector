@@ -148,8 +148,8 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		if !ok {
 			continue
 		}
-		row.queryText = normalized
 		row.queryID = querymetrics.SQLSignature(normalized)
+		row.queryText = querymetrics.LimitQueryText(normalized)
 		row.record(s.mb, timestamp, s.walStats)
 	}
 	resource := querymetrics.NewDatabaseResource("postgresql", s.agentVersion)

@@ -186,8 +186,8 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		if !ok {
 			continue
 		}
-		row.queryText = normalized
 		row.queryID = querymetrics.SQLSignature(normalized)
+		row.queryText = querymetrics.LimitQueryText(normalized)
 		row.queryHash = hex.EncodeToString(row.rawQueryHash)
 		row.queryPlanHash = hex.EncodeToString(row.rawQueryPlanHash)
 		row.record(s.mb, now, s.statementQuery)
