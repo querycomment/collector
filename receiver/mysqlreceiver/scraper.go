@@ -157,11 +157,8 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	for i := range statements {
 		statements[i].record(s.mb, now, s.advancedDigestColumns)
 	}
-	resource := s.mb.NewResourceBuilder()
-	resource.SetDbSystem("mysql")
-	resource.SetDbSystemName("mysql")
-	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return querymetrics.AddCollectorVersion(s.mb.Emit(), s.agentVersion), nil
+	resource := querymetrics.NewDatabaseResource("mysql", s.agentVersion)
+	return s.mb.Emit(metadata.WithResource(resource)), nil
 }
 
 func (s *mySQLScraper) hasAdvancedDigestColumns() bool {

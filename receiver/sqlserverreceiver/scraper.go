@@ -192,11 +192,8 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		row.queryPlanHash = hex.EncodeToString(row.rawQueryPlanHash)
 		row.record(s.mb, now, s.statementQuery)
 	}
-	resource := s.mb.NewResourceBuilder()
-	resource.SetDbSystem("sqlserver")
-	resource.SetDbSystemName("sqlserver")
-	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return querymetrics.AddCollectorVersion(s.mb.Emit(), s.agentVersion), nil
+	resource := querymetrics.NewDatabaseResource("sqlserver", s.agentVersion)
+	return s.mb.Emit(metadata.WithResource(resource)), nil
 }
 
 // selectStatementRows only computes interval deltas when SQL fetched a wider
