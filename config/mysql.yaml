@@ -35,6 +35,8 @@ receivers:
     query_metrics:
       enabled: ${env:QC_QUERY_METRICS_ENABLED:-true}
       limit: ${env:QC_QUERY_METRICS_LIMIT:-250}
+      candidate_limit: ${env:QC_QUERY_METRICS_CANDIDATE_LIMIT:-10000}
+      lookback_time: ${env:QC_QUERY_METRICS_LOOKBACK_TIME:-60s}
 
 processors:
   memory_limiter:
