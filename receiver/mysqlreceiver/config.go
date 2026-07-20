@@ -5,6 +5,7 @@ package mysqlreceiver
 
 import (
 	"errors"
+	"time"
 
 	upstream "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/mysqlreceiver"
 	"go.opentelemetry.io/collector/confmap"
@@ -19,13 +20,37 @@ const QUERY_METRICS_KEY = "query_metrics"
 type QueryMetricsConfig struct {
 	querymetrics.Config           `mapstructure:",squash"`
 	metadata.MetricsBuilderConfig `mapstructure:",squash"`
+	CandidateLimit                int           `mapstructure:"candidate_limit"`
+	LookbackTime                  time.Duration `mapstructure:"lookback_time"`
 }
+
+const (
+	defaultMySQLCandidateLimit = 10_000
+	maxMySQLCandidateLimit     = 10_000
+	defaultMySQLLookbackTime   = time.Minute
+)
 
 func defaultQueryMetricsConfig() QueryMetricsConfig {
 	return QueryMetricsConfig{
 		Config:               querymetrics.DefaultConfig(),
 		MetricsBuilderConfig: metadata.NewDefaultMetricsBuilderConfig(),
+		CandidateLimit:       defaultMySQLCandidateLimit,
+		LookbackTime:         defaultMySQLLookbackTime,
 	}
+}
+
+func (c QueryMetricsConfig) Validate() error {
+	err := c.Config.Validate()
+	if !c.Enabled {
+		return err
+	}
+	err = multierr.Append(err, querymetrics.ValidateCandidateLimit(
+		c.Limit, c.CandidateLimit, maxMySQLCandidateLimit,
+	))
+	if c.LookbackTime < time.Second {
+		err = multierr.Append(err, errors.New("query_metrics.lookback_time must be at least 1s"))
+	}
+	return err
 }
 
 type Config struct {
