@@ -7,6 +7,7 @@ dist:
 
 extensions:
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckextension v0.153.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/storage/filestorage v0.153.0
 
 receivers:
   - gomod: github.com/querycomment/collector v0.0.0
@@ -22,6 +23,7 @@ receivers:
     name: sqlserverreceiver
     path: .
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver v0.153.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver v0.153.0
 
 processors:
   - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.153.0

@@ -81,7 +81,27 @@ func TestMetricsBuilder(t *testing.T) {
 
 			defaultMetricsCount++
 			allMetricsCount++
+			mb.RecordPostgresqlStmtLocalBlksDirtiedDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordPostgresqlStmtLocalBlksHitDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordPostgresqlStmtLocalBlksReadDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordPostgresqlStmtLocalBlksWrittenDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
 			mb.RecordPostgresqlStmtMaxExecTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordPostgresqlStmtMaxPlanTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
@@ -89,7 +109,15 @@ func TestMetricsBuilder(t *testing.T) {
 
 			defaultMetricsCount++
 			allMetricsCount++
+			mb.RecordPostgresqlStmtMeanPlanTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
 			mb.RecordPostgresqlStmtMinExecTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordPostgresqlStmtMinPlanTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
@@ -117,6 +145,10 @@ func TestMetricsBuilder(t *testing.T) {
 
 			defaultMetricsCount++
 			allMetricsCount++
+			mb.RecordPostgresqlStmtStddevPlanTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
 			mb.RecordPostgresqlStmtTempBlksReadDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
 
 			defaultMetricsCount++
@@ -129,7 +161,15 @@ func TestMetricsBuilder(t *testing.T) {
 
 			defaultMetricsCount++
 			allMetricsCount++
+			mb.RecordPostgresqlStmtTotalPlanTimeDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
 			mb.RecordPostgresqlStmtWalBytesDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
+
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordPostgresqlStmtWalFpiDataPoint(ts, 1, "query_id-val", "query_text-val", "database_name-val", "role_name-val")
 
 			defaultMetricsCount++
 			allMetricsCount++
@@ -171,7 +211,7 @@ func TestMetricsBuilder(t *testing.T) {
 					validatedMetrics["postgresql.stmt.blk_read_time"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
-					assert.Equal(t, "Total time spent reading data file blocks by the statement.", mi.Description())
+					assert.Equal(t, "Total time spent reading blocks by the statement.", mi.Description())
 					assert.Equal(t, "ms", mi.Unit())
 					assert.True(t, mi.Sum().IsMonotonic())
 					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
@@ -197,7 +237,7 @@ func TestMetricsBuilder(t *testing.T) {
 					validatedMetrics["postgresql.stmt.blk_write_time"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
-					assert.Equal(t, "Total time spent writing data file blocks by the statement.", mi.Description())
+					assert.Equal(t, "Total time spent writing blocks by the statement.", mi.Description())
 					assert.Equal(t, "ms", mi.Unit())
 					assert.True(t, mi.Sum().IsMonotonic())
 					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
@@ -244,12 +284,140 @@ func TestMetricsBuilder(t *testing.T) {
 					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
 					assert.True(t, ok)
 					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.local_blks_dirtied":
+					assert.False(t, validatedMetrics["postgresql.stmt.local_blks_dirtied"], "Found a duplicate in the metrics slice: postgresql.stmt.local_blks_dirtied")
+					validatedMetrics["postgresql.stmt.local_blks_dirtied"] = true
+					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
+					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
+					assert.Equal(t, "Total local blocks dirtied by the statement.", mi.Description())
+					assert.Empty(t, mi.Unit())
+					assert.True(t, mi.Sum().IsMonotonic())
+					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
+					dp := mi.Sum().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+					assert.Equal(t, int64(1), dp.IntValue())
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.local_blks_hit":
+					assert.False(t, validatedMetrics["postgresql.stmt.local_blks_hit"], "Found a duplicate in the metrics slice: postgresql.stmt.local_blks_hit")
+					validatedMetrics["postgresql.stmt.local_blks_hit"] = true
+					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
+					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
+					assert.Equal(t, "Total local block cache hits by the statement.", mi.Description())
+					assert.Empty(t, mi.Unit())
+					assert.True(t, mi.Sum().IsMonotonic())
+					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
+					dp := mi.Sum().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+					assert.Equal(t, int64(1), dp.IntValue())
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.local_blks_read":
+					assert.False(t, validatedMetrics["postgresql.stmt.local_blks_read"], "Found a duplicate in the metrics slice: postgresql.stmt.local_blks_read")
+					validatedMetrics["postgresql.stmt.local_blks_read"] = true
+					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
+					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
+					assert.Equal(t, "Total local blocks read by the statement.", mi.Description())
+					assert.Empty(t, mi.Unit())
+					assert.True(t, mi.Sum().IsMonotonic())
+					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
+					dp := mi.Sum().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+					assert.Equal(t, int64(1), dp.IntValue())
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.local_blks_written":
+					assert.False(t, validatedMetrics["postgresql.stmt.local_blks_written"], "Found a duplicate in the metrics slice: postgresql.stmt.local_blks_written")
+					validatedMetrics["postgresql.stmt.local_blks_written"] = true
+					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
+					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
+					assert.Equal(t, "Total local blocks written by the statement.", mi.Description())
+					assert.Empty(t, mi.Unit())
+					assert.True(t, mi.Sum().IsMonotonic())
+					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
+					dp := mi.Sum().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+					assert.Equal(t, int64(1), dp.IntValue())
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
 				case "postgresql.stmt.max_exec_time":
 					assert.False(t, validatedMetrics["postgresql.stmt.max_exec_time"], "Found a duplicate in the metrics slice: postgresql.stmt.max_exec_time")
 					validatedMetrics["postgresql.stmt.max_exec_time"] = true
 					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
 					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
 					assert.Equal(t, "Maximum time spent executing the statement.", mi.Description())
+					assert.Equal(t, "ms", mi.Unit())
+					dp := mi.Gauge().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeDouble, dp.ValueType())
+					assert.InDelta(t, float64(1), dp.DoubleValue(), 0.01)
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.max_plan_time":
+					assert.False(t, validatedMetrics["postgresql.stmt.max_plan_time"], "Found a duplicate in the metrics slice: postgresql.stmt.max_plan_time")
+					validatedMetrics["postgresql.stmt.max_plan_time"] = true
+					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+					assert.Equal(t, "Maximum time spent planning the statement.", mi.Description())
 					assert.Equal(t, "ms", mi.Unit())
 					dp := mi.Gauge().DataPoints().At(0)
 					assert.Equal(t, start, dp.StartTimestamp())
@@ -292,12 +460,60 @@ func TestMetricsBuilder(t *testing.T) {
 					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
 					assert.True(t, ok)
 					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.mean_plan_time":
+					assert.False(t, validatedMetrics["postgresql.stmt.mean_plan_time"], "Found a duplicate in the metrics slice: postgresql.stmt.mean_plan_time")
+					validatedMetrics["postgresql.stmt.mean_plan_time"] = true
+					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+					assert.Equal(t, "Mean time spent planning the statement.", mi.Description())
+					assert.Equal(t, "ms", mi.Unit())
+					dp := mi.Gauge().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeDouble, dp.ValueType())
+					assert.InDelta(t, float64(1), dp.DoubleValue(), 0.01)
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
 				case "postgresql.stmt.min_exec_time":
 					assert.False(t, validatedMetrics["postgresql.stmt.min_exec_time"], "Found a duplicate in the metrics slice: postgresql.stmt.min_exec_time")
 					validatedMetrics["postgresql.stmt.min_exec_time"] = true
 					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
 					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
 					assert.Equal(t, "Minimum time spent executing the statement.", mi.Description())
+					assert.Equal(t, "ms", mi.Unit())
+					dp := mi.Gauge().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeDouble, dp.ValueType())
+					assert.InDelta(t, float64(1), dp.DoubleValue(), 0.01)
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.min_plan_time":
+					assert.False(t, validatedMetrics["postgresql.stmt.min_plan_time"], "Found a duplicate in the metrics slice: postgresql.stmt.min_plan_time")
+					validatedMetrics["postgresql.stmt.min_plan_time"] = true
+					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+					assert.Equal(t, "Minimum time spent planning the statement.", mi.Description())
 					assert.Equal(t, "ms", mi.Unit())
 					dp := mi.Gauge().DataPoints().At(0)
 					assert.Equal(t, start, dp.StartTimestamp())
@@ -470,6 +686,30 @@ func TestMetricsBuilder(t *testing.T) {
 					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
 					assert.True(t, ok)
 					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.stddev_plan_time":
+					assert.False(t, validatedMetrics["postgresql.stmt.stddev_plan_time"], "Found a duplicate in the metrics slice: postgresql.stmt.stddev_plan_time")
+					validatedMetrics["postgresql.stmt.stddev_plan_time"] = true
+					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+					assert.Equal(t, "Population standard deviation of statement planning time.", mi.Description())
+					assert.Equal(t, "ms", mi.Unit())
+					dp := mi.Gauge().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeDouble, dp.ValueType())
+					assert.InDelta(t, float64(1), dp.DoubleValue(), 0.01)
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
 				case "postgresql.stmt.temp_blks_read":
 					assert.False(t, validatedMetrics["postgresql.stmt.temp_blks_read"], "Found a duplicate in the metrics slice: postgresql.stmt.temp_blks_read")
 					validatedMetrics["postgresql.stmt.temp_blks_read"] = true
@@ -548,6 +788,32 @@ func TestMetricsBuilder(t *testing.T) {
 					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
 					assert.True(t, ok)
 					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.total_plan_time":
+					assert.False(t, validatedMetrics["postgresql.stmt.total_plan_time"], "Found a duplicate in the metrics slice: postgresql.stmt.total_plan_time")
+					validatedMetrics["postgresql.stmt.total_plan_time"] = true
+					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
+					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
+					assert.Equal(t, "Total time spent planning the statement.", mi.Description())
+					assert.Equal(t, "ms", mi.Unit())
+					assert.True(t, mi.Sum().IsMonotonic())
+					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
+					dp := mi.Sum().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeDouble, dp.ValueType())
+					assert.InDelta(t, float64(1), dp.DoubleValue(), 0.01)
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
 				case "postgresql.stmt.wal_bytes":
 					assert.False(t, validatedMetrics["postgresql.stmt.wal_bytes"], "Found a duplicate in the metrics slice: postgresql.stmt.wal_bytes")
 					validatedMetrics["postgresql.stmt.wal_bytes"] = true
@@ -555,6 +821,32 @@ func TestMetricsBuilder(t *testing.T) {
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
 					assert.Equal(t, "Total WAL bytes generated by the statement.", mi.Description())
 					assert.Equal(t, "By", mi.Unit())
+					assert.True(t, mi.Sum().IsMonotonic())
+					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
+					dp := mi.Sum().DataPoints().At(0)
+					assert.Equal(t, start, dp.StartTimestamp())
+					assert.Equal(t, ts, dp.Timestamp())
+					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+					assert.Equal(t, int64(1), dp.IntValue())
+					queryIDAttrVal, ok := dp.Attributes().Get("query_id")
+					assert.True(t, ok)
+					assert.Equal(t, "query_id-val", queryIDAttrVal.Str())
+					queryTextAttrVal, ok := dp.Attributes().Get("query_text")
+					assert.True(t, ok)
+					assert.Equal(t, "query_text-val", queryTextAttrVal.Str())
+					databaseNameAttrVal, ok := dp.Attributes().Get("database_name")
+					assert.True(t, ok)
+					assert.Equal(t, "database_name-val", databaseNameAttrVal.Str())
+					roleNameAttrVal, ok := dp.Attributes().Get("role_name")
+					assert.True(t, ok)
+					assert.Equal(t, "role_name-val", roleNameAttrVal.Str())
+				case "postgresql.stmt.wal_fpi":
+					assert.False(t, validatedMetrics["postgresql.stmt.wal_fpi"], "Found a duplicate in the metrics slice: postgresql.stmt.wal_fpi")
+					validatedMetrics["postgresql.stmt.wal_fpi"] = true
+					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
+					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
+					assert.Equal(t, "Total number of WAL full-page images generated by the statement.", mi.Description())
+					assert.Empty(t, mi.Unit())
 					assert.True(t, mi.Sum().IsMonotonic())
 					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
 					dp := mi.Sum().DataPoints().At(0)

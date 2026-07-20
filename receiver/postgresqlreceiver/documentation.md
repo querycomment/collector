@@ -14,7 +14,7 @@ metrics:
 
 ### postgresql.stmt.blk_read_time
 
-Total time spent reading data file blocks by the statement.
+Total time spent reading blocks by the statement.
 
 | Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
 | ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
@@ -31,7 +31,7 @@ Total time spent reading data file blocks by the statement.
 
 ### postgresql.stmt.blk_write_time
 
-Total time spent writing data file blocks by the statement.
+Total time spent writing blocks by the statement.
 
 | Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
 | ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
@@ -63,9 +63,94 @@ Number of times the statement was executed.
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
 
+### postgresql.stmt.local_blks_dirtied
+
+Total local blocks dirtied by the statement.
+
+| Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
+| ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
+|  | Sum | Int | Cumulative | true | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
+### postgresql.stmt.local_blks_hit
+
+Total local block cache hits by the statement.
+
+| Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
+| ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
+|  | Sum | Int | Cumulative | true | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
+### postgresql.stmt.local_blks_read
+
+Total local blocks read by the statement.
+
+| Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
+| ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
+|  | Sum | Int | Cumulative | true | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
+### postgresql.stmt.local_blks_written
+
+Total local blocks written by the statement.
+
+| Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
+| ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
+|  | Sum | Int | Cumulative | true | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
 ### postgresql.stmt.max_exec_time
 
 Maximum time spent executing the statement.
+
+| Unit | Metric Type | Value Type | Stability |
+| ---- | ----------- | ---------- | --------- |
+| ms | Gauge | Double | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
+### postgresql.stmt.max_plan_time
+
+Maximum time spent planning the statement.
 
 | Unit | Metric Type | Value Type | Stability |
 | ---- | ----------- | ---------- | --------- |
@@ -97,9 +182,43 @@ Mean time spent executing the statement.
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
 
+### postgresql.stmt.mean_plan_time
+
+Mean time spent planning the statement.
+
+| Unit | Metric Type | Value Type | Stability |
+| ---- | ----------- | ---------- | --------- |
+| ms | Gauge | Double | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
 ### postgresql.stmt.min_exec_time
 
 Minimum time spent executing the statement.
+
+| Unit | Metric Type | Value Type | Stability |
+| ---- | ----------- | ---------- | --------- |
+| ms | Gauge | Double | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
+### postgresql.stmt.min_plan_time
+
+Minimum time spent planning the statement.
 
 | Unit | Metric Type | Value Type | Stability |
 | ---- | ----------- | ---------- | --------- |
@@ -216,6 +335,23 @@ Population standard deviation of statement execution time.
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
 
+### postgresql.stmt.stddev_plan_time
+
+Population standard deviation of statement planning time.
+
+| Unit | Metric Type | Value Type | Stability |
+| ---- | ----------- | ---------- | --------- |
+| ms | Gauge | Double | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
 ### postgresql.stmt.temp_blks_read
 
 Total temporary blocks read by the statement.
@@ -267,6 +403,23 @@ Total time spent executing the statement.
 | database_name | The database name. | Any Str | Required | - |
 | role_name | The database role name. | Any Str | Required | - |
 
+### postgresql.stmt.total_plan_time
+
+Total time spent planning the statement.
+
+| Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
+| ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
+| ms | Sum | Double | Cumulative | true | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
 ### postgresql.stmt.wal_bytes
 
 Total WAL bytes generated by the statement.
@@ -274,6 +427,23 @@ Total WAL bytes generated by the statement.
 | Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
 | ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
 | By | Sum | Int | Cumulative | true | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| query_id | The stable signature of the normalized query text. | Any Str | Required | - |
+| query_text | The normalized query text. | Any Str | Required | - |
+| database_name | The database name. | Any Str | Required | - |
+| role_name | The database role name. | Any Str | Required | - |
+
+### postgresql.stmt.wal_fpi
+
+Total number of WAL full-page images generated by the statement.
+
+| Unit | Metric Type | Value Type | Aggregation Temporality | Monotonic | Stability |
+| ---- | ----------- | ---------- | ----------------------- | --------- | --------- |
+|  | Sum | Int | Cumulative | true | Development |
 
 #### Attributes
 

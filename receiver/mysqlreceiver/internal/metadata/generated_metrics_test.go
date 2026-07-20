@@ -268,7 +268,7 @@ func TestMetricsBuilder(t *testing.T) {
 					validatedMetrics["mysql.stmt.max_total_memory"] = true
 					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
 					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
-					assert.Equal(t, "Maximum controlled memory used by the statement.", mi.Description())
+					assert.Equal(t, "Maximum total memory used by the statement during execution.", mi.Description())
 					assert.Equal(t, "By", mi.Unit())
 					dp := mi.Gauge().DataPoints().At(0)
 					assert.Equal(t, start, dp.StartTimestamp())

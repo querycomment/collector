@@ -7,11 +7,25 @@ all_set:
       enabled: true
     postgresql.stmt.calls:
       enabled: true
+    postgresql.stmt.local_blks_dirtied:
+      enabled: true
+    postgresql.stmt.local_blks_hit:
+      enabled: true
+    postgresql.stmt.local_blks_read:
+      enabled: true
+    postgresql.stmt.local_blks_written:
+      enabled: true
     postgresql.stmt.max_exec_time:
+      enabled: true
+    postgresql.stmt.max_plan_time:
       enabled: true
     postgresql.stmt.mean_exec_time:
       enabled: true
+    postgresql.stmt.mean_plan_time:
+      enabled: true
     postgresql.stmt.min_exec_time:
+      enabled: true
+    postgresql.stmt.min_plan_time:
       enabled: true
     postgresql.stmt.rows:
       enabled: true
@@ -25,13 +39,19 @@ all_set:
       enabled: true
     postgresql.stmt.stddev_exec_time:
       enabled: true
+    postgresql.stmt.stddev_plan_time:
+      enabled: true
     postgresql.stmt.temp_blks_read:
       enabled: true
     postgresql.stmt.temp_blks_written:
       enabled: true
     postgresql.stmt.total_exec_time:
       enabled: true
+    postgresql.stmt.total_plan_time:
+      enabled: true
     postgresql.stmt.wal_bytes:
+      enabled: true
+    postgresql.stmt.wal_fpi:
       enabled: true
     postgresql.stmt.wal_records:
       enabled: true
@@ -48,11 +68,25 @@ none_set:
       enabled: false
     postgresql.stmt.calls:
       enabled: false
+    postgresql.stmt.local_blks_dirtied:
+      enabled: false
+    postgresql.stmt.local_blks_hit:
+      enabled: false
+    postgresql.stmt.local_blks_read:
+      enabled: false
+    postgresql.stmt.local_blks_written:
+      enabled: false
     postgresql.stmt.max_exec_time:
+      enabled: false
+    postgresql.stmt.max_plan_time:
       enabled: false
     postgresql.stmt.mean_exec_time:
       enabled: false
+    postgresql.stmt.mean_plan_time:
+      enabled: false
     postgresql.stmt.min_exec_time:
+      enabled: false
+    postgresql.stmt.min_plan_time:
       enabled: false
     postgresql.stmt.rows:
       enabled: false
@@ -66,13 +100,19 @@ none_set:
       enabled: false
     postgresql.stmt.stddev_exec_time:
       enabled: false
+    postgresql.stmt.stddev_plan_time:
+      enabled: false
     postgresql.stmt.temp_blks_read:
       enabled: false
     postgresql.stmt.temp_blks_written:
       enabled: false
     postgresql.stmt.total_exec_time:
       enabled: false
+    postgresql.stmt.total_plan_time:
+      enabled: false
     postgresql.stmt.wal_bytes:
+      enabled: false
+    postgresql.stmt.wal_fpi:
       enabled: false
     postgresql.stmt.wal_records:
       enabled: false

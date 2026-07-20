@@ -3,7 +3,6 @@ SELECT
   pgss.queryid::text,
   pgss.dbid::bigint,
   pgss.userid::bigint,
-  pgss.query,
   COALESCE(pg_database.datname, 'unknown'),
   COALESCE(pg_roles.rolname, 'unknown'),
   pgss.calls,
@@ -12,14 +11,26 @@ SELECT
   {{.MinTime}},
   {{.MaxTime}},
   {{.StddevTime}},
+{{if .PlanningStats}}  pgss.total_plan_time,
+  pgss.mean_plan_time,
+  pgss.min_plan_time,
+  pgss.max_plan_time,
+  pgss.stddev_plan_time,
+{{end}}
   pgss.rows,
   pgss.shared_blks_hit,
   pgss.shared_blks_read,
   pgss.shared_blks_dirtied,
   pgss.shared_blks_written,
+  pgss.local_blks_hit,
+  pgss.local_blks_read,
+  pgss.local_blks_dirtied,
+  pgss.local_blks_written,
   pgss.temp_blks_read,
   pgss.temp_blks_written,
 {{if .WALStats}}  pgss.wal_records,
+{{if .WALFPI}}  pgss.wal_fpi,
+{{end}}
   pgss.wal_bytes,
 {{end}}  {{.ReadTime}},
   {{.WriteTime}}
@@ -27,3 +38,12 @@ FROM pg_stat_statements AS pgss
 LEFT JOIN pg_roles ON pgss.userid = pg_roles.oid
 LEFT JOIN pg_database ON pgss.dbid = pg_database.oid
 WHERE pgss.queryid IS NOT NULL
+  AND pgss.dbid = (
+    SELECT database.oid
+    FROM pg_catalog.pg_database AS database
+    WHERE database.datname = pg_catalog.current_database()
+  )
+  AND ltrim(pgss.query) NOT LIKE '/* qc-agent */%'
+  AND ltrim(pgss.query) NOT LIKE '/* otel-collector-ignore */%'
+  AND ltrim(pgss.query) NOT LIKE '/* DDIGNORE */%'
+  AND pgss.query <> '<insufficient privilege>'

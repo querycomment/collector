@@ -5,6 +5,7 @@ status:
   class: receiver
   stability:
     beta: [metrics]
+    development: [logs]
   distributions: [querycomment]
   codeowners:
     active: [querycomment]

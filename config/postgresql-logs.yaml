@@ -1,0 +1,239 @@
+# Standalone, opt-in PostgreSQL raw file log collection.
+# The multiline boundary supports PostgreSQL continuation lines and RDS-style prefixes.
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: '${env:QC_FILELOG_STORAGE_DIR:-/var/lib/querycommentcol/filelog/postgresql}'
+    create_directory: true
+    compaction:
+      directory: '${env:QC_FILELOG_STORAGE_DIR:-/var/lib/querycommentcol/filelog/postgresql}'
+      on_rebound: true
+
+receivers:
+  file_log/postgresql:
+    include:
+      - '${env:POSTGRES_LOG_GLOB:-/var/log/postgresql/*.log}'
+    start_at: end
+    encoding: utf-8
+    preserve_leading_whitespaces: true
+    include_file_path: true
+    poll_interval: 1s
+    force_flush_period: 2s
+    max_log_size: 1MiB
+    max_log_size_behavior: truncate
+    on_truncate: read_new
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 30s
+      max_elapsed_time: 5m
+    attributes:
+      event.domain: database
+      log.source: postgresql
+      db.log.type: server
+    resource:
+      service.name: '${env:QC_DATABASE_NAME:-postgresql}'
+      deployment.environment: '${env:OTEL_ENVIRONMENT:-production}'
+      db.system: postgresql
+      db.system.name: postgresql
+    multiline:
+      line_start_pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ ]+[0-9]{2}:[0-9]{2}:[0-9]{2}'
+    operators:
+      - type: router
+        id: route_postgresql_format
+        routes:
+          - expr: 'body matches "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]+ [A-Za-z0-9_+/-]+:"'
+            output: parse_postgresql_rds
+          - expr: 'body matches "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}[.]"'
+            output: parse_postgresql_standard_ms
+        default: parse_postgresql_standard_seconds
+      - type: regex_parser
+        id: parse_postgresql_rds
+        regex: '^(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+ [A-Za-z0-9_+/-]+):(?P<client_address>[^(:]*)(?:\((?P<client_port>[0-9]+)\))?:(?P<db_user>[^@:]*)@(?P<db_name>[^:]*):\[(?P<process_id>[0-9]+)\]:(?P<session_line>[0-9]+):(?P<sql_state>[^:]*):(?P<backend_start>[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} [A-Za-z0-9_+/-]+):(?P<virtual_transaction_id>[^:]*):(?P<transaction_id>[^:]*):(?P<session_id>[^:]*):(?P<application_name>[^:]*):(?P<severity>[A-Z0-9]+):\s*(?:[0-9]+:\s*)?(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%d %H:%M:%S.%f %Z'
+        severity:
+          parse_from: attributes.severity
+          mapping:
+            debug: [DEBUG, DEBUG1, DEBUG2, DEBUG3, DEBUG4, DEBUG5]
+            info: [INFO, LOG]
+            warn: [NOTICE, WARNING]
+            error: ERROR
+            fatal: [FATAL, PANIC]
+        output: parse_postgresql_suggested_prefix
+      - type: regex_parser
+        id: parse_postgresql_standard_ms
+        regex: '^(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+ [A-Za-z0-9_+/-]+)(?:\s+(?P<context>.*?))?\s+(?P<severity>DEBUG[1-5]?|INFO|NOTICE|WARNING|ERROR|LOG|FATAL|PANIC):\s+(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%d %H:%M:%S.%f %Z'
+        severity:
+          parse_from: attributes.severity
+          mapping:
+            debug: [DEBUG, DEBUG1, DEBUG2, DEBUG3, DEBUG4, DEBUG5]
+            info: [INFO, LOG]
+            warn: [NOTICE, WARNING]
+            error: ERROR
+            fatal: [FATAL, PANIC]
+        output: parse_postgresql_suggested_prefix
+      - type: regex_parser
+        id: parse_postgresql_standard_seconds
+        regex: '^(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} [A-Za-z0-9_+/-]+)(?:\s+(?P<context>.*?))?\s+(?P<severity>DEBUG[1-5]?|INFO|NOTICE|WARNING|ERROR|LOG|FATAL|PANIC):\s+(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%d %H:%M:%S %Z'
+        severity:
+          parse_from: attributes.severity
+          mapping:
+            debug: [DEBUG, DEBUG1, DEBUG2, DEBUG3, DEBUG4, DEBUG5]
+            info: [INFO, LOG]
+            warn: [NOTICE, WARNING]
+            error: ERROR
+            fatal: [FATAL, PANIC]
+        output: parse_postgresql_suggested_prefix
+      - type: regex_parser
+        id: parse_postgresql_suggested_prefix
+        if: attributes.context != nil
+        parse_from: attributes.context
+        regex: '^\[(?P<process_id>[^]]+)\]\s+(?P<db_name>\S+)\s+(?P<application_name>\S+)\s+(?P<db_user>\S+)\s+(?P<client_address>\S+)\s+(?P<session_id>\S+)$'
+        on_error: send_quiet
+      - type: regex_parser
+        id: parse_postgresql_pid_prefix
+        if: attributes.context != nil
+        parse_from: attributes.context
+        regex: '^\[(?P<process_id>[^]]+)\]$'
+        on_error: send_quiet
+      - type: move
+        if: attributes.db_name != nil
+        from: attributes.db_name
+        to: 'attributes["db.namespace"]'
+      - type: move
+        if: attributes.db_user != nil
+        from: attributes.db_user
+        to: 'attributes["db.user"]'
+      - type: move
+        if: attributes.client_address != nil
+        from: attributes.client_address
+        to: 'attributes["client.address"]'
+      - type: move
+        if: attributes.client_port != nil
+        from: attributes.client_port
+        to: 'attributes["client.port"]'
+      - type: move
+        if: attributes.process_id != nil
+        from: attributes.process_id
+        to: 'attributes["postgresql.process_id"]'
+      - type: move
+        if: attributes.session_id != nil
+        from: attributes.session_id
+        to: 'attributes["postgresql.session_id"]'
+      - type: move
+        if: attributes.session_line != nil
+        from: attributes.session_line
+        to: 'attributes["postgresql.session_line"]'
+      - type: move
+        if: attributes.sql_state != nil
+        from: attributes.sql_state
+        to: 'attributes["db.response.status_code"]'
+      - type: move
+        if: attributes.application_name != nil
+        from: attributes.application_name
+        to: 'attributes["db.client.application"]'
+      - type: move
+        if: attributes.virtual_transaction_id != nil
+        from: attributes.virtual_transaction_id
+        to: 'attributes["postgresql.virtual_transaction_id"]'
+      - type: move
+        if: attributes.transaction_id != nil
+        from: attributes.transaction_id
+        to: 'attributes["postgresql.transaction_id"]'
+      - type: regex_parser
+        id: parse_postgresql_duration
+        if: 'body matches "^duration:[ ]+[0-9.]+"'
+        regex: '^duration:\s+(?P<duration_ms>[0-9.]+)\s+ms\s+(?P<duration_detail>[\s\S]*)$'
+        on_error: send_quiet
+      - type: regex_parser
+        id: parse_postgresql_duration_statement
+        if: attributes.duration_detail != nil
+        parse_from: attributes.duration_detail
+        regex: '^(?:statement|execute [^:]+):\s+(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+      - type: regex_parser
+        id: parse_postgresql_statement
+        if: 'body matches "^statement:[ ]"'
+        regex: '^statement:\s+(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+      - type: move
+        if: attributes.duration_ms != nil
+        from: attributes.duration_ms
+        to: 'attributes["db.query.duration_ms"]'
+      - type: move
+        if: attributes.statement != nil
+        from: attributes.statement
+        to: 'attributes["db.query.text"]'
+      - type: regex_parser
+        id: parse_postgresql_operation
+        if: 'attributes["db.query.text"] != nil'
+        parse_from: 'attributes["db.query.text"]'
+        regex: '^\s*(?P<operation>[A-Za-z]+)'
+        on_error: send_quiet
+      - type: move
+        if: attributes.operation != nil
+        from: attributes.operation
+        to: 'attributes["db.operation.name"]'
+      - type: noop
+        id: emit_postgresql
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  resource_detection:
+    detectors: [env, system]
+    timeout: 5s
+    override: false
+    system:
+      hostname_sources: [dns, os]
+  batch:
+    send_batch_size: 128
+    send_batch_max_size: 256
+    timeout: 2s
+
+exporters:
+  otlp_grpc/querycomment:
+    endpoint: '${env:QC_ENDPOINT:-ingest.querycomment.com:443}'
+    tls:
+      insecure: ${env:QC_ENDPOINT_INSECURE:-false}
+    headers:
+      authorization: 'Bearer ${env:QC_INGEST_TOKEN}'
+    compression: gzip
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 0s
+    sending_queue:
+      enabled: true
+      storage: file_storage
+      sizer: bytes
+      num_consumers: 4
+      queue_size: ${env:QC_QUEUE_SIZE_BYTES:-536870912}
+
+service:
+  extensions: [health_check, file_storage]
+  pipelines:
+    logs/postgresql:
+      receivers: [file_log/postgresql]
+      processors: [memory_limiter, resource_detection, batch]
+      exporters: [otlp_grpc/querycomment]

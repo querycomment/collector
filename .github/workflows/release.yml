@@ -120,7 +120,7 @@ jobs:
           cp -R config "$package/config"
           # Keep the binary's packaged configuration aligned with its release build.
           sed -i -E "s|QC_AGENT_VERSION:-[^}]*|QC_AGENT_VERSION:-${version}|" "$package"/config/*.yaml
-          cp LICENSE "$package/"
+          cp LICENSE NOTICE "$package/"
 
           if [ "$GOOS" = "windows" ]; then
             (cd package && zip -q -r "../artifacts/${archive}.zip" "$archive")

@@ -1,8 +1,18 @@
 /* qc-agent */
 SELECT
   DIGEST,
-  COALESCE(NULLIF(DIGEST_TEXT, ''), DIGEST, ''),
+  CASE
+    WHEN DIGEST_TEXT IS NOT NULL AND OCTET_LENGTH(DIGEST_TEXT) <= {{.MaxQueryTextBytes}}
+      THEN DIGEST_TEXT
+    ELSE ''
+  END,
+  CASE
+    WHEN DIGEST_TEXT IS NOT NULL AND OCTET_LENGTH(DIGEST_TEXT) > {{.MaxQueryTextBytes}}
+      THEN 1
+    ELSE 0
+  END,
   IFNULL(SCHEMA_NAME, ''),
+  FIRST_SEEN,
   COUNT_STAR,
   FLOOR(SUM_TIMER_WAIT / 1000),
   FLOOR(SUM_LOCK_TIME / 1000),
@@ -23,13 +33,28 @@ SELECT
   SUM_SELECT_RANGE_CHECK,
   SUM_SELECT_SCAN,
   SUM_SORT_RANGE,
-  SUM_SORT_SCAN{{if .Advanced}},
-  ROUND(QUANTILE_95 / 1000000, 3),
-  ROUND(QUANTILE_99 / 1000000, 3),
-  MAX_TOTAL_MEMORY{{end}}
+  SUM_SORT_SCAN{{if .AdvancedDigestColumns}},
+  ROUND(QUANTILE_95 / 1000000000, 3),
+  ROUND(QUANTILE_99 / 1000000000, 3),
+  MAX_TOTAL_MEMORY{{end}}{{if .QuerySampleTextColumn}},
+  CASE
+    WHEN QUERY_SAMPLE_TEXT IS NOT NULL AND OCTET_LENGTH(QUERY_SAMPLE_TEXT) <= {{.MaxQueryTextBytes}}
+      THEN QUERY_SAMPLE_TEXT
+    ELSE ''
+  END,
+  CASE
+    WHEN QUERY_SAMPLE_TEXT IS NOT NULL AND OCTET_LENGTH(QUERY_SAMPLE_TEXT) > {{.MaxQueryTextBytes}}
+      THEN 1
+    ELSE 0
+  END{{end}}
 FROM performance_schema.events_statements_summary_by_digest
 WHERE DIGEST IS NOT NULL
-  AND SCHEMA_NAME IS NOT NULL
-  AND SCHEMA_NAME NOT IN ('performance_schema', 'information_schema', 'mysql', 'sys')
-ORDER BY SUM_TIMER_WAIT DESC
+  AND (SCHEMA_NAME IS NULL OR SCHEMA_NAME NOT IN ('performance_schema', 'information_schema', 'mysql', 'sys'))
+  AND (DIGEST_TEXT IS NULL OR (
+    DIGEST_TEXT NOT LIKE 'EXPLAIN %'
+    AND DIGEST_TEXT NOT LIKE '/* qc-agent */%'
+    AND DIGEST_TEXT NOT LIKE '/* otel-collector-ignore */%'
+    AND DIGEST_TEXT NOT LIKE '/* DDIGNORE */%'
+  ))
+ORDER BY LAST_SEEN DESC, SUM_TIMER_WAIT DESC
 LIMIT {{.Limit}}

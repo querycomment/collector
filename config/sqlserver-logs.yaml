@@ -1,0 +1,128 @@
+# Standalone, opt-in SQL Server ERRORLOG collection.
+# The default path is SQL Server on Linux. Override SQLSERVER_ERROR_LOG_PATH on Windows.
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: '${env:QC_FILELOG_STORAGE_DIR:-/var/lib/querycommentcol/filelog/sqlserver}'
+    create_directory: true
+    compaction:
+      directory: '${env:QC_FILELOG_STORAGE_DIR:-/var/lib/querycommentcol/filelog/sqlserver}'
+      on_rebound: true
+
+receivers:
+  file_log/sqlserver_errorlog:
+    include:
+      - '${env:SQLSERVER_ERROR_LOG_PATH:-/var/opt/mssql/log/errorlog}'
+    start_at: end
+    encoding: utf-16le
+    preserve_leading_whitespaces: true
+    include_file_path: true
+    poll_interval: 1s
+    force_flush_period: 2s
+    max_log_size: 1MiB
+    max_log_size_behavior: truncate
+    on_truncate: read_new
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 30s
+      max_elapsed_time: 5m
+    attributes:
+      event.domain: database
+      log.source: sqlserver
+      db.log.type: error
+    resource:
+      service.name: '${env:QC_DATABASE_NAME:-sqlserver}'
+      deployment.environment: '${env:OTEL_ENVIRONMENT:-production}'
+      db.system: sqlserver
+      db.system.name: sqlserver
+    multiline:
+      line_start_pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ ]+[0-9]{2}:[0-9]{2}:[0-9]{2}'
+    operators:
+      - type: regex_parser
+        id: parse_sqlserver_errorlog
+        regex: '^(?:\x{FEFF})?(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+)\s+(?P<thread_name>\S+)\s+(?:(?P<severity>Warning|Error|Information|Critical):\s+)?(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout_type: gotime
+          layout: '2006-01-02 15:04:05.999999999'
+          location: '${env:SQLSERVER_LOG_TIMEZONE:-UTC}'
+      - type: severity_parser
+        id: parse_sqlserver_severity
+        if: attributes.severity != nil
+        parse_from: attributes.severity
+        mapping:
+          info: Information
+          warn: Warning
+          error: Error
+          fatal: Critical
+      - type: move
+        if: attributes.thread_name != nil
+        from: attributes.thread_name
+        to: 'attributes["thread.name"]'
+      - type: regex_parser
+        id: parse_sqlserver_error_fields
+        if: 'attributes.severity == "Error"'
+        regex: '^(?P<error_number>[0-9]+),\s+Severity:\s+(?P<error_severity>[0-9]+),\s+State:\s+(?P<error_state>[0-9]+)\.'
+        on_error: send_quiet
+      - type: move
+        if: attributes.error_number != nil
+        from: attributes.error_number
+        to: 'attributes["db.response.status_code"]'
+      - type: move
+        if: attributes.error_severity != nil
+        from: attributes.error_severity
+        to: 'attributes["sqlserver.error_severity"]'
+      - type: move
+        if: attributes.error_state != nil
+        from: attributes.error_state
+        to: 'attributes["sqlserver.error_state"]'
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  resource_detection:
+    detectors: [env, system]
+    timeout: 5s
+    override: false
+    system:
+      hostname_sources: [dns, os]
+  batch:
+    send_batch_size: 128
+    send_batch_max_size: 256
+    timeout: 2s
+
+exporters:
+  otlp_grpc/querycomment:
+    endpoint: '${env:QC_ENDPOINT:-ingest.querycomment.com:443}'
+    tls:
+      insecure: ${env:QC_ENDPOINT_INSECURE:-false}
+    headers:
+      authorization: 'Bearer ${env:QC_INGEST_TOKEN}'
+    compression: gzip
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 0s
+    sending_queue:
+      enabled: true
+      storage: file_storage
+      sizer: bytes
+      num_consumers: 4
+      queue_size: ${env:QC_QUEUE_SIZE_BYTES:-536870912}
+
+service:
+  extensions: [health_check, file_storage]
+  pipelines:
+    logs/sqlserver:
+      receivers: [file_log/sqlserver_errorlog]
+      processors: [memory_limiter, resource_detection, batch]
+      exporters: [otlp_grpc/querycomment]

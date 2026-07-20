@@ -1,0 +1,397 @@
+# Standalone, opt-in MySQL raw file log collection.
+# Mount the configured files into the collector and override the paths as needed.
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: '${env:QC_FILELOG_STORAGE_DIR:-/var/lib/querycommentcol/filelog/mysql}'
+    create_directory: true
+    compaction:
+      directory: '${env:QC_FILELOG_STORAGE_DIR:-/var/lib/querycommentcol/filelog/mysql}'
+      on_rebound: true
+
+receivers:
+  file_log/mysql_error:
+    include:
+      - '${env:MYSQL_ERROR_LOG_PATH:-/var/log/mysql/error.log}'
+    start_at: end
+    encoding: utf-8
+    include_file_path: true
+    poll_interval: 1s
+    force_flush_period: 2s
+    max_log_size: 1MiB
+    max_log_size_behavior: truncate
+    on_truncate: read_new
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 30s
+      max_elapsed_time: 5m
+    attributes:
+      event.domain: database
+      log.source: mysql
+      db.log.type: error
+    resource:
+      service.name: '${env:QC_DATABASE_NAME:-mysql}'
+      deployment.environment: '${env:OTEL_ENVIRONMENT:-production}'
+      db.system: mysql
+      db.system.name: mysql
+    multiline:
+      line_start_pattern: '^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}|[0-9]{4}-[0-9]{2}-[0-9]{2}[ ]+[0-9]{1,2}:[0-9]{2}:[0-9]{2}|[0-9]{6}[ ]+[0-9]{1,2}:[0-9]{2}:[0-9]{2})'
+    operators:
+      - type: router
+        id: route_mysql_error
+        routes:
+          - expr: 'body matches "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"'
+            output: parse_mysql_error_iso
+          - expr: 'body matches "^[0-9]{4}-[0-9]{2}-[0-9]{2}[ ]"'
+            output: parse_mysql_error_local
+          - expr: 'body matches "^[0-9]{6}[ ]"'
+            output: parse_mysql_error_legacy
+        default: emit_mysql_error
+      - type: regex_parser
+        id: parse_mysql_error_iso
+        regex: '^(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+Z)\s+(?P<mysql_thread_id>[0-9]+)\s+\[(?P<severity>[^]]+)\]\s+(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%dT%H:%M:%S.%fZ'
+        severity:
+          parse_from: attributes.severity
+          mapping:
+            info: [Note, System]
+            warn: Warning
+            error: Error
+            fatal: [Fatal, Alert, Emergency]
+        output: normalize_mysql_error_thread
+      - type: regex_parser
+        id: parse_mysql_error_local
+        regex: '^(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2}[ ]+[0-9]{1,2}:[0-9]{2}:[0-9]{2})\s+(?P<mysql_thread_id>[0-9]+)\s+\[(?P<severity>[^]]+)\]\s+(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%d %H:%M:%S'
+          location: '${env:MYSQL_LOG_TIMEZONE:-UTC}'
+        severity:
+          parse_from: attributes.severity
+          mapping:
+            info: [Note, System]
+            warn: Warning
+            error: Error
+            fatal: [Fatal, Alert, Emergency]
+        output: normalize_mysql_error_thread
+      - type: regex_parser
+        id: parse_mysql_error_legacy
+        regex: '^(?P<timestamp>[0-9]{6}\s+[0-9]{1,2}:[0-9]{2}:[0-9]{2})\s+(?:(?P<mysql_component>[^:\s]+):|\[(?P<severity>[^]]+)\])\s+(?P<message>[\s\S]*)$'
+        on_error: send_quiet
+        body: attributes.message
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%y%m%d %H:%M:%S'
+          location: '${env:MYSQL_LOG_TIMEZONE:-UTC}'
+        output: normalize_mysql_error_thread
+      - type: move
+        id: normalize_mysql_error_thread
+        if: attributes.mysql_thread_id != nil
+        from: attributes.mysql_thread_id
+        to: 'attributes["mysql.thread_id"]'
+      - type: move
+        if: attributes.mysql_component != nil
+        from: attributes.mysql_component
+        to: 'attributes["mysql.component"]'
+      - type: noop
+        id: emit_mysql_error
+
+  file_log/mysql_general:
+    include:
+      - '${env:MYSQL_GENERAL_LOG_PATH:-/var/log/mysql/mysql.log}'
+    start_at: end
+    encoding: utf-8
+    preserve_leading_whitespaces: true
+    include_file_path: true
+    poll_interval: 1s
+    force_flush_period: 2s
+    max_log_size: 1MiB
+    max_log_size_behavior: truncate
+    on_truncate: read_new
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 30s
+      max_elapsed_time: 5m
+    attributes:
+      event.domain: database
+      log.source: mysql
+      db.log.type: general
+    resource:
+      service.name: '${env:QC_DATABASE_NAME:-mysql}'
+      deployment.environment: '${env:OTEL_ENVIRONMENT:-production}'
+      db.system: mysql
+      db.system.name: mysql
+    multiline:
+      line_start_pattern: '^(?:(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+Z|[0-9]{6}[ ]+[0-9]{1,2}:[0-9]{2}:[0-9]{2})[\t ]+|[\t ]{2,})[0-9]+[\t ]+'
+    operators:
+      - type: router
+        id: route_mysql_general
+        routes:
+          - expr: 'body matches "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"'
+            output: parse_mysql_general_iso
+          - expr: 'body matches "^[0-9]{6}[ ]"'
+            output: parse_mysql_general_legacy
+        default: parse_mysql_general_thread
+      - type: regex_parser
+        id: parse_mysql_general_iso
+        regex: '^(?P<timestamp>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+Z)\s+(?P<thread_id>[0-9]+)\s+(?P<operation>[A-Za-z]+(?:\s+DB)?)\s*(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%dT%H:%M:%S.%fZ'
+        output: normalize_mysql_general_thread
+      - type: regex_parser
+        id: parse_mysql_general_legacy
+        regex: '^(?P<timestamp>[0-9]{6}\s+[0-9]{1,2}:[0-9]{2}:[0-9]{2})[\t ]+(?P<thread_id>[0-9]+)\s+(?P<operation>[A-Za-z]+(?:\s+DB)?)\s*(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%y%m%d %H:%M:%S'
+          location: '${env:MYSQL_LOG_TIMEZONE:-UTC}'
+        output: normalize_mysql_general_thread
+      - type: regex_parser
+        id: parse_mysql_general_thread
+        regex: '^\s*(?P<thread_id>[0-9]+)\s+(?P<operation>[A-Za-z]+(?:\s+DB)?)\s*(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+        output: normalize_mysql_general_thread
+      - type: move
+        id: normalize_mysql_general_thread
+        if: attributes.thread_id != nil
+        from: attributes.thread_id
+        to: 'attributes["mysql.thread_id"]'
+      - type: move
+        if: attributes.operation != nil
+        from: attributes.operation
+        to: 'attributes["db.operation.name"]'
+      - type: move
+        if: attributes.statement != nil
+        from: attributes.statement
+        to: 'attributes["db.query.text"]'
+      - type: noop
+        id: emit_mysql_general
+
+  file_log/mysql_slow:
+    include:
+      - '${env:MYSQL_SLOW_LOG_PATH:-/var/log/mysql/mysql-slow.log}'
+    start_at: end
+    encoding: utf-8
+    preserve_leading_whitespaces: true
+    include_file_path: true
+    poll_interval: 1s
+    force_flush_period: 2s
+    max_log_size: 1MiB
+    max_log_size_behavior: truncate
+    on_truncate: read_new
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 30s
+      max_elapsed_time: 5m
+    attributes:
+      event.domain: database
+      log.source: mysql
+      db.log.type: slow
+    resource:
+      service.name: '${env:QC_DATABASE_NAME:-mysql}'
+      deployment.environment: '${env:OTEL_ENVIRONMENT:-production}'
+      db.system: mysql
+      db.system.name: mysql
+    multiline:
+      line_start_pattern: '^# Time:'
+    operators:
+      - type: router
+        id: route_mysql_slow
+        routes:
+          - expr: 'body matches "^# Time: [0-9]{4}-"'
+            output: parse_mysql_slow_iso
+          - expr: 'body matches "^# Time: [0-9]{6}[ ]"'
+            output: parse_mysql_slow_legacy
+        default: parse_mysql_slow_short
+      - type: regex_parser
+        id: parse_mysql_slow_iso
+        regex: '(?s)^# Time:\s+(?P<timestamp>[^\r\n]+)[\s\S]*?# Query_time:\s+(?P<query_time_seconds>[0-9.]+)\s+Lock_time:\s+(?P<lock_time_seconds>[0-9.]+)\s+Rows_sent:\s+(?P<rows_sent>[0-9]+)\s+Rows_examined:\s+(?P<rows_examined>[0-9]+)[\s\S]*?SET timestamp=(?P<query_epoch>[0-9]+);\r?\n(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%dT%H:%M:%S.%fZ'
+        output: normalize_mysql_slow_query_time
+      - type: regex_parser
+        id: parse_mysql_slow_legacy
+        regex: '(?s)^# Time:\s+(?P<timestamp>[^\r\n]+)[\s\S]*?# Query_time:\s+(?P<query_time_seconds>[0-9.]+)\s+Lock_time:\s+(?P<lock_time_seconds>[0-9.]+)\s+Rows_sent:\s+(?P<rows_sent>[0-9]+)\s+Rows_examined:\s+(?P<rows_examined>[0-9]+)[\s\S]*?SET timestamp=(?P<query_epoch>[0-9]+);\r?\n(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%y%m%d %H:%M:%S'
+          location: '${env:MYSQL_LOG_TIMEZONE:-UTC}'
+        output: normalize_mysql_slow_query_time
+      - type: regex_parser
+        id: parse_mysql_slow_short
+        regex: '(?s)^# Query_time:\s+(?P<query_time_seconds>[0-9.]+)\s+Lock_time:\s+(?P<lock_time_seconds>[0-9.]+)\s+Rows_sent:\s+(?P<rows_sent>[0-9]+)\s+Rows_examined:\s+(?P<rows_examined>[0-9]+)[\s\S]*?SET timestamp=(?P<query_epoch>[0-9]+);\r?\n(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+        output: normalize_mysql_slow_query_time
+      - type: move
+        id: normalize_mysql_slow_query_time
+        if: attributes.query_time_seconds != nil
+        from: attributes.query_time_seconds
+        to: 'attributes["mysql.query_time_seconds"]'
+      - type: move
+        if: attributes.lock_time_seconds != nil
+        from: attributes.lock_time_seconds
+        to: 'attributes["mysql.lock_time_seconds"]'
+      - type: move
+        if: attributes.rows_sent != nil
+        from: attributes.rows_sent
+        to: 'attributes["db.response.returned_rows"]'
+      - type: move
+        if: attributes.rows_examined != nil
+        from: attributes.rows_examined
+        to: 'attributes["mysql.rows_examined"]'
+      - type: move
+        if: attributes.query_epoch != nil
+        from: attributes.query_epoch
+        to: 'attributes["mysql.query.timestamp"]'
+      - type: move
+        if: attributes.statement != nil
+        from: attributes.statement
+        to: 'attributes["db.query.text"]'
+      - type: regex_parser
+        id: parse_mysql_slow_operation
+        if: 'attributes["db.query.text"] != nil'
+        parse_from: 'attributes["db.query.text"]'
+        regex: '^\s*(?P<operation>[A-Za-z]+)'
+        on_error: send_quiet
+      - type: move
+        if: attributes.operation != nil
+        from: attributes.operation
+        to: 'attributes["db.operation.name"]'
+      - type: noop
+        id: emit_mysql_slow
+
+  # mysqld --log-short-format omits the # Time line, so it needs a distinct
+  # path/receiver to preserve reliable multiline boundaries.
+  file_log/mysql_slow_short:
+    include:
+      - '${env:MYSQL_SLOW_SHORT_LOG_PATH:-/var/log/mysql/mysql-slow-short.log}'
+    start_at: end
+    encoding: utf-8
+    preserve_leading_whitespaces: true
+    include_file_path: true
+    poll_interval: 1s
+    force_flush_period: 2s
+    max_log_size: 1MiB
+    max_log_size_behavior: truncate
+    on_truncate: read_new
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 30s
+      max_elapsed_time: 5m
+    attributes:
+      event.domain: database
+      log.source: mysql
+      db.log.type: slow
+      mysql.slow_log.format: short
+    resource:
+      service.name: '${env:QC_DATABASE_NAME:-mysql}'
+      deployment.environment: '${env:OTEL_ENVIRONMENT:-production}'
+      db.system: mysql
+      db.system.name: mysql
+    multiline:
+      line_start_pattern: '^# Query_time:'
+    operators:
+      - type: regex_parser
+        id: parse_mysql_slow_short_format
+        regex: '(?s)^# Query_time:\s+(?P<query_time_seconds>[0-9.]+)\s+Lock_time:\s+(?P<lock_time_seconds>[0-9.]+)\s+Rows_sent:\s+(?P<rows_sent>[0-9]+)\s+Rows_examined:\s+(?P<rows_examined>[0-9]+)[\s\S]*?SET timestamp=(?P<query_epoch>[0-9]+);\r?\n(?P<statement>[\s\S]*)$'
+        on_error: send_quiet
+      - type: move
+        if: attributes.query_time_seconds != nil
+        from: attributes.query_time_seconds
+        to: 'attributes["mysql.query_time_seconds"]'
+      - type: move
+        if: attributes.lock_time_seconds != nil
+        from: attributes.lock_time_seconds
+        to: 'attributes["mysql.lock_time_seconds"]'
+      - type: move
+        if: attributes.rows_sent != nil
+        from: attributes.rows_sent
+        to: 'attributes["db.response.returned_rows"]'
+      - type: move
+        if: attributes.rows_examined != nil
+        from: attributes.rows_examined
+        to: 'attributes["mysql.rows_examined"]'
+      - type: move
+        if: attributes.query_epoch != nil
+        from: attributes.query_epoch
+        to: 'attributes["mysql.query.timestamp"]'
+      - type: move
+        if: attributes.statement != nil
+        from: attributes.statement
+        to: 'attributes["db.query.text"]'
+      - type: regex_parser
+        id: parse_mysql_slow_short_operation
+        if: 'attributes["db.query.text"] != nil'
+        parse_from: 'attributes["db.query.text"]'
+        regex: '^\s*(?P<operation>[A-Za-z]+)'
+        on_error: send_quiet
+      - type: move
+        if: attributes.operation != nil
+        from: attributes.operation
+        to: 'attributes["db.operation.name"]'
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  resource_detection:
+    detectors: [env, system]
+    timeout: 5s
+    override: false
+    system:
+      hostname_sources: [dns, os]
+  batch:
+    send_batch_size: 128
+    send_batch_max_size: 256
+    timeout: 2s
+
+exporters:
+  otlp_grpc/querycomment:
+    endpoint: '${env:QC_ENDPOINT:-ingest.querycomment.com:443}'
+    tls:
+      insecure: ${env:QC_ENDPOINT_INSECURE:-false}
+    headers:
+      authorization: 'Bearer ${env:QC_INGEST_TOKEN}'
+    compression: gzip
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 0s
+    sending_queue:
+      enabled: true
+      storage: file_storage
+      sizer: bytes
+      num_consumers: 4
+      queue_size: ${env:QC_QUEUE_SIZE_BYTES:-536870912}
+
+service:
+  extensions: [health_check, file_storage]
+  pipelines:
+    logs/mysql:
+      receivers: [file_log/mysql_error, file_log/mysql_general, file_log/mysql_slow, file_log/mysql_slow_short]
+      processors: [memory_limiter, resource_detection, batch]
+      exporters: [otlp_grpc/querycomment]

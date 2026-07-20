@@ -22,14 +22,35 @@ var MetricsInfo = metricsInfo{
 	PostgresqlStmtCalls: metricInfo{
 		Name: "postgresql.stmt.calls",
 	},
+	PostgresqlStmtLocalBlksDirtied: metricInfo{
+		Name: "postgresql.stmt.local_blks_dirtied",
+	},
+	PostgresqlStmtLocalBlksHit: metricInfo{
+		Name: "postgresql.stmt.local_blks_hit",
+	},
+	PostgresqlStmtLocalBlksRead: metricInfo{
+		Name: "postgresql.stmt.local_blks_read",
+	},
+	PostgresqlStmtLocalBlksWritten: metricInfo{
+		Name: "postgresql.stmt.local_blks_written",
+	},
 	PostgresqlStmtMaxExecTime: metricInfo{
 		Name: "postgresql.stmt.max_exec_time",
+	},
+	PostgresqlStmtMaxPlanTime: metricInfo{
+		Name: "postgresql.stmt.max_plan_time",
 	},
 	PostgresqlStmtMeanExecTime: metricInfo{
 		Name: "postgresql.stmt.mean_exec_time",
 	},
+	PostgresqlStmtMeanPlanTime: metricInfo{
+		Name: "postgresql.stmt.mean_plan_time",
+	},
 	PostgresqlStmtMinExecTime: metricInfo{
 		Name: "postgresql.stmt.min_exec_time",
+	},
+	PostgresqlStmtMinPlanTime: metricInfo{
+		Name: "postgresql.stmt.min_plan_time",
 	},
 	PostgresqlStmtRows: metricInfo{
 		Name: "postgresql.stmt.rows",
@@ -49,6 +70,9 @@ var MetricsInfo = metricsInfo{
 	PostgresqlStmtStddevExecTime: metricInfo{
 		Name: "postgresql.stmt.stddev_exec_time",
 	},
+	PostgresqlStmtStddevPlanTime: metricInfo{
+		Name: "postgresql.stmt.stddev_plan_time",
+	},
 	PostgresqlStmtTempBlksRead: metricInfo{
 		Name: "postgresql.stmt.temp_blks_read",
 	},
@@ -58,8 +82,14 @@ var MetricsInfo = metricsInfo{
 	PostgresqlStmtTotalExecTime: metricInfo{
 		Name: "postgresql.stmt.total_exec_time",
 	},
+	PostgresqlStmtTotalPlanTime: metricInfo{
+		Name: "postgresql.stmt.total_plan_time",
+	},
 	PostgresqlStmtWalBytes: metricInfo{
 		Name: "postgresql.stmt.wal_bytes",
+	},
+	PostgresqlStmtWalFpi: metricInfo{
+		Name: "postgresql.stmt.wal_fpi",
 	},
 	PostgresqlStmtWalRecords: metricInfo{
 		Name: "postgresql.stmt.wal_records",
@@ -70,19 +100,29 @@ type metricsInfo struct {
 	PostgresqlStmtBlkReadTime       metricInfo
 	PostgresqlStmtBlkWriteTime      metricInfo
 	PostgresqlStmtCalls             metricInfo
+	PostgresqlStmtLocalBlksDirtied  metricInfo
+	PostgresqlStmtLocalBlksHit      metricInfo
+	PostgresqlStmtLocalBlksRead     metricInfo
+	PostgresqlStmtLocalBlksWritten  metricInfo
 	PostgresqlStmtMaxExecTime       metricInfo
+	PostgresqlStmtMaxPlanTime       metricInfo
 	PostgresqlStmtMeanExecTime      metricInfo
+	PostgresqlStmtMeanPlanTime      metricInfo
 	PostgresqlStmtMinExecTime       metricInfo
+	PostgresqlStmtMinPlanTime       metricInfo
 	PostgresqlStmtRows              metricInfo
 	PostgresqlStmtSharedBlksDirtied metricInfo
 	PostgresqlStmtSharedBlksHit     metricInfo
 	PostgresqlStmtSharedBlksRead    metricInfo
 	PostgresqlStmtSharedBlksWritten metricInfo
 	PostgresqlStmtStddevExecTime    metricInfo
+	PostgresqlStmtStddevPlanTime    metricInfo
 	PostgresqlStmtTempBlksRead      metricInfo
 	PostgresqlStmtTempBlksWritten   metricInfo
 	PostgresqlStmtTotalExecTime     metricInfo
+	PostgresqlStmtTotalPlanTime     metricInfo
 	PostgresqlStmtWalBytes          metricInfo
+	PostgresqlStmtWalFpi            metricInfo
 	PostgresqlStmtWalRecords        metricInfo
 }
 
@@ -99,7 +139,7 @@ type metricPostgresqlStmtBlkReadTime struct {
 // init fills postgresql.stmt.blk_read_time metric with initial data.
 func (m *metricPostgresqlStmtBlkReadTime) init() {
 	m.data.SetName("postgresql.stmt.blk_read_time")
-	m.data.SetDescription("Total time spent reading data file blocks by the statement.")
+	m.data.SetDescription("Total time spent reading blocks by the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
 	m.data.Sum().SetIsMonotonic(true)
@@ -156,7 +196,7 @@ type metricPostgresqlStmtBlkWriteTime struct {
 // init fills postgresql.stmt.blk_write_time metric with initial data.
 func (m *metricPostgresqlStmtBlkWriteTime) init() {
 	m.data.SetName("postgresql.stmt.blk_write_time")
-	m.data.SetDescription("Total time spent writing data file blocks by the statement.")
+	m.data.SetDescription("Total time spent writing blocks by the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
 	m.data.Sum().SetIsMonotonic(true)
@@ -261,6 +301,234 @@ func newMetricPostgresqlStmtCalls(cfg MetricConfig) metricPostgresqlStmtCalls {
 	return m
 }
 
+type metricPostgresqlStmtLocalBlksDirtied struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.local_blks_dirtied metric with initial data.
+func (m *metricPostgresqlStmtLocalBlksDirtied) init() {
+	m.data.SetName("postgresql.stmt.local_blks_dirtied")
+	m.data.SetDescription("Total local blocks dirtied by the statement.")
+	m.data.SetUnit("")
+	m.data.SetEmptySum()
+	m.data.Sum().SetIsMonotonic(true)
+	m.data.Sum().SetAggregationTemporality(pmetric.AggregationTemporalityCumulative)
+	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtLocalBlksDirtied) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Sum().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetIntValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtLocalBlksDirtied) updateCapacity() {
+	if m.data.Sum().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Sum().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtLocalBlksDirtied) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtLocalBlksDirtied(cfg MetricConfig) metricPostgresqlStmtLocalBlksDirtied {
+	m := metricPostgresqlStmtLocalBlksDirtied{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
+type metricPostgresqlStmtLocalBlksHit struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.local_blks_hit metric with initial data.
+func (m *metricPostgresqlStmtLocalBlksHit) init() {
+	m.data.SetName("postgresql.stmt.local_blks_hit")
+	m.data.SetDescription("Total local block cache hits by the statement.")
+	m.data.SetUnit("")
+	m.data.SetEmptySum()
+	m.data.Sum().SetIsMonotonic(true)
+	m.data.Sum().SetAggregationTemporality(pmetric.AggregationTemporalityCumulative)
+	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtLocalBlksHit) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Sum().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetIntValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtLocalBlksHit) updateCapacity() {
+	if m.data.Sum().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Sum().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtLocalBlksHit) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtLocalBlksHit(cfg MetricConfig) metricPostgresqlStmtLocalBlksHit {
+	m := metricPostgresqlStmtLocalBlksHit{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
+type metricPostgresqlStmtLocalBlksRead struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.local_blks_read metric with initial data.
+func (m *metricPostgresqlStmtLocalBlksRead) init() {
+	m.data.SetName("postgresql.stmt.local_blks_read")
+	m.data.SetDescription("Total local blocks read by the statement.")
+	m.data.SetUnit("")
+	m.data.SetEmptySum()
+	m.data.Sum().SetIsMonotonic(true)
+	m.data.Sum().SetAggregationTemporality(pmetric.AggregationTemporalityCumulative)
+	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtLocalBlksRead) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Sum().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetIntValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtLocalBlksRead) updateCapacity() {
+	if m.data.Sum().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Sum().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtLocalBlksRead) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtLocalBlksRead(cfg MetricConfig) metricPostgresqlStmtLocalBlksRead {
+	m := metricPostgresqlStmtLocalBlksRead{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
+type metricPostgresqlStmtLocalBlksWritten struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.local_blks_written metric with initial data.
+func (m *metricPostgresqlStmtLocalBlksWritten) init() {
+	m.data.SetName("postgresql.stmt.local_blks_written")
+	m.data.SetDescription("Total local blocks written by the statement.")
+	m.data.SetUnit("")
+	m.data.SetEmptySum()
+	m.data.Sum().SetIsMonotonic(true)
+	m.data.Sum().SetAggregationTemporality(pmetric.AggregationTemporalityCumulative)
+	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtLocalBlksWritten) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Sum().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetIntValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtLocalBlksWritten) updateCapacity() {
+	if m.data.Sum().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Sum().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtLocalBlksWritten) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtLocalBlksWritten(cfg MetricConfig) metricPostgresqlStmtLocalBlksWritten {
+	m := metricPostgresqlStmtLocalBlksWritten{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
 type metricPostgresqlStmtMaxExecTime struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
@@ -308,6 +576,61 @@ func (m *metricPostgresqlStmtMaxExecTime) emit(metrics pmetric.MetricSlice) {
 
 func newMetricPostgresqlStmtMaxExecTime(cfg MetricConfig) metricPostgresqlStmtMaxExecTime {
 	m := metricPostgresqlStmtMaxExecTime{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
+type metricPostgresqlStmtMaxPlanTime struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.max_plan_time metric with initial data.
+func (m *metricPostgresqlStmtMaxPlanTime) init() {
+	m.data.SetName("postgresql.stmt.max_plan_time")
+	m.data.SetDescription("Maximum time spent planning the statement.")
+	m.data.SetUnit("ms")
+	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtMaxPlanTime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Gauge().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetDoubleValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtMaxPlanTime) updateCapacity() {
+	if m.data.Gauge().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Gauge().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtMaxPlanTime) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtMaxPlanTime(cfg MetricConfig) metricPostgresqlStmtMaxPlanTime {
+	m := metricPostgresqlStmtMaxPlanTime{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -371,6 +694,61 @@ func newMetricPostgresqlStmtMeanExecTime(cfg MetricConfig) metricPostgresqlStmtM
 	return m
 }
 
+type metricPostgresqlStmtMeanPlanTime struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.mean_plan_time metric with initial data.
+func (m *metricPostgresqlStmtMeanPlanTime) init() {
+	m.data.SetName("postgresql.stmt.mean_plan_time")
+	m.data.SetDescription("Mean time spent planning the statement.")
+	m.data.SetUnit("ms")
+	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtMeanPlanTime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Gauge().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetDoubleValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtMeanPlanTime) updateCapacity() {
+	if m.data.Gauge().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Gauge().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtMeanPlanTime) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtMeanPlanTime(cfg MetricConfig) metricPostgresqlStmtMeanPlanTime {
+	m := metricPostgresqlStmtMeanPlanTime{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
 type metricPostgresqlStmtMinExecTime struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
@@ -418,6 +796,61 @@ func (m *metricPostgresqlStmtMinExecTime) emit(metrics pmetric.MetricSlice) {
 
 func newMetricPostgresqlStmtMinExecTime(cfg MetricConfig) metricPostgresqlStmtMinExecTime {
 	m := metricPostgresqlStmtMinExecTime{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
+type metricPostgresqlStmtMinPlanTime struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.min_plan_time metric with initial data.
+func (m *metricPostgresqlStmtMinPlanTime) init() {
+	m.data.SetName("postgresql.stmt.min_plan_time")
+	m.data.SetDescription("Minimum time spent planning the statement.")
+	m.data.SetUnit("ms")
+	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtMinPlanTime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Gauge().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetDoubleValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtMinPlanTime) updateCapacity() {
+	if m.data.Gauge().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Gauge().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtMinPlanTime) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtMinPlanTime(cfg MetricConfig) metricPostgresqlStmtMinPlanTime {
+	m := metricPostgresqlStmtMinPlanTime{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -766,6 +1199,61 @@ func newMetricPostgresqlStmtStddevExecTime(cfg MetricConfig) metricPostgresqlStm
 	return m
 }
 
+type metricPostgresqlStmtStddevPlanTime struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.stddev_plan_time metric with initial data.
+func (m *metricPostgresqlStmtStddevPlanTime) init() {
+	m.data.SetName("postgresql.stmt.stddev_plan_time")
+	m.data.SetDescription("Population standard deviation of statement planning time.")
+	m.data.SetUnit("ms")
+	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtStddevPlanTime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Gauge().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetDoubleValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtStddevPlanTime) updateCapacity() {
+	if m.data.Gauge().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Gauge().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtStddevPlanTime) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtStddevPlanTime(cfg MetricConfig) metricPostgresqlStmtStddevPlanTime {
+	m := metricPostgresqlStmtStddevPlanTime{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
 type metricPostgresqlStmtTempBlksRead struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
@@ -937,6 +1425,63 @@ func newMetricPostgresqlStmtTotalExecTime(cfg MetricConfig) metricPostgresqlStmt
 	return m
 }
 
+type metricPostgresqlStmtTotalPlanTime struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.total_plan_time metric with initial data.
+func (m *metricPostgresqlStmtTotalPlanTime) init() {
+	m.data.SetName("postgresql.stmt.total_plan_time")
+	m.data.SetDescription("Total time spent planning the statement.")
+	m.data.SetUnit("ms")
+	m.data.SetEmptySum()
+	m.data.Sum().SetIsMonotonic(true)
+	m.data.Sum().SetAggregationTemporality(pmetric.AggregationTemporalityCumulative)
+	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtTotalPlanTime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Sum().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetDoubleValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtTotalPlanTime) updateCapacity() {
+	if m.data.Sum().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Sum().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtTotalPlanTime) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtTotalPlanTime(cfg MetricConfig) metricPostgresqlStmtTotalPlanTime {
+	m := metricPostgresqlStmtTotalPlanTime{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
 type metricPostgresqlStmtWalBytes struct {
 	data     pmetric.Metric // data buffer for generated metric.
 	config   MetricConfig   // metric config provided by user.
@@ -986,6 +1531,63 @@ func (m *metricPostgresqlStmtWalBytes) emit(metrics pmetric.MetricSlice) {
 
 func newMetricPostgresqlStmtWalBytes(cfg MetricConfig) metricPostgresqlStmtWalBytes {
 	m := metricPostgresqlStmtWalBytes{config: cfg}
+
+	if cfg.Enabled {
+		m.data = pmetric.NewMetric()
+		m.init()
+	}
+	return m
+}
+
+type metricPostgresqlStmtWalFpi struct {
+	data     pmetric.Metric // data buffer for generated metric.
+	config   MetricConfig   // metric config provided by user.
+	capacity int            // max observed number of data points added to the metric.
+}
+
+// init fills postgresql.stmt.wal_fpi metric with initial data.
+func (m *metricPostgresqlStmtWalFpi) init() {
+	m.data.SetName("postgresql.stmt.wal_fpi")
+	m.data.SetDescription("Total number of WAL full-page images generated by the statement.")
+	m.data.SetUnit("")
+	m.data.SetEmptySum()
+	m.data.Sum().SetIsMonotonic(true)
+	m.data.Sum().SetAggregationTemporality(pmetric.AggregationTemporalityCumulative)
+	m.data.Sum().DataPoints().EnsureCapacity(m.capacity)
+}
+
+func (m *metricPostgresqlStmtWalFpi) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	if !m.config.Enabled {
+		return
+	}
+	dp := m.data.Sum().DataPoints().AppendEmpty()
+	dp.SetStartTimestamp(start)
+	dp.SetTimestamp(ts)
+	dp.SetIntValue(val)
+	dp.Attributes().PutStr("query_id", queryIDAttributeValue)
+	dp.Attributes().PutStr("query_text", queryTextAttributeValue)
+	dp.Attributes().PutStr("database_name", databaseNameAttributeValue)
+	dp.Attributes().PutStr("role_name", roleNameAttributeValue)
+}
+
+// updateCapacity saves max length of data point slices that will be used for the slice capacity.
+func (m *metricPostgresqlStmtWalFpi) updateCapacity() {
+	if m.data.Sum().DataPoints().Len() > m.capacity {
+		m.capacity = m.data.Sum().DataPoints().Len()
+	}
+}
+
+// emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
+func (m *metricPostgresqlStmtWalFpi) emit(metrics pmetric.MetricSlice) {
+	if m.config.Enabled && m.data.Sum().DataPoints().Len() > 0 {
+		m.updateCapacity()
+		m.data.MoveTo(metrics.AppendEmpty())
+		m.init()
+	}
+}
+
+func newMetricPostgresqlStmtWalFpi(cfg MetricConfig) metricPostgresqlStmtWalFpi {
+	m := metricPostgresqlStmtWalFpi{config: cfg}
 
 	if cfg.Enabled {
 		m.data = pmetric.NewMetric()
@@ -1064,19 +1666,29 @@ type MetricsBuilder struct {
 	metricPostgresqlStmtBlkReadTime       metricPostgresqlStmtBlkReadTime
 	metricPostgresqlStmtBlkWriteTime      metricPostgresqlStmtBlkWriteTime
 	metricPostgresqlStmtCalls             metricPostgresqlStmtCalls
+	metricPostgresqlStmtLocalBlksDirtied  metricPostgresqlStmtLocalBlksDirtied
+	metricPostgresqlStmtLocalBlksHit      metricPostgresqlStmtLocalBlksHit
+	metricPostgresqlStmtLocalBlksRead     metricPostgresqlStmtLocalBlksRead
+	metricPostgresqlStmtLocalBlksWritten  metricPostgresqlStmtLocalBlksWritten
 	metricPostgresqlStmtMaxExecTime       metricPostgresqlStmtMaxExecTime
+	metricPostgresqlStmtMaxPlanTime       metricPostgresqlStmtMaxPlanTime
 	metricPostgresqlStmtMeanExecTime      metricPostgresqlStmtMeanExecTime
+	metricPostgresqlStmtMeanPlanTime      metricPostgresqlStmtMeanPlanTime
 	metricPostgresqlStmtMinExecTime       metricPostgresqlStmtMinExecTime
+	metricPostgresqlStmtMinPlanTime       metricPostgresqlStmtMinPlanTime
 	metricPostgresqlStmtRows              metricPostgresqlStmtRows
 	metricPostgresqlStmtSharedBlksDirtied metricPostgresqlStmtSharedBlksDirtied
 	metricPostgresqlStmtSharedBlksHit     metricPostgresqlStmtSharedBlksHit
 	metricPostgresqlStmtSharedBlksRead    metricPostgresqlStmtSharedBlksRead
 	metricPostgresqlStmtSharedBlksWritten metricPostgresqlStmtSharedBlksWritten
 	metricPostgresqlStmtStddevExecTime    metricPostgresqlStmtStddevExecTime
+	metricPostgresqlStmtStddevPlanTime    metricPostgresqlStmtStddevPlanTime
 	metricPostgresqlStmtTempBlksRead      metricPostgresqlStmtTempBlksRead
 	metricPostgresqlStmtTempBlksWritten   metricPostgresqlStmtTempBlksWritten
 	metricPostgresqlStmtTotalExecTime     metricPostgresqlStmtTotalExecTime
+	metricPostgresqlStmtTotalPlanTime     metricPostgresqlStmtTotalPlanTime
 	metricPostgresqlStmtWalBytes          metricPostgresqlStmtWalBytes
+	metricPostgresqlStmtWalFpi            metricPostgresqlStmtWalFpi
 	metricPostgresqlStmtWalRecords        metricPostgresqlStmtWalRecords
 }
 
@@ -1106,19 +1718,29 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 		metricPostgresqlStmtBlkReadTime:       newMetricPostgresqlStmtBlkReadTime(mbc.Metrics.PostgresqlStmtBlkReadTime),
 		metricPostgresqlStmtBlkWriteTime:      newMetricPostgresqlStmtBlkWriteTime(mbc.Metrics.PostgresqlStmtBlkWriteTime),
 		metricPostgresqlStmtCalls:             newMetricPostgresqlStmtCalls(mbc.Metrics.PostgresqlStmtCalls),
+		metricPostgresqlStmtLocalBlksDirtied:  newMetricPostgresqlStmtLocalBlksDirtied(mbc.Metrics.PostgresqlStmtLocalBlksDirtied),
+		metricPostgresqlStmtLocalBlksHit:      newMetricPostgresqlStmtLocalBlksHit(mbc.Metrics.PostgresqlStmtLocalBlksHit),
+		metricPostgresqlStmtLocalBlksRead:     newMetricPostgresqlStmtLocalBlksRead(mbc.Metrics.PostgresqlStmtLocalBlksRead),
+		metricPostgresqlStmtLocalBlksWritten:  newMetricPostgresqlStmtLocalBlksWritten(mbc.Metrics.PostgresqlStmtLocalBlksWritten),
 		metricPostgresqlStmtMaxExecTime:       newMetricPostgresqlStmtMaxExecTime(mbc.Metrics.PostgresqlStmtMaxExecTime),
+		metricPostgresqlStmtMaxPlanTime:       newMetricPostgresqlStmtMaxPlanTime(mbc.Metrics.PostgresqlStmtMaxPlanTime),
 		metricPostgresqlStmtMeanExecTime:      newMetricPostgresqlStmtMeanExecTime(mbc.Metrics.PostgresqlStmtMeanExecTime),
+		metricPostgresqlStmtMeanPlanTime:      newMetricPostgresqlStmtMeanPlanTime(mbc.Metrics.PostgresqlStmtMeanPlanTime),
 		metricPostgresqlStmtMinExecTime:       newMetricPostgresqlStmtMinExecTime(mbc.Metrics.PostgresqlStmtMinExecTime),
+		metricPostgresqlStmtMinPlanTime:       newMetricPostgresqlStmtMinPlanTime(mbc.Metrics.PostgresqlStmtMinPlanTime),
 		metricPostgresqlStmtRows:              newMetricPostgresqlStmtRows(mbc.Metrics.PostgresqlStmtRows),
 		metricPostgresqlStmtSharedBlksDirtied: newMetricPostgresqlStmtSharedBlksDirtied(mbc.Metrics.PostgresqlStmtSharedBlksDirtied),
 		metricPostgresqlStmtSharedBlksHit:     newMetricPostgresqlStmtSharedBlksHit(mbc.Metrics.PostgresqlStmtSharedBlksHit),
 		metricPostgresqlStmtSharedBlksRead:    newMetricPostgresqlStmtSharedBlksRead(mbc.Metrics.PostgresqlStmtSharedBlksRead),
 		metricPostgresqlStmtSharedBlksWritten: newMetricPostgresqlStmtSharedBlksWritten(mbc.Metrics.PostgresqlStmtSharedBlksWritten),
 		metricPostgresqlStmtStddevExecTime:    newMetricPostgresqlStmtStddevExecTime(mbc.Metrics.PostgresqlStmtStddevExecTime),
+		metricPostgresqlStmtStddevPlanTime:    newMetricPostgresqlStmtStddevPlanTime(mbc.Metrics.PostgresqlStmtStddevPlanTime),
 		metricPostgresqlStmtTempBlksRead:      newMetricPostgresqlStmtTempBlksRead(mbc.Metrics.PostgresqlStmtTempBlksRead),
 		metricPostgresqlStmtTempBlksWritten:   newMetricPostgresqlStmtTempBlksWritten(mbc.Metrics.PostgresqlStmtTempBlksWritten),
 		metricPostgresqlStmtTotalExecTime:     newMetricPostgresqlStmtTotalExecTime(mbc.Metrics.PostgresqlStmtTotalExecTime),
+		metricPostgresqlStmtTotalPlanTime:     newMetricPostgresqlStmtTotalPlanTime(mbc.Metrics.PostgresqlStmtTotalPlanTime),
 		metricPostgresqlStmtWalBytes:          newMetricPostgresqlStmtWalBytes(mbc.Metrics.PostgresqlStmtWalBytes),
+		metricPostgresqlStmtWalFpi:            newMetricPostgresqlStmtWalFpi(mbc.Metrics.PostgresqlStmtWalFpi),
 		metricPostgresqlStmtWalRecords:        newMetricPostgresqlStmtWalRecords(mbc.Metrics.PostgresqlStmtWalRecords),
 		resourceAttributeIncludeFilter:        make(map[string]filter.Filter),
 		resourceAttributeExcludeFilter:        make(map[string]filter.Filter),
@@ -1207,19 +1829,29 @@ func (mb *MetricsBuilder) EmitForResource(options ...ResourceMetricsOption) {
 	mb.metricPostgresqlStmtBlkReadTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtBlkWriteTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtCalls.emit(ils.Metrics())
+	mb.metricPostgresqlStmtLocalBlksDirtied.emit(ils.Metrics())
+	mb.metricPostgresqlStmtLocalBlksHit.emit(ils.Metrics())
+	mb.metricPostgresqlStmtLocalBlksRead.emit(ils.Metrics())
+	mb.metricPostgresqlStmtLocalBlksWritten.emit(ils.Metrics())
 	mb.metricPostgresqlStmtMaxExecTime.emit(ils.Metrics())
+	mb.metricPostgresqlStmtMaxPlanTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtMeanExecTime.emit(ils.Metrics())
+	mb.metricPostgresqlStmtMeanPlanTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtMinExecTime.emit(ils.Metrics())
+	mb.metricPostgresqlStmtMinPlanTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtRows.emit(ils.Metrics())
 	mb.metricPostgresqlStmtSharedBlksDirtied.emit(ils.Metrics())
 	mb.metricPostgresqlStmtSharedBlksHit.emit(ils.Metrics())
 	mb.metricPostgresqlStmtSharedBlksRead.emit(ils.Metrics())
 	mb.metricPostgresqlStmtSharedBlksWritten.emit(ils.Metrics())
 	mb.metricPostgresqlStmtStddevExecTime.emit(ils.Metrics())
+	mb.metricPostgresqlStmtStddevPlanTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtTempBlksRead.emit(ils.Metrics())
 	mb.metricPostgresqlStmtTempBlksWritten.emit(ils.Metrics())
 	mb.metricPostgresqlStmtTotalExecTime.emit(ils.Metrics())
+	mb.metricPostgresqlStmtTotalPlanTime.emit(ils.Metrics())
 	mb.metricPostgresqlStmtWalBytes.emit(ils.Metrics())
+	mb.metricPostgresqlStmtWalFpi.emit(ils.Metrics())
 	mb.metricPostgresqlStmtWalRecords.emit(ils.Metrics())
 
 	for _, op := range options {
@@ -1267,9 +1899,34 @@ func (mb *MetricsBuilder) RecordPostgresqlStmtCallsDataPoint(ts pcommon.Timestam
 	mb.metricPostgresqlStmtCalls.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
+// RecordPostgresqlStmtLocalBlksDirtiedDataPoint adds a data point to postgresql.stmt.local_blks_dirtied metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtLocalBlksDirtiedDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtLocalBlksDirtied.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
+// RecordPostgresqlStmtLocalBlksHitDataPoint adds a data point to postgresql.stmt.local_blks_hit metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtLocalBlksHitDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtLocalBlksHit.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
+// RecordPostgresqlStmtLocalBlksReadDataPoint adds a data point to postgresql.stmt.local_blks_read metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtLocalBlksReadDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtLocalBlksRead.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
+// RecordPostgresqlStmtLocalBlksWrittenDataPoint adds a data point to postgresql.stmt.local_blks_written metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtLocalBlksWrittenDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtLocalBlksWritten.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
 // RecordPostgresqlStmtMaxExecTimeDataPoint adds a data point to postgresql.stmt.max_exec_time metric.
 func (mb *MetricsBuilder) RecordPostgresqlStmtMaxExecTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
 	mb.metricPostgresqlStmtMaxExecTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
+// RecordPostgresqlStmtMaxPlanTimeDataPoint adds a data point to postgresql.stmt.max_plan_time metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtMaxPlanTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtMaxPlanTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
 // RecordPostgresqlStmtMeanExecTimeDataPoint adds a data point to postgresql.stmt.mean_exec_time metric.
@@ -1277,9 +1934,19 @@ func (mb *MetricsBuilder) RecordPostgresqlStmtMeanExecTimeDataPoint(ts pcommon.T
 	mb.metricPostgresqlStmtMeanExecTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
+// RecordPostgresqlStmtMeanPlanTimeDataPoint adds a data point to postgresql.stmt.mean_plan_time metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtMeanPlanTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtMeanPlanTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
 // RecordPostgresqlStmtMinExecTimeDataPoint adds a data point to postgresql.stmt.min_exec_time metric.
 func (mb *MetricsBuilder) RecordPostgresqlStmtMinExecTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
 	mb.metricPostgresqlStmtMinExecTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
+// RecordPostgresqlStmtMinPlanTimeDataPoint adds a data point to postgresql.stmt.min_plan_time metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtMinPlanTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtMinPlanTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
 // RecordPostgresqlStmtRowsDataPoint adds a data point to postgresql.stmt.rows metric.
@@ -1312,6 +1979,11 @@ func (mb *MetricsBuilder) RecordPostgresqlStmtStddevExecTimeDataPoint(ts pcommon
 	mb.metricPostgresqlStmtStddevExecTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
+// RecordPostgresqlStmtStddevPlanTimeDataPoint adds a data point to postgresql.stmt.stddev_plan_time metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtStddevPlanTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtStddevPlanTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
 // RecordPostgresqlStmtTempBlksReadDataPoint adds a data point to postgresql.stmt.temp_blks_read metric.
 func (mb *MetricsBuilder) RecordPostgresqlStmtTempBlksReadDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
 	mb.metricPostgresqlStmtTempBlksRead.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
@@ -1327,9 +1999,19 @@ func (mb *MetricsBuilder) RecordPostgresqlStmtTotalExecTimeDataPoint(ts pcommon.
 	mb.metricPostgresqlStmtTotalExecTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
+// RecordPostgresqlStmtTotalPlanTimeDataPoint adds a data point to postgresql.stmt.total_plan_time metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtTotalPlanTimeDataPoint(ts pcommon.Timestamp, val float64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtTotalPlanTime.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
 // RecordPostgresqlStmtWalBytesDataPoint adds a data point to postgresql.stmt.wal_bytes metric.
 func (mb *MetricsBuilder) RecordPostgresqlStmtWalBytesDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
 	mb.metricPostgresqlStmtWalBytes.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
+}
+
+// RecordPostgresqlStmtWalFpiDataPoint adds a data point to postgresql.stmt.wal_fpi metric.
+func (mb *MetricsBuilder) RecordPostgresqlStmtWalFpiDataPoint(ts pcommon.Timestamp, val int64, queryIDAttributeValue string, queryTextAttributeValue string, databaseNameAttributeValue string, roleNameAttributeValue string) {
+	mb.metricPostgresqlStmtWalFpi.recordDataPoint(mb.startTime, ts, val, queryIDAttributeValue, queryTextAttributeValue, databaseNameAttributeValue, roleNameAttributeValue)
 }
 
 // RecordPostgresqlStmtWalRecordsDataPoint adds a data point to postgresql.stmt.wal_records metric.

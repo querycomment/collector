@@ -5,7 +5,6 @@ package sqlserverreceiver
 
 import (
 	"errors"
-	"fmt"
 
 	upstream "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/sqlserverreceiver"
 	"go.uber.org/multierr"
@@ -45,21 +44,9 @@ func (c QueryMetricsConfig) Validate() error {
 	if !c.Enabled {
 		return err
 	}
-	switch {
-	case c.CandidateLimit <= 0:
-		err = multierr.Append(err, errors.New("query_metrics.candidate_limit must be greater than zero"))
-	case c.CandidateLimit < c.Limit:
-		err = multierr.Append(err, fmt.Errorf(
-			"query_metrics.candidate_limit must be at least query_metrics.limit (%d), got %d",
-			c.Limit, c.CandidateLimit,
-		))
-	case c.CandidateLimit > maxSQLServerCandidateLimit:
-		err = multierr.Append(err, fmt.Errorf(
-			"query_metrics.candidate_limit must not exceed %d, got %d",
-			maxSQLServerCandidateLimit, c.CandidateLimit,
-		))
-	}
-	return err
+	return multierr.Append(err, querymetrics.ValidateCandidateLimit(
+		c.Limit, c.CandidateLimit, maxSQLServerCandidateLimit,
+	))
 }
 
 type Config struct {

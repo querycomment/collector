@@ -32,19 +32,29 @@ type MetricsConfig struct {
 	PostgresqlStmtBlkReadTime       MetricConfig `mapstructure:"postgresql.stmt.blk_read_time"`
 	PostgresqlStmtBlkWriteTime      MetricConfig `mapstructure:"postgresql.stmt.blk_write_time"`
 	PostgresqlStmtCalls             MetricConfig `mapstructure:"postgresql.stmt.calls"`
+	PostgresqlStmtLocalBlksDirtied  MetricConfig `mapstructure:"postgresql.stmt.local_blks_dirtied"`
+	PostgresqlStmtLocalBlksHit      MetricConfig `mapstructure:"postgresql.stmt.local_blks_hit"`
+	PostgresqlStmtLocalBlksRead     MetricConfig `mapstructure:"postgresql.stmt.local_blks_read"`
+	PostgresqlStmtLocalBlksWritten  MetricConfig `mapstructure:"postgresql.stmt.local_blks_written"`
 	PostgresqlStmtMaxExecTime       MetricConfig `mapstructure:"postgresql.stmt.max_exec_time"`
+	PostgresqlStmtMaxPlanTime       MetricConfig `mapstructure:"postgresql.stmt.max_plan_time"`
 	PostgresqlStmtMeanExecTime      MetricConfig `mapstructure:"postgresql.stmt.mean_exec_time"`
+	PostgresqlStmtMeanPlanTime      MetricConfig `mapstructure:"postgresql.stmt.mean_plan_time"`
 	PostgresqlStmtMinExecTime       MetricConfig `mapstructure:"postgresql.stmt.min_exec_time"`
+	PostgresqlStmtMinPlanTime       MetricConfig `mapstructure:"postgresql.stmt.min_plan_time"`
 	PostgresqlStmtRows              MetricConfig `mapstructure:"postgresql.stmt.rows"`
 	PostgresqlStmtSharedBlksDirtied MetricConfig `mapstructure:"postgresql.stmt.shared_blks_dirtied"`
 	PostgresqlStmtSharedBlksHit     MetricConfig `mapstructure:"postgresql.stmt.shared_blks_hit"`
 	PostgresqlStmtSharedBlksRead    MetricConfig `mapstructure:"postgresql.stmt.shared_blks_read"`
 	PostgresqlStmtSharedBlksWritten MetricConfig `mapstructure:"postgresql.stmt.shared_blks_written"`
 	PostgresqlStmtStddevExecTime    MetricConfig `mapstructure:"postgresql.stmt.stddev_exec_time"`
+	PostgresqlStmtStddevPlanTime    MetricConfig `mapstructure:"postgresql.stmt.stddev_plan_time"`
 	PostgresqlStmtTempBlksRead      MetricConfig `mapstructure:"postgresql.stmt.temp_blks_read"`
 	PostgresqlStmtTempBlksWritten   MetricConfig `mapstructure:"postgresql.stmt.temp_blks_written"`
 	PostgresqlStmtTotalExecTime     MetricConfig `mapstructure:"postgresql.stmt.total_exec_time"`
+	PostgresqlStmtTotalPlanTime     MetricConfig `mapstructure:"postgresql.stmt.total_plan_time"`
 	PostgresqlStmtWalBytes          MetricConfig `mapstructure:"postgresql.stmt.wal_bytes"`
+	PostgresqlStmtWalFpi            MetricConfig `mapstructure:"postgresql.stmt.wal_fpi"`
 	PostgresqlStmtWalRecords        MetricConfig `mapstructure:"postgresql.stmt.wal_records"`
 }
 
@@ -59,13 +69,34 @@ func DefaultMetricsConfig() MetricsConfig {
 		PostgresqlStmtCalls: MetricConfig{
 			Enabled: true,
 		},
+		PostgresqlStmtLocalBlksDirtied: MetricConfig{
+			Enabled: true,
+		},
+		PostgresqlStmtLocalBlksHit: MetricConfig{
+			Enabled: true,
+		},
+		PostgresqlStmtLocalBlksRead: MetricConfig{
+			Enabled: true,
+		},
+		PostgresqlStmtLocalBlksWritten: MetricConfig{
+			Enabled: true,
+		},
 		PostgresqlStmtMaxExecTime: MetricConfig{
+			Enabled: true,
+		},
+		PostgresqlStmtMaxPlanTime: MetricConfig{
 			Enabled: true,
 		},
 		PostgresqlStmtMeanExecTime: MetricConfig{
 			Enabled: true,
 		},
+		PostgresqlStmtMeanPlanTime: MetricConfig{
+			Enabled: true,
+		},
 		PostgresqlStmtMinExecTime: MetricConfig{
+			Enabled: true,
+		},
+		PostgresqlStmtMinPlanTime: MetricConfig{
 			Enabled: true,
 		},
 		PostgresqlStmtRows: MetricConfig{
@@ -86,6 +117,9 @@ func DefaultMetricsConfig() MetricsConfig {
 		PostgresqlStmtStddevExecTime: MetricConfig{
 			Enabled: true,
 		},
+		PostgresqlStmtStddevPlanTime: MetricConfig{
+			Enabled: true,
+		},
 		PostgresqlStmtTempBlksRead: MetricConfig{
 			Enabled: true,
 		},
@@ -95,7 +129,13 @@ func DefaultMetricsConfig() MetricsConfig {
 		PostgresqlStmtTotalExecTime: MetricConfig{
 			Enabled: true,
 		},
+		PostgresqlStmtTotalPlanTime: MetricConfig{
+			Enabled: true,
+		},
 		PostgresqlStmtWalBytes: MetricConfig{
+			Enabled: true,
+		},
+		PostgresqlStmtWalFpi: MetricConfig{
 			Enabled: true,
 		},
 		PostgresqlStmtWalRecords: MetricConfig{

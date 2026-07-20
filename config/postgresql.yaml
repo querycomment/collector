@@ -1,6 +1,12 @@
 extensions:
   health_check:
     endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: '${env:QC_STORAGE_DIR:-/var/lib/querycommentcol/storage/postgresql}'
+    create_directory: true
+    compaction:
+      directory: '${env:QC_STORAGE_DIR:-/var/lib/querycommentcol/storage/postgresql}'
+      on_rebound: true
 
 receivers:
   host_metrics:
@@ -30,12 +36,22 @@ receivers:
     databases:
       - ${env:PG_DATABASE}
     collection_interval: 20s
+    timeout: ${env:QC_COLLECTION_TIMEOUT:-15s}
     tls:
       insecure: ${env:PG_TLS_INSECURE:-false}
       insecure_skip_verify: ${env:PG_TLS_SKIP_VERIFY:-false}
     query_metrics:
       enabled: ${env:QC_QUERY_METRICS_ENABLED:-true}
       limit: ${env:QC_QUERY_METRICS_LIMIT:-250}
+      explain_plans:
+        enabled: ${env:QC_EXPLAIN_PLANS_ENABLED:-false}
+        max_per_interval: ${env:QC_EXPLAIN_MAX_PER_INTERVAL:-10}
+        cache_size: ${env:QC_EXPLAIN_CACHE_SIZE:-1000}
+        cache_ttl: ${env:QC_EXPLAIN_CACHE_TTL:-1h}
+        failure_cache_ttl: ${env:QC_EXPLAIN_FAILURE_CACHE_TTL:-5m}
+        query_timeout: ${env:QC_EXPLAIN_QUERY_TIMEOUT:-2s}
+        collection_timeout: ${env:QC_EXPLAIN_COLLECTION_TIMEOUT:-10s}
+        max_plan_bytes: ${env:QC_EXPLAIN_MAX_PLAN_BYTES:-1048576}
 
 processors:
   memory_limiter:
@@ -79,16 +95,22 @@ exporters:
       enabled: true
       initial_interval: 5s
       max_interval: 30s
-      max_elapsed_time: 60s
+      max_elapsed_time: 0s
     sending_queue:
       enabled: true
+      storage: file_storage
+      sizer: bytes
       num_consumers: 4
-      queue_size: 5000
+      queue_size: ${env:QC_QUEUE_SIZE_BYTES:-536870912}
 
 service:
-  extensions: [health_check]
+  extensions: [health_check, file_storage]
   pipelines:
     metrics:
       receivers: [host_metrics, postgresql]
+      processors: [memory_limiter, resource_detection, resource/database, batch]
+      exporters: [otlp_grpc/querycomment]
+    logs:
+      receivers: [postgresql]
       processors: [memory_limiter, resource_detection, resource/database, batch]
       exporters: [otlp_grpc/querycomment]

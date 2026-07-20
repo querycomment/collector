@@ -35,13 +35,34 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					PostgresqlStmtCalls: MetricConfig{
 						Enabled: true,
 					},
+					PostgresqlStmtLocalBlksDirtied: MetricConfig{
+						Enabled: true,
+					},
+					PostgresqlStmtLocalBlksHit: MetricConfig{
+						Enabled: true,
+					},
+					PostgresqlStmtLocalBlksRead: MetricConfig{
+						Enabled: true,
+					},
+					PostgresqlStmtLocalBlksWritten: MetricConfig{
+						Enabled: true,
+					},
 					PostgresqlStmtMaxExecTime: MetricConfig{
+						Enabled: true,
+					},
+					PostgresqlStmtMaxPlanTime: MetricConfig{
 						Enabled: true,
 					},
 					PostgresqlStmtMeanExecTime: MetricConfig{
 						Enabled: true,
 					},
+					PostgresqlStmtMeanPlanTime: MetricConfig{
+						Enabled: true,
+					},
 					PostgresqlStmtMinExecTime: MetricConfig{
+						Enabled: true,
+					},
+					PostgresqlStmtMinPlanTime: MetricConfig{
 						Enabled: true,
 					},
 					PostgresqlStmtRows: MetricConfig{
@@ -62,6 +83,9 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					PostgresqlStmtStddevExecTime: MetricConfig{
 						Enabled: true,
 					},
+					PostgresqlStmtStddevPlanTime: MetricConfig{
+						Enabled: true,
+					},
 					PostgresqlStmtTempBlksRead: MetricConfig{
 						Enabled: true,
 					},
@@ -71,7 +95,13 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					PostgresqlStmtTotalExecTime: MetricConfig{
 						Enabled: true,
 					},
+					PostgresqlStmtTotalPlanTime: MetricConfig{
+						Enabled: true,
+					},
 					PostgresqlStmtWalBytes: MetricConfig{
+						Enabled: true,
+					},
+					PostgresqlStmtWalFpi: MetricConfig{
 						Enabled: true,
 					},
 					PostgresqlStmtWalRecords: MetricConfig{
@@ -97,13 +127,34 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					PostgresqlStmtCalls: MetricConfig{
 						Enabled: false,
 					},
+					PostgresqlStmtLocalBlksDirtied: MetricConfig{
+						Enabled: false,
+					},
+					PostgresqlStmtLocalBlksHit: MetricConfig{
+						Enabled: false,
+					},
+					PostgresqlStmtLocalBlksRead: MetricConfig{
+						Enabled: false,
+					},
+					PostgresqlStmtLocalBlksWritten: MetricConfig{
+						Enabled: false,
+					},
 					PostgresqlStmtMaxExecTime: MetricConfig{
+						Enabled: false,
+					},
+					PostgresqlStmtMaxPlanTime: MetricConfig{
 						Enabled: false,
 					},
 					PostgresqlStmtMeanExecTime: MetricConfig{
 						Enabled: false,
 					},
+					PostgresqlStmtMeanPlanTime: MetricConfig{
+						Enabled: false,
+					},
 					PostgresqlStmtMinExecTime: MetricConfig{
+						Enabled: false,
+					},
+					PostgresqlStmtMinPlanTime: MetricConfig{
 						Enabled: false,
 					},
 					PostgresqlStmtRows: MetricConfig{
@@ -124,6 +175,9 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					PostgresqlStmtStddevExecTime: MetricConfig{
 						Enabled: false,
 					},
+					PostgresqlStmtStddevPlanTime: MetricConfig{
+						Enabled: false,
+					},
 					PostgresqlStmtTempBlksRead: MetricConfig{
 						Enabled: false,
 					},
@@ -133,7 +187,13 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					PostgresqlStmtTotalExecTime: MetricConfig{
 						Enabled: false,
 					},
+					PostgresqlStmtTotalPlanTime: MetricConfig{
+						Enabled: false,
+					},
 					PostgresqlStmtWalBytes: MetricConfig{
+						Enabled: false,
+					},
+					PostgresqlStmtWalFpi: MetricConfig{
 						Enabled: false,
 					},
 					PostgresqlStmtWalRecords: MetricConfig{

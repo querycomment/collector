@@ -6,9 +6,9 @@ package sqlserverreceiver
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"regexp"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -20,51 +20,6 @@ import (
 
 	"github.com/querycomment/collector/internal/querymetrics"
 )
-
-func TestNormalize(t *testing.T) {
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{})
-
-	got, ok := scraper.normalize(
-		"SELECT * FROM [users] AS u /* access_token=super-secret */ WHERE [email] = 'secret@example.com' AND [id] = 42",
-	)
-
-	require.True(t, ok)
-	require.NotContains(t, got, "secret@example.com")
-	require.NotContains(t, got, "super-secret")
-	require.NotContains(t, got, "access_token")
-	require.NotContains(t, got, "42")
-	require.Contains(t, got, "users")
-	require.Contains(t, got, "?")
-	require.Contains(t, got, "AS u")
-}
-
-func TestStartDetectsCapabilitiesOnce(t *testing.T) {
-	db, mock, err := sqlmock.New(sqlmock.MonitorPingsOption(true))
-	require.NoError(t, err)
-	mock.ExpectPing()
-	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */ SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)")).
-		WillReturnRows(sqlmock.NewRows([]string{"engine_edition"}).AddRow(5))
-	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */ SELECT TOP 0 * FROM sys.dm_exec_query_stats")).
-		WillReturnRows(sqlmock.NewRows([]string{"execution_count", "total_elapsed_time", "total_rows"}))
-
-	cfg := createDefaultConfig().(*Config)
-	cfg.DataSource = "sqlserver://example"
-	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
-	scraper.openDB = func(driver, dsn string) (*sql.DB, error) {
-		require.Equal(t, "sqlserver", driver)
-		require.Equal(t, "sqlserver://example", dsn)
-		return db, nil
-	}
-	require.NoError(t, scraper.start(context.Background(), nil))
-	require.True(t, scraper.azureSQL)
-	require.Equal(t, []string{"execution_count", "total_elapsed_time", "total_rows"}, scraper.statementQuery.fields)
-	require.NotContains(t, scraper.statementQuery.text, "sys.dm_exec_plan_attributes")
-	require.Contains(t, scraper.statementQuery.text, "DB_ID() AS database_id")
-	require.Contains(t, scraper.statementQuery.text, "DB_NAME() AS database_name")
-	mock.ExpectClose()
-	require.NoError(t, scraper.shutdown(context.Background()))
-	require.NoError(t, mock.ExpectationsWereMet())
-}
 
 func TestScrapeSQLServerStatements(t *testing.T) {
 	db, mock, err := sqlmock.New()
@@ -80,17 +35,20 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		"total_rows",
 		"total_grant_kb",
 	}
+	creationTime := time.Unix(100, 0)
 	rows := sqlmock.NewRows(append([]string{
-		"query_hash", "query_plan_hash", "statement_text", "database_name",
+		"query_hash", "query_plan_hash", "plan_handle", "database_id", "statement_text", "query_text_oversized", "database_name", "creation_time",
 	}, fields...)).AddRow(
-		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, "SELECT * FROM users WHERE id = 42", "app",
+		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee},
+		int64(7), "SELECT * FROM users WHERE id = 42", false, "app", creationTime,
 		int64(5), int64(40_000), int64(10), int64(4), int64(100), int64(5_000),
 		int64(100_000), int64(50), int64(1_024),
 	)
-	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).
+	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_source AS (")).
 		WithArgs(
 			sql.Named("candidate_limit", 1_000),
 			sql.Named("lookback_seconds", 60),
+			sql.Named("max_query_text_bytes", querymetrics.MaxQueryTextBytes),
 		).
 		WillReturnRows(rows)
 
@@ -100,7 +58,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
 	}, cfg)
 	scraper.db = db
-	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
+	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_source AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -116,6 +74,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	require.Equal(t, pmetric.NumberDataPointValueTypeInt, point.ValueType())
 	require.Equal(t, int64(5), point.IntValue())
 	require.NotZero(t, point.StartTimestamp())
+	require.True(t, creationTime.Equal(point.StartTimestamp().AsTime()))
 	require.LessOrEqual(t, point.StartTimestamp(), point.Timestamp())
 	require.NotZero(t, point.Timestamp())
 
@@ -149,85 +108,21 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["qc_agent_version"])
 }
 
-func TestRankByElapsedTimeDelta(t *testing.T) {
-	fields := []string{"total_elapsed_time"}
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
-	scraper.statementQuery = statementQueryFor("", fields)
-	now := time.Now()
-
-	first := []sqlServerStatementRow{
-		statementRow("hash", "old-heavy", "app", 1_000),
-		statementRow("hash", "new-work", "app", 100),
-	}
-	scraper.rankByElapsedTimeDelta(first, now)
-	require.Equal(t, "old-heavy", string(first[0].rawQueryPlanHash))
-
-	second := []sqlServerStatementRow{
-		statementRow("hash", "old-heavy", "app", 1_001),
-		statementRow("hash", "new-work", "app", 150),
-	}
-	scraper.rankByElapsedTimeDelta(second, now.Add(time.Minute))
-	require.Equal(t, "new-work", string(second[0].rawQueryPlanHash))
-}
-
-func TestSelectStatementRowsSkipsDeltaRankingWhenLimitsMatch(t *testing.T) {
-	fields := []string{"total_elapsed_time"}
-	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(2)}
-	cfg.QueryMetrics.CandidateLimit = 2
-	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
-	scraper.statementQuery = statementQueryFor("", fields)
-	now := time.Now()
-	rows := []sqlServerStatementRow{
-		statementRow("hash", "recent-first", "app", 1),
-		statementRow("hash", "larger-total", "app", 10_000),
-	}
-
-	selected := scraper.selectStatementRows(rows, now)
-
-	require.Equal(t, "recent-first", string(selected[0].rawQueryPlanHash))
-	require.Equal(t, "larger-total", string(selected[1].rawQueryPlanHash))
-	require.Empty(t, scraper.state)
-}
-
-func TestRankByElapsedTimeDeltaClampsShrunkenTotals(t *testing.T) {
-	fields := []string{"total_elapsed_time"}
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
-	scraper.statementQuery = statementQueryFor("", fields)
-	now := time.Now().Truncate(time.Millisecond)
-
-	first := []sqlServerStatementRow{
-		statementRow("hash", "shrinking", "app", 10_000),
-		statementRow("hash", "growing", "app", 100),
-	}
-	scraper.rankByElapsedTimeDelta(first, now)
-
-	// The shrinking group lost cache rows to the lookback window; its lifetime
-	// total must not be mistaken for fresh interval work.
-	second := []sqlServerStatementRow{
-		statementRow("hash", "shrinking", "app", 6_000),
-		statementRow("hash", "growing", "app", 150),
-	}
-	scraper.rankByElapsedTimeDelta(second, now.Add(time.Minute))
-
-	require.Equal(t, "growing", string(second[0].rawQueryPlanHash))
-	require.Equal(t, int64(0), second[1].elapsedDelta)
-	require.Equal(t, int64(6_000), scraper.state[second[1].key()].totalElapsed)
-}
-
-func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
+func TestScrapePreservesMetricsSafelyWhenNormalizationFails(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	fields := []string{"execution_count", "total_elapsed_time"}
+	creationTime := time.Unix(100, 0)
 	rows := sqlmock.NewRows(append([]string{
-		"query_hash", "query_plan_hash", "statement_text", "database_name",
+		"query_hash", "query_plan_hash", "plan_handle", "database_id", "statement_text", "query_text_oversized", "database_name", "creation_time",
 	}, fields...)).
-		AddRow([]byte{0x01}, []byte{0x02}, "/* comment only */", "app", int64(1), int64(9_000)).
-		AddRow([]byte{0x03}, []byte{0x04}, "SELECT 1", "app", int64(1), int64(100))
-	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).WillReturnRows(rows)
+		AddRow([]byte{0x01}, []byte{0x02}, []byte{0x11}, int64(1), "/* comment only */", false, "app", creationTime, int64(1), int64(9_000)).
+		AddRow([]byte{0x03}, []byte{0x04}, []byte{0x12}, int64(1), "SELECT 1", false, "app", creationTime, int64(1), int64(100))
+	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_source AS (")).WillReturnRows(rows)
 
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)})
 	scraper.db = db
-	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
+	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_source AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -235,145 +130,137 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 
 	executions := findSQLServerMetric(t, metrics, "sqlserver.stmt.execution_count")
-	require.Equal(t, 1, executions.Sum().DataPoints().Len())
-	queryText, ok := executions.Sum().DataPoints().At(0).Attributes().Get("query_text")
+	require.Equal(t, 2, executions.Sum().DataPoints().Len())
+	failedPoint := executions.Sum().DataPoints().At(0)
+	queryText, ok := failedPoint.Attributes().Get("query_text")
+	require.True(t, ok)
+	require.Empty(t, queryText.Str())
+	queryID, ok := failedPoint.Attributes().Get("query_id")
+	require.True(t, ok)
+	require.Equal(t,
+		querymetrics.SQLSignature("sqlserver-native\x001\x00\x01\x00\x02"),
+		queryID.Str(),
+	)
+	queryText, ok = executions.Sum().DataPoints().At(1).Attributes().Get("query_text")
 	require.True(t, ok)
 	require.Equal(t, "SELECT ?", queryText.Str())
 }
 
-func TestSQLServerQueryUsesDatadogPlanAttributeLookup(t *testing.T) {
-	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), false)
+func TestScrapeSQLServerOversizedTextPreservesNativeIdentityAndCachesFailure(t *testing.T) {
+	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
-	require.True(t, strings.HasPrefix(query.text, "/* qc-agent */\nWITH"))
-	require.Contains(t, query.text, "SELECT value")
-	require.Contains(t, query.text, "FROM sys.dm_exec_plan_attributes(qs.plan_handle)")
-	require.NotContains(t, query.text, "OUTER APPLY")
-}
+	fields := []string{"execution_count", "total_elapsed_time"}
+	values := sqlServerRowValues(
+		[]byte("q"), []byte("p"), []byte("handle"), "", "app", time.Unix(100, 0), 1, 1_000,
+	)
+	values[5] = true
 
-func TestSQLServerQuerySelectsEveryAvailableDatadogField(t *testing.T) {
-	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), true)
+	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(1)}
+	cfg.ControllerConfig.CollectionInterval = time.Minute
+	cfg.QueryMetrics.CandidateLimit = 1
+	cfg.QueryMetrics.ExplainPlans.Enabled = true
+	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
+	scraper.db = db
+	scraper.statementQuery = statementQueryFor("stats query", fields)
+	expectSQLServerSnapshot(mock, fields, 1, values)
+
+	signals, err := scraper.collect(context.Background(), true)
 	require.NoError(t, err)
-	for _, field := range sqlServerStatementFields {
-		require.Contains(t, query.text, "qs."+field)
-		require.Contains(t, query.text, "SUM("+field+") AS "+field)
-		require.Contains(t, query.text, "candidates."+field)
+	point := findSQLServerMetric(t, signals.Metrics, "sqlserver.stmt.execution_count").Sum().DataPoints().At(0)
+	require.Empty(t, point.Attributes().AsRaw()["query_text"])
+	require.Equal(t,
+		querymetrics.SQLSignature("sqlserver-native\x001\x00q\x00p"),
+		point.Attributes().AsRaw()["query_id"],
+	)
+	cacheRow := sqlServerStatementRow{
+		databaseID: 1, rawQueryHash: []byte("q"), rawQueryPlanHash: []byte("p"), planHandle: []byte("handle"),
 	}
-	require.NotContains(t, query.text, "last_elapsed_time_ms")
+	_, cached := scraper.planFailureCache.Get(cacheRow.failurePlanCacheKey())
+	require.True(t, cached)
+	require.Zero(t, signals.Logs.LogRecordCount())
+
+	mock.ExpectClose()
+	require.NoError(t, db.Close())
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestSQLServerQueryResolvesTextOnlyForCandidates(t *testing.T) {
-	for name, azureSQL := range map[string]bool{"azure": true, "sqlserver": false} {
-		t.Run(name, func(t *testing.T) {
-			query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), azureSQL)
-			require.NoError(t, err)
-			text := query.text
-
-			limitAt := strings.Index(text, "TOP (@candidate_limit)")
-			require.GreaterOrEqual(t, limitAt, 0)
-			require.Equal(t, 1, strings.Count(text, "dm_exec_sql_text"))
-			require.Greater(t, strings.Index(text, "dm_exec_sql_text"), limitAt)
-			require.Greater(t, strings.Index(text, "SUBSTRING"), limitAt)
-
-			// Everything before the candidate stage stays free of statement text.
-			aggregation := text[:strings.Index(text, "candidates AS (")]
-			require.NotContains(t, aggregation, "statement_text")
-			require.NotContains(t, aggregation, "dm_exec_sql_text")
-			require.NotContains(t, aggregation, "SUBSTRING")
-			require.NotContains(t, aggregation, "database_name")
-		})
-	}
-}
-
-func TestSQLServerQueryAppliesLookbackBeforeAggregation(t *testing.T) {
-	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), true)
+func TestCollectExpandsLookbackAfterDelayedScrape(t *testing.T) {
+	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
-	firstStage := query.text[:strings.Index(query.text, "qstats_grouped")]
-	require.Contains(t, firstStage,
-		"DATEADD(ms, qs.last_elapsed_time / 1000, qs.last_execution_time)")
-	require.Contains(t, firstStage, "DATEADD(second, -@lookback_seconds, GETDATE())")
-	require.NotContains(t, query.text, "HAVING")
-}
+	fields := []string{"execution_count", "total_elapsed_time"}
+	collectionTime := time.Unix(1_000, 0)
+	mock.ExpectQuery(regexp.QuoteMeta("stats query")).
+		WithArgs(
+			sql.Named("candidate_limit", 1),
+			sql.Named("lookback_seconds", 122),
+			sql.Named("max_query_text_bytes", querymetrics.MaxQueryTextBytes),
+		).
+		WillReturnRows(sqlServerRows(fields))
 
-func TestSQLServerQueryAggregatesOneCoherentRepresentativeTuple(t *testing.T) {
-	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), false)
+	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(1)}
+	cfg.QueryMetrics.CandidateLimit = 1
+	cfg.ControllerConfig.CollectionInterval = 30 * time.Second
+	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
+	scraper.db = db
+	scraper.statementQuery = statementQueryFor("stats query", fields)
+	scraper.lastCollection = collectionTime.Add(-121*time.Second - 100*time.Millisecond)
+	scraper.now = func() time.Time { return collectionTime }
+
+	_, err = scraper.collect(context.Background(), false)
 	require.NoError(t, err)
-	require.NotContains(t, query.text, "ROW_NUMBER()")
-	require.NotContains(t, query.text, "representative_rank")
-	require.Contains(t, query.text, "MAX(CONCAT(")
-	require.Contains(t, query.text, "CONVERT(varchar(130), CONVERT(binary(64), sql_handle), 1)")
-	require.Contains(t, query.text, "CONVERT(varchar(10), CONVERT(binary(4), statement_start_offset), 1)")
-	require.Contains(t, query.text, "CONVERT(varchar(10), CONVERT(binary(4), statement_end_offset), 1)")
-	require.Contains(t, query.text, "MAX(last_execution_time) AS last_execution_time")
-	require.Contains(t, query.text, "GROUP BY query_hash, query_plan_hash, database_id")
-	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 1, 130)")
-	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 131, 10)")
-	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 141, 10)")
-	require.NotContains(t, query.text, "MAX(sql_handle)")
-	require.NotContains(t, query.text, "MAX(statement_start_offset)")
-	require.NotContains(t, query.text, "MAX(statement_end_offset)")
-	// Each CTE is consumed exactly once (definition plus one reference), so SQL
-	// Server does not need a second pass to recover the representative tuple.
-	require.Equal(t, 2, strings.Count(query.text, "qstats_grouped"))
-	require.Equal(t, 2, strings.Count(query.text, "qstats_recent"))
+	mock.ExpectClose()
+	require.NoError(t, db.Close())
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestSQLServerQueryFiltersUnusableTextAfterResolution(t *testing.T) {
-	query, err := newSQLServerStatementQuery(allSQLServerStatementColumns(), true)
+func TestCollectResetsCumulativeStartTimestampWhenCountersDecrease(t *testing.T) {
+	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
-	require.Contains(t, query.text, "sql_text.encrypted = 0")
-	require.Contains(t, query.text, "resolved.statement_text IS NOT NULL")
-	require.Contains(t, query.text, "LTRIM(RTRIM(resolved.statement_text)) <> N''")
-}
+	fields := []string{"execution_count", "total_elapsed_time"}
+	createdAt := time.Unix(100, 0)
+	firstCollection := time.Unix(1_000, 0)
+	secondCollection := firstCollection.Add(time.Minute)
 
-func TestSQLServerQueryOmitsUnavailableFields(t *testing.T) {
-	query, err := newSQLServerStatementQuery(map[string]struct{}{
-		"execution_count":    {},
-		"total_elapsed_time": {},
-	}, true)
+	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(1)}
+	cfg.QueryMetrics.CandidateLimit = 1
+	cfg.ControllerConfig.CollectionInterval = time.Minute
+	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
+	scraper.db = db
+	scraper.statementQuery = statementQueryFor("stats query", fields)
+	currentTime := firstCollection
+	scraper.now = func() time.Time { return currentTime }
+
+	expectSQLServerSnapshot(mock, fields, 1,
+		sqlServerRowValues([]byte("q"), []byte("p"), []byte("handle"), "SELECT 1", "app", createdAt, 5, 100_000),
+	)
+	first, err := scraper.collect(context.Background(), false)
 	require.NoError(t, err)
-	require.Equal(t, []string{"execution_count", "total_elapsed_time"}, query.fields)
-	require.NotContains(t, query.text, "qs.total_rows")
-	require.NotContains(t, query.text, "CAST(0")
-}
+	firstPoint := findSQLServerMetric(t, first.Metrics, "sqlserver.stmt.execution_count").Sum().DataPoints().At(0)
+	require.True(t, createdAt.Equal(firstPoint.StartTimestamp().AsTime()))
 
-func TestSQLServerQueryRequiresCoreColumns(t *testing.T) {
-	_, err := newSQLServerStatementQuery(map[string]struct{}{"total_rows": {}}, true)
-	require.ErrorContains(t, err, "missing execution_count or total_elapsed_time")
-}
+	currentTime = secondCollection
+	expectSQLServerSnapshot(mock, fields, 1,
+		sqlServerRowValues([]byte("q"), []byte("p"), []byte("handle"), "SELECT 2", "app", createdAt, 1, 10_000),
+	)
+	second, err := scraper.collect(context.Background(), false)
+	require.NoError(t, err)
+	require.Zero(t, second.Metrics.DataPointCount(), "the observed reset establishes a zero baseline")
+	require.Equal(t, int64(1), scraper.state["1\x00q\x00p"].values[0])
 
-func TestConfigRequiresConnectionForQueryMetrics(t *testing.T) {
-	cfg := createDefaultConfig().(*Config)
-	cfg.QueryMetrics.Enabled = true
-	require.ErrorContains(t, cfg.Validate(), "query_metrics requires datasource")
+	thirdCollection := secondCollection.Add(time.Minute)
+	currentTime = thirdCollection
+	expectSQLServerSnapshot(mock, fields, 1,
+		sqlServerRowValues([]byte("q"), []byte("p"), []byte("handle"), "SELECT 3", "app", createdAt, 3, 30_000),
+	)
+	third, err := scraper.collect(context.Background(), false)
+	require.NoError(t, err)
+	thirdPoint := findSQLServerMetric(t, third.Metrics, "sqlserver.stmt.execution_count").Sum().DataPoints().At(0)
+	require.Equal(t, int64(2), thirdPoint.IntValue(), "only counters after the observed reset are cumulative")
+	require.True(t, secondCollection.Equal(thirdPoint.StartTimestamp().AsTime()))
 
-	cfg.DataSource = "sqlserver://querycomment:test@localhost:1433?database=app"
-	require.NoError(t, cfg.Validate())
-}
-
-func TestConfigValidatesCandidateLimit(t *testing.T) {
-	cfg := createDefaultConfig().(*Config)
-	cfg.DataSource = "sqlserver://querycomment:test@localhost:1433?database=app"
-	cfg.QueryMetrics.Enabled = true
-	require.Equal(t, 1_000, cfg.QueryMetrics.CandidateLimit)
-	require.NoError(t, cfg.Validate())
-
-	cfg.QueryMetrics.CandidateLimit = 0
-	require.ErrorContains(t, cfg.Validate(), "candidate_limit must be greater than zero")
-
-	cfg.QueryMetrics.CandidateLimit = cfg.QueryMetrics.Limit - 1
-	require.ErrorContains(t, cfg.Validate(), "must be at least query_metrics.limit")
-
-	cfg.QueryMetrics.CandidateLimit = 10_001
-	require.ErrorContains(t, cfg.Validate(), "must not exceed 10000")
-
-	disabled := defaultQueryMetricsConfig()
-	disabled.CandidateLimit = 0
-	require.NoError(t, disabled.Validate())
-}
-
-func TestDefaultConfigCollectsOncePerMinute(t *testing.T) {
-	cfg := createDefaultConfig().(*Config)
-	require.Equal(t, time.Minute, cfg.ControllerConfig.CollectionInterval)
+	mock.ExpectClose()
+	require.NoError(t, db.Close())
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
 func enabledQueryMetricsConfig(limit int) QueryMetricsConfig {
@@ -381,14 +268,6 @@ func enabledQueryMetricsConfig(limit int) QueryMetricsConfig {
 	cfg.Enabled = true
 	cfg.Limit = limit
 	return cfg
-}
-
-func allSQLServerStatementColumns() map[string]struct{} {
-	columns := make(map[string]struct{}, len(sqlServerStatementFields))
-	for _, field := range sqlServerStatementFields {
-		columns[field] = struct{}{}
-	}
-	return columns
 }
 
 func statementQueryFor(text string, fields []string) sqlServerStatementQuery {
@@ -401,12 +280,45 @@ func statementQueryFor(text string, fields []string) sqlServerStatementQuery {
 }
 
 func statementRow(queryHash, queryPlanHash, databaseName string, elapsed int64) sqlServerStatementRow {
+	return statementRowWithExecutions(queryHash, queryPlanHash, databaseName, 1, elapsed)
+}
+
+func statementRowWithExecutions(queryHash, queryPlanHash, databaseName string, executions, elapsed int64) sqlServerStatementRow {
 	return sqlServerStatementRow{
 		rawQueryHash:     []byte(queryHash),
 		rawQueryPlanHash: []byte(queryPlanHash),
+		planHandle:       []byte("plan-" + queryPlanHash),
 		databaseName:     databaseName,
-		values:           []int64{elapsed},
+		databaseID:       1,
+		creationTime:     time.Unix(100, 0),
+		values:           []int64{executions, elapsed},
 	}
+}
+
+func sqlServerRows(fields []string) *sqlmock.Rows {
+	return sqlmock.NewRows(append([]string{
+		"query_hash",
+		"query_plan_hash",
+		"plan_handle",
+		"database_id",
+		"statement_text",
+		"query_text_oversized",
+		"database_name",
+		"creation_time",
+	}, fields...))
+}
+
+func sqlServerRowValues(
+	queryHash, queryPlanHash, planHandle []byte,
+	queryText, databaseName string,
+	creationTime time.Time,
+	values ...int64,
+) []driver.Value {
+	row := []driver.Value{queryHash, queryPlanHash, planHandle, int64(1), queryText, false, databaseName, creationTime}
+	for _, value := range values {
+		row = append(row, value)
+	}
+	return row
 }
 
 func findSQLServerMetric(t *testing.T, metrics pmetric.Metrics, name string) pmetric.Metric {

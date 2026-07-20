@@ -295,7 +295,7 @@ type metricMysqlStmtMaxTotalMemory struct {
 // init fills mysql.stmt.max_total_memory metric with initial data.
 func (m *metricMysqlStmtMaxTotalMemory) init() {
 	m.data.SetName("mysql.stmt.max_total_memory")
-	m.data.SetDescription("Maximum controlled memory used by the statement.")
+	m.data.SetDescription("Maximum total memory used by the statement during execution.")
 	m.data.SetUnit("By")
 	m.data.SetEmptyGauge()
 	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
