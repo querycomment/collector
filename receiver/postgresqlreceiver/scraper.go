@@ -156,7 +156,7 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	resource.SetDbSystem("postgresql")
 	resource.SetDbSystemName("postgresql")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
+	return querymetrics.AddCollectorVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
 func (s *postgresScraper) normalize(statement string) (string, bool) {

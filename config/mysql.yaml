@@ -49,8 +49,8 @@ processors:
       hostname_sources: [dns, os]
   resource/database:
     attributes:
-      - key: qc_agent_version
-        value: ${env:QC_AGENT_VERSION:-0.1.2}
+      - key: querycomment.collector.version
+        value: ${env:QC_COLLECTOR_VERSION:-0.1.2}
         action: insert
       - key: db.system
         value: mysql

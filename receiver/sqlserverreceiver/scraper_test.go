@@ -146,7 +146,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
 	require.Equal(t, "sqlserver", resourceAttributes.AsRaw()["db.system"])
 	require.Equal(t, "sqlserver", resourceAttributes.AsRaw()["db.system.name"])
-	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["qc_agent_version"])
+	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["querycomment.collector.version"])
 }
 
 func TestRankByElapsedTimeDelta(t *testing.T) {

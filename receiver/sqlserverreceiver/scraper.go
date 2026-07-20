@@ -196,7 +196,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	resource.SetDbSystem("sqlserver")
 	resource.SetDbSystemName("sqlserver")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
+	return querymetrics.AddCollectorVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
 // selectStatementRows only computes interval deltas when SQL fetched a wider

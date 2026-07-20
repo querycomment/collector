@@ -161,7 +161,7 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	resource.SetDbSystem("mysql")
 	resource.SetDbSystemName("mysql")
 	s.mb.EmitForResource(metadata.WithResource(resource.Emit()))
-	return querymetrics.AddAgentVersion(s.mb.Emit(), s.agentVersion), nil
+	return querymetrics.AddCollectorVersion(s.mb.Emit(), s.agentVersion), nil
 }
 
 func (s *mySQLScraper) hasAdvancedDigestColumns() bool {

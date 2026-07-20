@@ -123,7 +123,7 @@ func TestScrapePostgresStatements(t *testing.T) {
 	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
 	require.Equal(t, "postgresql", resourceAttributes.AsRaw()["db.system"])
 	require.Equal(t, "postgresql", resourceAttributes.AsRaw()["db.system.name"])
-	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["qc_agent_version"])
+	require.Equal(t, scraper.agentVersion, resourceAttributes.AsRaw()["querycomment.collector.version"])
 	require.Equal(t, "github.com/querycomment/collector", metrics.ResourceMetrics().At(0).ScopeMetrics().At(0).Scope().Name())
 }
 
