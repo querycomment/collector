@@ -23,6 +23,7 @@ func TestExplainPlansDefaultsAndValidation(t *testing.T) {
 	require.Equal(t, 10, cfg.ExplainPlans.MaxPerInterval)
 	require.Equal(t, 1_000, cfg.ExplainPlans.CacheSize)
 	require.Equal(t, time.Hour, cfg.ExplainPlans.CacheTTL)
+	require.Equal(t, time.Hour, cfg.ExplainPlans.CollectionInterval)
 
 	cfg.ExplainPlans.Enabled = true
 	require.ErrorContains(t, cfg.Validate(), "requires query_metrics.enabled")
@@ -35,6 +36,7 @@ func TestExplainPlansDefaultsAndValidation(t *testing.T) {
 	cfg.ExplainPlans.FailureCacheTTL = 0
 	cfg.ExplainPlans.QueryTimeout = 0
 	cfg.ExplainPlans.CollectionTimeout = 0
+	cfg.ExplainPlans.CollectionInterval = 0
 	cfg.ExplainPlans.MaxPlanBytes = 0
 	err := cfg.Validate()
 	require.ErrorContains(t, err, "max_per_interval")
@@ -43,6 +45,7 @@ func TestExplainPlansDefaultsAndValidation(t *testing.T) {
 	require.ErrorContains(t, err, "failure_cache_ttl")
 	require.ErrorContains(t, err, "query_timeout")
 	require.ErrorContains(t, err, "collection_timeout")
+	require.ErrorContains(t, err, "collection_interval")
 	require.ErrorContains(t, err, "max_plan_bytes")
 }
 

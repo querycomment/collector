@@ -10,40 +10,43 @@ import (
 )
 
 const (
-	DefaultLimit                 = 250
-	MaxQueryTextBytes            = 4 << 10 // 4 KiB
-	defaultMaxPlansPerInterval   = 10
-	defaultPlanCacheSize         = 1_000
-	defaultPlanCacheTTL          = time.Hour
-	defaultPlanFailureCacheTTL   = 5 * time.Minute
-	defaultPlanQueryTimeout      = 2 * time.Second
-	defaultPlanCollectionTimeout = 10 * time.Second
-	defaultMaxPlanBytes          = 1 << 20 // 1 MiB
-	maxPlansPerInterval          = 100
-	maxPlanCacheSize             = 100_000
-	maxPlanBytes                 = 16 << 20 // 16 MiB
+	DefaultLimit                  = 250
+	MaxQueryTextBytes             = 4 << 10 // 4 KiB
+	defaultMaxPlansPerInterval    = 10
+	defaultPlanCacheSize          = 1_000
+	defaultPlanCacheTTL           = time.Hour
+	defaultPlanFailureCacheTTL    = 5 * time.Minute
+	defaultPlanQueryTimeout       = 2 * time.Second
+	defaultPlanCollectionTimeout  = 10 * time.Second
+	defaultPlanCollectionInterval = time.Hour
+	defaultMaxPlanBytes           = 1 << 20 // 1 MiB
+	maxPlansPerInterval           = 100
+	maxPlanCacheSize              = 100_000
+	maxPlanBytes                  = 16 << 20 // 16 MiB
 )
 
 type ExplainPlansConfig struct {
-	Enabled           bool          `mapstructure:"enabled"`
-	MaxPerInterval    int           `mapstructure:"max_per_interval"`
-	CacheSize         int           `mapstructure:"cache_size"`
-	CacheTTL          time.Duration `mapstructure:"cache_ttl"`
-	FailureCacheTTL   time.Duration `mapstructure:"failure_cache_ttl"`
-	QueryTimeout      time.Duration `mapstructure:"query_timeout"`
-	CollectionTimeout time.Duration `mapstructure:"collection_timeout"`
-	MaxPlanBytes      int           `mapstructure:"max_plan_bytes"`
+	Enabled            bool          `mapstructure:"enabled"`
+	MaxPerInterval     int           `mapstructure:"max_per_interval"`
+	CacheSize          int           `mapstructure:"cache_size"`
+	CacheTTL           time.Duration `mapstructure:"cache_ttl"`
+	FailureCacheTTL    time.Duration `mapstructure:"failure_cache_ttl"`
+	QueryTimeout       time.Duration `mapstructure:"query_timeout"`
+	CollectionTimeout  time.Duration `mapstructure:"collection_timeout"`
+	CollectionInterval time.Duration `mapstructure:"collection_interval"`
+	MaxPlanBytes       int           `mapstructure:"max_plan_bytes"`
 }
 
 func defaultExplainPlansConfig() ExplainPlansConfig {
 	return ExplainPlansConfig{
-		MaxPerInterval:    defaultMaxPlansPerInterval,
-		CacheSize:         defaultPlanCacheSize,
-		CacheTTL:          defaultPlanCacheTTL,
-		FailureCacheTTL:   defaultPlanFailureCacheTTL,
-		QueryTimeout:      defaultPlanQueryTimeout,
-		CollectionTimeout: defaultPlanCollectionTimeout,
-		MaxPlanBytes:      defaultMaxPlanBytes,
+		MaxPerInterval:     defaultMaxPlansPerInterval,
+		CacheSize:          defaultPlanCacheSize,
+		CacheTTL:           defaultPlanCacheTTL,
+		FailureCacheTTL:    defaultPlanFailureCacheTTL,
+		QueryTimeout:       defaultPlanQueryTimeout,
+		CollectionTimeout:  defaultPlanCollectionTimeout,
+		CollectionInterval: defaultPlanCollectionInterval,
+		MaxPlanBytes:       defaultMaxPlanBytes,
 	}
 }
 
@@ -69,6 +72,9 @@ func (c ExplainPlansConfig) Validate() error {
 	}
 	if c.CollectionTimeout <= 0 {
 		err = errors.Join(err, errors.New("query_metrics.explain_plans.collection_timeout must be greater than zero"))
+	}
+	if c.CollectionInterval <= 0 {
+		err = errors.Join(err, errors.New("query_metrics.explain_plans.collection_interval must be greater than zero"))
 	}
 	if c.MaxPlanBytes <= 0 || c.MaxPlanBytes > maxPlanBytes {
 		err = errors.Join(err, fmt.Errorf("query_metrics.explain_plans.max_plan_bytes must be between 1 and %d", maxPlanBytes))
