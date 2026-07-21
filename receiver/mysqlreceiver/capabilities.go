@@ -12,17 +12,23 @@ import (
 var mysqlVersionPattern = regexp.MustCompile(`^(\d+)\.(\d+)\.(\d+)`)
 
 type mysqlStatementCapabilities struct {
-	mysql8DigestColumns bool
+	digestExtendedColumns bool
+	querySampleTextColumn bool
 }
 
 func mysqlStatementCapabilitiesForVersion(version string) mysqlStatementCapabilities {
 	return mysqlStatementCapabilities{
-		mysql8DigestColumns: mysqlVersionSupportsMySQL8DigestColumns(version),
+		digestExtendedColumns: mysqlVersionSupportsDigestExtendedColumns(version),
+		querySampleTextColumn: mysqlVersionSupportsQuerySampleText(version),
 	}
 }
 
-func mysqlVersionSupportsMySQL8DigestColumns(version string) bool {
+func mysqlVersionSupportsDigestExtendedColumns(version string) bool {
 	return mysqlVersionAtLeast(version, 8, 0, 31)
+}
+
+func mysqlVersionSupportsQuerySampleText(version string) bool {
+	return mysqlVersionAtLeast(version, 8, 0, 3)
 }
 
 func mysqlVersionAtLeast(version string, minimumMajor, minimumMinor, minimumPatch int) bool {
