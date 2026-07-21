@@ -10,7 +10,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/component"
-	"go.opentelemetry.io/collector/receiver"
 )
 
 type testReceiver struct {
@@ -37,18 +36,18 @@ type compositeFactory func(...*testReceiver) component.Component
 func compositeFactories() map[string]compositeFactory {
 	return map[string]compositeFactory{
 		"metrics": func(children ...*testReceiver) component.Component {
-			receivers := make([]receiver.Metrics, len(children))
+			components := make([]component.Component, len(children))
 			for i, child := range children {
-				receivers[i] = child
+				components[i] = child
 			}
-			return NewCompositeMetrics(receivers...)
+			return NewCompositeMetrics(components...)
 		},
 		"logs": func(children ...*testReceiver) component.Component {
-			receivers := make([]receiver.Logs, len(children))
+			components := make([]component.Component, len(children))
 			for i, child := range children {
-				receivers[i] = child
+				components[i] = child
 			}
-			return NewCompositeLogs(receivers...)
+			return NewCompositeLogs(components...)
 		},
 	}
 }

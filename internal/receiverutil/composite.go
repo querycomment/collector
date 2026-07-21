@@ -43,29 +43,23 @@ func (c *composite) Shutdown(ctx context.Context) error {
 	return c.shutdownErr
 }
 
-// CompositeMetrics combines metrics receivers that feed the same downstream consumer.
+// CompositeMetrics combines lifecycle components for a metrics receiver that
+// feeds one downstream consumer.
 type CompositeMetrics struct {
 	composite
 }
 
-func NewCompositeMetrics(receivers ...receiver.Metrics) *CompositeMetrics {
-	components := make([]component.Component, len(receivers))
-	for i, child := range receivers {
-		components[i] = child
-	}
+func NewCompositeMetrics(components ...component.Component) *CompositeMetrics {
 	return &CompositeMetrics{composite: newComposite(components)}
 }
 
-// CompositeLogs combines logs receivers that feed the same downstream consumer.
+// CompositeLogs combines lifecycle components for a logs receiver that feeds
+// one downstream consumer.
 type CompositeLogs struct {
 	composite
 }
 
-func NewCompositeLogs(receivers ...receiver.Logs) *CompositeLogs {
-	components := make([]component.Component, len(receivers))
-	for i, child := range receivers {
-		components[i] = child
-	}
+func NewCompositeLogs(components ...component.Component) *CompositeLogs {
 	return &CompositeLogs{composite: newComposite(components)}
 }
 
