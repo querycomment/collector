@@ -5,16 +5,21 @@ package mysqlreceiver
 
 import (
 	"database/sql"
+
+	"github.com/querycomment/collector/internal/querymetrics"
 )
 
 type mySQLStatementRow struct {
 	queryID, queryText, schemaName                                        string
+	queryTextOversized                                                    bool
 	execCount, runTime, lockTime, rowsExamined, rowsSent, rowsAffected    int64
 	errors, warnings, tmpDiskTables, tmpTables, sortMergePasses, sortRows int64
 	noIndexUsed, noGoodIndexUsed, selectFullJoin, selectFullRangeJoin     int64
 	selectRange, selectRangeCheck, selectScan, sortRange, sortScan        int64
 	p95, p99                                                              float64
 	maxTotalMemory                                                        int64
+	querySampleText                                                       string
+	querySampleTextOversized                                              bool
 	runTimeDelta                                                          int64
 }
 
@@ -31,10 +36,24 @@ func (r *mySQLStatementRow) scan(rows *sql.Rows, capabilities mysqlStatementCapa
 		&r.noIndexUsed, &r.noGoodIndexUsed, &r.selectFullJoin, &r.selectFullRangeJoin,
 		&r.selectRange, &r.selectRangeCheck, &r.selectScan, &r.sortRange, &r.sortScan,
 	}
-	if capabilities.mysql8DigestColumns {
+	if capabilities.digestExtendedColumns {
 		destinations = append(destinations, &r.p95, &r.p99, &r.maxTotalMemory)
 	}
-	return rows.Scan(destinations...)
+	if capabilities.querySampleTextColumn {
+		destinations = append(destinations, &r.querySampleText)
+	}
+	if err := rows.Scan(destinations...); err != nil {
+		return err
+	}
+	if len(r.queryText) > querymetrics.MaxQueryTextBytes {
+		r.queryText = querymetrics.LimitQueryText(r.queryText)
+		r.queryTextOversized = true
+	}
+	if len(r.querySampleText) > querymetrics.MaxQueryTextBytes {
+		r.querySampleText = ""
+		r.querySampleTextOversized = true
+	}
+	return nil
 }
 
 func (r *mySQLStatementRow) key() mySQLStatementKey {
