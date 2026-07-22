@@ -71,19 +71,32 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		"total_rows",
 		"total_grant_kb",
 	}
-	rows := sqlmock.NewRows(append([]string{
+	columns := append([]string{
 		"query_hash", "query_plan_hash", "plan_handle", "database_id", "statement_text", "database_name",
-	}, fields...)).AddRow(
+	}, fields...)
+	firstRows := sqlmock.NewRows(columns).AddRow(
+		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee, 0xff}, int64(7), "SELECT * FROM users WHERE id = 42", "app",
+		int64(4), int64(30_000), int64(8), int64(3), int64(80), int64(4_000),
+		int64(90_000), int64(40), int64(900),
+	)
+	secondRows := sqlmock.NewRows(columns).AddRow(
 		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee, 0xff}, int64(7), "SELECT * FROM users WHERE id = 42", "app",
 		int64(5), int64(40_000), int64(10), int64(4), int64(100), int64(5_000),
 		int64(100_000), int64(50), int64(1_024),
 	)
-	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).
+	expectedQuery := regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")
+	mock.ExpectQuery(expectedQuery).
 		WithArgs(
 			sql.Named("candidate_limit", 1_000),
 			sql.Named("lookback_seconds", 60),
 		).
-		WillReturnRows(rows)
+		WillReturnRows(firstRows)
+	mock.ExpectQuery(expectedQuery).
+		WithArgs(
+			sql.Named("candidate_limit", 1_000),
+			sql.Named("lookback_seconds", 60),
+		).
+		WillReturnRows(secondRows)
 
 	cfg := &Config{ServiceName: "sqlserver-primary", QueryMetrics: enabledQueryMetricsConfig(250)}
 	cfg.ControllerConfig.CollectionInterval = 30 * time.Second
@@ -91,6 +104,10 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
 	}, cfg, &sqlServerClient{db: db})
 	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
+	firstMetrics, err := scraper.scrape(context.Background())
+	require.NoError(t, err)
+	require.Equal(t, 0, firstMetrics.MetricCount())
+
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -168,69 +185,107 @@ func TestSQLServerStatementRowSeparatesUnknownDatabasesByPlanHandle(t *testing.T
 	require.NotEqual(t, first.key(), second.key())
 }
 
-func TestRankByElapsedTimeDelta(t *testing.T) {
+func TestSelectStatementRowsSeedsFirstScrape(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)}, nil)
 	scraper.statementQuery = statementQueryFor("", fields)
-	now := time.Now()
 
 	first := []sqlServerStatementRow{
 		statementRow("hash", "old-heavy", "app", 1_000),
 		statementRow("hash", "new-work", "app", 100),
 	}
-	scraper.rankByElapsedTimeDelta(first, now)
-	require.Equal(t, "old-heavy", string(first[0].rawQueryPlanHash))
+	require.Empty(t, scraper.selectStatementRows(first))
+	require.Len(t, scraper.state, 2)
 
 	second := []sqlServerStatementRow{
 		statementRow("hash", "old-heavy", "app", 1_001),
 		statementRow("hash", "new-work", "app", 150),
 	}
-	scraper.rankByElapsedTimeDelta(second, now.Add(time.Minute))
-	require.Equal(t, "new-work", string(second[0].rawQueryPlanHash))
+	selected := scraper.selectStatementRows(second)
+	require.Len(t, selected, 1)
+	require.Equal(t, "new-work", string(selected[0].rawQueryPlanHash))
+	require.Equal(t, int64(50), selected[0].elapsedDelta)
 }
 
-func TestSelectStatementRowsSkipsDeltaRankingWhenLimitsMatch(t *testing.T) {
+func TestSelectStatementRowsRanksWhenLimitsMatch(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
 	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(2)}
 	cfg.QueryMetrics.CandidateLimit = 2
 	scraper := newSQLServerScraper(receiver.Settings{}, cfg, nil)
 	scraper.statementQuery = statementQueryFor("", fields)
-	now := time.Now()
-	rows := []sqlServerStatementRow{
-		statementRow("hash", "recent-first", "app", 1),
+	first := []sqlServerStatementRow{
 		statementRow("hash", "larger-total", "app", 10_000),
+		statementRow("hash", "recent-work", "app", 1),
 	}
+	require.Empty(t, scraper.selectStatementRows(first))
 
-	selected := scraper.selectStatementRows(rows, now)
+	second := []sqlServerStatementRow{
+		statementRow("hash", "larger-total", "app", 10_001),
+		statementRow("hash", "recent-work", "app", 101),
+	}
+	selected := scraper.selectStatementRows(second)
 
-	require.Equal(t, "recent-first", string(selected[0].rawQueryPlanHash))
+	require.Equal(t, "recent-work", string(selected[0].rawQueryPlanHash))
 	require.Equal(t, "larger-total", string(selected[1].rawQueryPlanHash))
-	require.Empty(t, scraper.state)
 }
 
-func TestRankByElapsedTimeDeltaClampsShrunkenTotals(t *testing.T) {
+func TestSelectStatementRowsClampsShrunkenTotals(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)}, nil)
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)}, nil)
 	scraper.statementQuery = statementQueryFor("", fields)
-	now := time.Now().Truncate(time.Millisecond)
 
 	first := []sqlServerStatementRow{
 		statementRow("hash", "shrinking", "app", 10_000),
 		statementRow("hash", "growing", "app", 100),
 	}
-	scraper.rankByElapsedTimeDelta(first, now)
+	require.Empty(t, scraper.selectStatementRows(first))
 
-	// The shrinking group lost cache rows to the lookback window; its lifetime
-	// total must not be mistaken for fresh interval work.
 	second := []sqlServerStatementRow{
 		statementRow("hash", "shrinking", "app", 6_000),
 		statementRow("hash", "growing", "app", 150),
 	}
-	scraper.rankByElapsedTimeDelta(second, now.Add(time.Minute))
+	shrinkingKey := second[0].key()
+	selected := scraper.selectStatementRows(second)
 
-	require.Equal(t, "growing", string(second[0].rawQueryPlanHash))
-	require.Equal(t, int64(0), second[1].elapsedDelta)
-	require.Equal(t, int64(6_000), scraper.state[second[1].key()].totalElapsed)
+	require.Len(t, selected, 1)
+	require.Equal(t, "growing", string(selected[0].rawQueryPlanHash))
+	require.Equal(t, int64(6_000), scraper.state[shrinkingKey].totalElapsed)
+}
+
+func TestSelectStatementRowsUsesStableKeyForTies(t *testing.T) {
+	fields := []string{"total_elapsed_time"}
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)}, nil)
+	scraper.statementQuery = statementQueryFor("", fields)
+	require.Empty(t, scraper.selectStatementRows([]sqlServerStatementRow{
+		statementRow("hash", "plan-b", "app", 10),
+		statementRow("hash", "plan-a", "app", 20),
+	}))
+
+	selected := scraper.selectStatementRows([]sqlServerStatementRow{
+		statementRow("hash", "plan-b", "app", 20),
+		statementRow("hash", "plan-a", "app", 30),
+	})
+
+	require.Len(t, selected, 2)
+	require.Equal(t, "plan-a", string(selected[0].rawQueryPlanHash))
+	require.Equal(t, "plan-b", string(selected[1].rawQueryPlanHash))
+}
+
+func TestSelectStatementRowsBoundsStateToLatestCandidates(t *testing.T) {
+	fields := []string{"total_elapsed_time"}
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)}, nil)
+	scraper.statementQuery = statementQueryFor("", fields)
+	first := []sqlServerStatementRow{
+		statementRow("hash", "gone", "app", 10),
+		statementRow("hash", "kept", "app", 20),
+	}
+	require.Empty(t, scraper.selectStatementRows(first))
+
+	second := []sqlServerStatementRow{statementRow("hash", "kept", "app", 30)}
+	require.Len(t, scraper.selectStatementRows(second), 1)
+	require.Len(t, scraper.state, 1)
+	_, ok := scraper.state[first[0].key()]
+	require.False(t, ok)
 }
 
 func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
@@ -246,6 +301,16 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 
 	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)}, &sqlServerClient{db: db})
 	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
+	commentRow := sqlServerStatementRow{
+		rawQueryHash: []byte{0x01}, rawQueryPlanHash: []byte{0x02}, planHandle: []byte{0x11},
+		databaseID: sql.NullInt64{Int64: 7, Valid: true},
+	}
+	validRow := sqlServerStatementRow{
+		rawQueryHash: []byte{0x03}, rawQueryPlanHash: []byte{0x04}, planHandle: []byte{0x12},
+		databaseID: sql.NullInt64{Int64: 7, Valid: true},
+	}
+	scraper.state[commentRow.key()] = sqlServerStatementState{totalElapsed: 8_000}
+	scraper.state[validRow.key()] = sqlServerStatementState{totalElapsed: 50}
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()

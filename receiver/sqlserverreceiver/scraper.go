@@ -10,7 +10,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -37,7 +36,6 @@ type sqlServerScraper struct {
 
 type sqlServerStatementState struct {
 	totalElapsed int64
-	lastSeen     time.Time
 }
 
 func newSQLServerScraper(settings receiver.Settings, cfg *Config, client *sqlServerClient) *sqlServerScraper {
@@ -106,7 +104,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		return pmetric.NewMetrics(), fmt.Errorf("iterate SQL Server query metrics: %w", err)
 	}
 
-	selected := s.selectStatementRows(statementRows, scrapeTime)
+	selected := s.selectStatementRows(statementRows)
 	return s.buildStatementMetrics(selected, scrapeTime), nil
 }
 
@@ -140,28 +138,35 @@ func (s *sqlServerScraper) normalize(statement string) (string, bool) {
 	return strings.TrimSpace(normalized), true
 }
 
-func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow, now time.Time) []sqlServerStatementRow {
-	if s.cfg.QueryMetrics.CandidateLimit > s.cfg.QueryMetrics.Limit {
-		s.rankByElapsedTimeDelta(rows, now)
-	}
-	return rows[:min(s.cfg.QueryMetrics.Limit, len(rows))]
-}
+func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow) []sqlServerStatementRow {
+	previousState := s.state
+	nextState := make(map[string]sqlServerStatementState, len(rows))
+	selected := rows[:0]
 
-func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, now time.Time) {
 	for i := range rows {
 		row := &rows[i]
-		key := row.key()
-		total := row.values[s.statementQuery.elapsed]
-		row.elapsedDelta = total
-		if previous, ok := s.state[key]; ok {
-			row.elapsedDelta = max(total-previous.totalElapsed, 0)
+		row.stateKey = row.key()
+		totalElapsed := row.values[s.statementQuery.elapsed]
+		nextState[row.stateKey] = sqlServerStatementState{totalElapsed: totalElapsed}
+
+		previous, ok := previousState[row.stateKey]
+		if !ok || totalElapsed <= previous.totalElapsed {
+			continue
 		}
-		s.state[key] = sqlServerStatementState{totalElapsed: total, lastSeen: now}
+		row.elapsedDelta = totalElapsed - previous.totalElapsed
+		selected = append(selected, *row)
 	}
-	maps.DeleteFunc(s.state, func(_ string, previous sqlServerStatementState) bool {
-		return now.Sub(previous.lastSeen) > time.Hour
+
+	s.state = nextState
+	if len(previousState) == 0 {
+		return nil
+	}
+
+	slices.SortFunc(selected, func(a, b sqlServerStatementRow) int {
+		return cmp.Or(
+			cmp.Compare(b.elapsedDelta, a.elapsedDelta),
+			cmp.Compare(a.stateKey, b.stateKey),
+		)
 	})
-	slices.SortStableFunc(rows, func(a, b sqlServerStatementRow) int {
-		return cmp.Compare(b.elapsedDelta, a.elapsedDelta)
-	})
+	return selected[:min(s.cfg.QueryMetrics.Limit, len(selected))]
 }

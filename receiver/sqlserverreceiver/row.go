@@ -19,6 +19,7 @@ type sqlServerStatementRow struct {
 	databaseID                                   sql.NullInt64
 	values                                       []int64
 	elapsedDelta                                 int64
+	stateKey                                     string
 }
 
 func (r *sqlServerStatementRow) scan(rows *sql.Rows, fieldCount int) error {
