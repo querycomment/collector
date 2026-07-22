@@ -7,15 +7,12 @@ import (
 	"cmp"
 	"context"
 	"database/sql"
-	_ "embed"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
-	"text/template"
 	"time"
 
 	"github.com/DataDog/go-sqllexer"
@@ -27,39 +24,6 @@ import (
 	"github.com/querycomment/collector/internal/querymetrics"
 	"github.com/querycomment/collector/receiver/sqlserverreceiver/internal/metadata"
 )
-
-//go:embed templates/queryMetrics.tmpl
-var sqlServerStatementsQueryTemplate string
-
-var sqlServerStatementsQueryTmpl = template.Must(
-	template.New("sqlServerStatementsQuery").Option("missingkey=error").Parse(sqlServerStatementsQueryTemplate),
-)
-
-var sqlServerStatementFields = []string{
-	"execution_count",
-	"total_worker_time",
-	"total_physical_reads",
-	"total_logical_writes",
-	"total_logical_reads",
-	"total_clr_time",
-	"total_elapsed_time",
-	"total_rows",
-	"total_dop",
-	"total_grant_kb",
-	"total_used_grant_kb",
-	"total_ideal_grant_kb",
-	"total_reserved_threads",
-	"total_used_threads",
-	"total_columnstore_segment_reads",
-	"total_columnstore_segment_skips",
-	"total_spills",
-}
-
-type sqlServerStatementQuery struct {
-	text                string
-	fields              []string
-	executions, elapsed int // positions of execution_count and total_elapsed_time in fields
-}
 
 type sqlServerScraper struct {
 	cfg            *Config
@@ -117,7 +81,6 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		return pmetric.NewMetrics(), errors.New("SQL Server query metrics scraper is not started")
 	}
 	scrapeTime := time.Now()
-	now := pcommon.NewTimestampFromTime(scrapeTime)
 	lookback := max(int(s.cfg.ControllerConfig.CollectionInterval.Seconds())*2, 1)
 
 	rows, err := s.client.db.QueryContext(
@@ -131,21 +94,26 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	}
 	defer rows.Close()
 
-	planRows := make([]sqlServerStatementRow, 0, s.cfg.QueryMetrics.Limit)
+	statementRows := make([]sqlServerStatementRow, 0, s.cfg.QueryMetrics.CandidateLimit)
 	for rows.Next() {
 		var row sqlServerStatementRow
 		if err := row.scan(rows, len(s.statementQuery.fields)); err != nil {
 			return pmetric.NewMetrics(), fmt.Errorf("scan SQL Server query metrics: %w", err)
 		}
-		planRows = append(planRows, row)
+		statementRows = append(statementRows, row)
 	}
 	if err := rows.Err(); err != nil {
 		return pmetric.NewMetrics(), fmt.Errorf("iterate SQL Server query metrics: %w", err)
 	}
 
-	selected := s.selectStatementRows(planRows, scrapeTime)
-	for i := range selected {
-		row := &selected[i]
+	selected := s.selectStatementRows(statementRows, scrapeTime)
+	return s.buildStatementMetrics(selected, scrapeTime), nil
+}
+
+func (s *sqlServerScraper) buildStatementMetrics(rows []sqlServerStatementRow, scrapeTime time.Time) pmetric.Metrics {
+	timestamp := pcommon.NewTimestampFromTime(scrapeTime)
+	for i := range rows {
+		row := &rows[i]
 		normalized, ok := s.normalize(row.queryText)
 		if !ok {
 			continue
@@ -154,63 +122,9 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		row.queryText = querymetrics.LimitQueryText(normalized)
 		row.queryHash = hex.EncodeToString(row.rawQueryHash)
 		row.queryPlanHash = hex.EncodeToString(row.rawQueryPlanHash)
-		row.record(s.mb, now, s.statementQuery)
+		row.record(s.mb, timestamp, s.statementQuery)
 	}
-	return s.mb.Emit(), nil
-}
-
-// selectStatementRows only computes interval deltas when SQL fetched a wider
-// pool than can be emitted. Equal limits already describe the same result set,
-// so sorting and retaining counter state cannot change the selection.
-func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow, now time.Time) []sqlServerStatementRow {
-	if s.cfg.QueryMetrics.CandidateLimit > s.cfg.QueryMetrics.Limit {
-		s.rankByElapsedTimeDelta(rows, now)
-	}
-	return rows[:min(s.cfg.QueryMetrics.Limit, len(rows))]
-}
-
-func sqlServerQueryStatsColumns(ctx context.Context, db *sql.DB) (map[string]struct{}, error) {
-	rows, err := db.QueryContext(ctx, "/* qc-agent */ SELECT TOP 0 * FROM sys.dm_exec_query_stats")
-	if err != nil {
-		return nil, fmt.Errorf("inspect SQL Server query metrics columns: %w", err)
-	}
-	defer rows.Close()
-	columns, err := rows.Columns()
-	if err != nil {
-		return nil, fmt.Errorf("inspect SQL Server query metrics columns: %w", err)
-	}
-	available := make(map[string]struct{}, len(columns))
-	for _, column := range columns {
-		available[strings.ToLower(column)] = struct{}{}
-	}
-	return available, nil
-}
-
-func newSQLServerStatementQuery(available map[string]struct{}, azureSQL bool) (sqlServerStatementQuery, error) {
-	fields := make([]string, 0, len(sqlServerStatementFields))
-	for _, field := range sqlServerStatementFields {
-		if _, ok := available[field]; ok {
-			fields = append(fields, field)
-		}
-	}
-	statementQuery := sqlServerStatementQuery{
-		fields:     fields,
-		executions: slices.Index(fields, "execution_count"),
-		elapsed:    slices.Index(fields, "total_elapsed_time"),
-	}
-	if statementQuery.executions < 0 || statementQuery.elapsed < 0 {
-		return sqlServerStatementQuery{}, errors.New("sys.dm_exec_query_stats is missing execution_count or total_elapsed_time")
-	}
-	params := struct {
-		AzureSQL bool
-		Fields   []string
-	}{AzureSQL: azureSQL, Fields: fields}
-	var query strings.Builder
-	if err := sqlServerStatementsQueryTmpl.Execute(&query, params); err != nil {
-		return sqlServerStatementQuery{}, fmt.Errorf("execute SQL Server statement query template: %w", err)
-	}
-	statementQuery.text = query.String()
-	return statementQuery, nil
+	return s.mb.Emit()
 }
 
 func (s *sqlServerScraper) normalize(statement string) (string, bool) {
@@ -226,8 +140,13 @@ func (s *sqlServerScraper) normalize(statement string) (string, bool) {
 	return strings.TrimSpace(normalized), true
 }
 
-// rankByElapsedTimeDelta sorts rows in place, most recently active plans first,
-// and records every row's counters in s.state so the next scrape sees correct deltas.
+func (s *sqlServerScraper) selectStatementRows(rows []sqlServerStatementRow, now time.Time) []sqlServerStatementRow {
+	if s.cfg.QueryMetrics.CandidateLimit > s.cfg.QueryMetrics.Limit {
+		s.rankByElapsedTimeDelta(rows, now)
+	}
+	return rows[:min(s.cfg.QueryMetrics.Limit, len(rows))]
+}
+
 func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, now time.Time) {
 	for i := range rows {
 		row := &rows[i]
@@ -235,10 +154,6 @@ func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, 
 		total := row.values[s.statementQuery.elapsed]
 		row.elapsedDelta = total
 		if previous, ok := s.state[key]; ok {
-			// Group sums cover only recently executed cache rows, so a smaller
-			// total usually means members aged out of the lookback window, not
-			// new work; ranking it as the full total would let stale cumulative
-			// time crowd out genuinely active statements.
 			row.elapsedDelta = max(total-previous.totalElapsed, 0)
 		}
 		s.state[key] = sqlServerStatementState{totalElapsed: total, lastSeen: now}
@@ -249,81 +164,4 @@ func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, 
 	slices.SortStableFunc(rows, func(a, b sqlServerStatementRow) int {
 		return cmp.Compare(b.elapsedDelta, a.elapsedDelta)
 	})
-}
-
-type sqlServerStatementRow struct {
-	rawQueryHash, rawQueryPlanHash, planHandle   []byte
-	queryID, queryHash, queryPlanHash, queryText string
-	databaseName                                 string
-	databaseID                                   sql.NullInt64
-	values                                       []int64 // one per sqlServerStatementQuery.fields, in order
-	elapsedDelta                                 int64
-}
-
-func (r *sqlServerStatementRow) scan(rows *sql.Rows, fieldCount int) error {
-	r.values = make([]int64, fieldCount)
-	dest := make([]any, 0, fieldCount+6)
-	dest = append(dest, &r.rawQueryHash, &r.rawQueryPlanHash, &r.planHandle, &r.databaseID, &r.queryText, &r.databaseName)
-	for i := range r.values {
-		dest = append(dest, &r.values[i])
-	}
-	return rows.Scan(dest...)
-}
-
-func (r *sqlServerStatementRow) key() string {
-	databaseID := "unknown"
-	if r.databaseID.Valid {
-		databaseID = strconv.FormatInt(r.databaseID.Int64, 10)
-	}
-	key := databaseID + "\x00" + string(r.rawQueryHash) + "\x00" + string(r.rawQueryPlanHash)
-	if !r.databaseID.Valid {
-		key += "\x00" + string(r.planHandle)
-	}
-	return key
-}
-
-func (r *sqlServerStatementRow) record(mb *metadata.MetricsBuilder, timestamp pcommon.Timestamp, query sqlServerStatementQuery) {
-	for i, field := range query.fields {
-		value := r.values[i]
-		switch field {
-		case "execution_count":
-			mb.RecordSqlserverStmtExecutionCountDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_worker_time":
-			mb.RecordSqlserverStmtTotalWorkerTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_physical_reads":
-			mb.RecordSqlserverStmtTotalPhysicalReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_logical_writes":
-			mb.RecordSqlserverStmtTotalLogicalWritesDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_logical_reads":
-			mb.RecordSqlserverStmtTotalLogicalReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_clr_time":
-			mb.RecordSqlserverStmtTotalClrTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_elapsed_time":
-			mb.RecordSqlserverStmtTotalElapsedTimeMsDataPoint(timestamp, float64(value)/1000, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_rows":
-			mb.RecordSqlserverStmtTotalRowsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_dop":
-			mb.RecordSqlserverStmtTotalDopDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_grant_kb":
-			mb.RecordSqlserverStmtTotalGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_used_grant_kb":
-			mb.RecordSqlserverStmtTotalUsedGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_ideal_grant_kb":
-			mb.RecordSqlserverStmtTotalIdealGrantKbDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_reserved_threads":
-			mb.RecordSqlserverStmtTotalReservedThreadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_used_threads":
-			mb.RecordSqlserverStmtTotalUsedThreadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_columnstore_segment_reads":
-			mb.RecordSqlserverStmtTotalColumnstoreSegmentReadsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_columnstore_segment_skips":
-			mb.RecordSqlserverStmtTotalColumnstoreSegmentSkipsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		case "total_spills":
-			mb.RecordSqlserverStmtTotalSpillsDataPoint(timestamp, value, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-		}
-	}
-	if executions := r.values[query.executions]; executions > 0 {
-		average := float64(r.values[query.elapsed]) / float64(executions) / 1000
-		mb.RecordSqlserverStmtAvgElapsedTimeMsDataPoint(timestamp, average, r.queryID, r.queryHash, r.queryPlanHash, r.queryText, r.databaseName)
-	}
 }
