@@ -9,6 +9,7 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
+	"sort"
 	"text/template"
 	"time"
 )
@@ -25,19 +26,18 @@ type mySQLStatementState struct {
 }
 
 func mysqlStatementsQuery(capabilities mysqlStatementCapabilities, limit int, lookbackTime time.Duration) string {
-	lookbackSeconds := int(lookbackTime / time.Second)
-	if lookbackSeconds < 1 {
-		lookbackSeconds = 1
-	}
+	lookbackSeconds := max(int(lookbackTime/time.Second), 1)
 	var query bytes.Buffer
 	if err := mysqlStatementsQueryTmpl.Execute(&query, struct {
-		MySQL8DigestColumns bool
-		Limit               int
-		LookbackSeconds     int
+		DigestExtendedColumns bool
+		QuerySampleTextColumn bool
+		Limit                 int
+		LookbackSeconds       int
 	}{
-		MySQL8DigestColumns: capabilities.mysql8DigestColumns,
-		Limit:               limit,
-		LookbackSeconds:     lookbackSeconds,
+		DigestExtendedColumns: capabilities.digestExtendedColumns,
+		QuerySampleTextColumn: capabilities.querySampleTextColumn,
+		Limit:                 limit,
+		LookbackSeconds:       lookbackSeconds,
 	}); err != nil {
 		panic(fmt.Errorf("execute MySQL statement query template: %w", err))
 	}
@@ -45,13 +45,13 @@ func mysqlStatementsQuery(capabilities mysqlStatementCapabilities, limit int, lo
 }
 
 func (s *mySQLScraper) readTopStatementRows(ctx context.Context) ([]mySQLStatementRow, error) {
-	rows, err := s.db.QueryContext(ctx, s.statementsQuery)
+	rows, err := s.client.db.QueryContext(ctx, s.statementsQuery)
 	if err != nil {
 		return nil, fmt.Errorf("collect MySQL query metrics: %w", err)
 	}
 	defer rows.Close()
 
-	previous := s.state
+	previous := s.previousStatementState
 	next := make(map[mySQLStatementKey]mySQLStatementState, s.cfg.QueryMetrics.CandidateLimit)
 	top := make(mySQLStatementHeap, 0, s.cfg.QueryMetrics.Limit)
 	for rows.Next() {
@@ -64,19 +64,19 @@ func (s *mySQLScraper) readTopStatementRows(ctx context.Context) ([]mySQLStateme
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate MySQL query metrics: %w", err)
 	}
-	s.state = next
-	return []mySQLStatementRow(top), nil
+	s.previousStatementState = next
+	return top.rows(), nil
 }
 
 func (s *mySQLScraper) selectStatementRows(rows []mySQLStatementRow) []mySQLStatementRow {
-	previous := s.state
+	previous := s.previousStatementState
 	next := make(map[mySQLStatementKey]mySQLStatementState, len(rows))
 	top := make(mySQLStatementHeap, 0, s.cfg.QueryMetrics.Limit)
 	for i := range rows {
 		s.selectStatementRow(&top, next, previous, rows[i])
 	}
-	s.state = next
-	return top
+	s.previousStatementState = next
+	return top.rows()
 }
 
 func (s *mySQLScraper) selectStatementRow(
@@ -127,4 +127,12 @@ func (h *mySQLStatementHeap) add(row mySQLStatementRow, limit int) {
 	}
 	(*h)[0] = row
 	heap.Fix(h, 0)
+}
+
+func (h *mySQLStatementHeap) rows() []mySQLStatementRow {
+	rows := []mySQLStatementRow(*h)
+	sort.Slice(rows, func(i, j int) bool {
+		return rows[i].runTimeDelta > rows[j].runTimeDelta
+	})
+	return rows
 }

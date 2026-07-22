@@ -19,8 +19,7 @@ func (s *mySQLScraper) buildStatementMetrics(rows []mySQLStatementRow, scrapeTim
 	for i := range rows {
 		rows[i].record(s.mb, timestamp, s.statementCapabilities)
 	}
-	resource := querymetrics.NewDatabaseResource("mysql", s.agentVersion)
-	return s.mb.Emit(metadata.WithResource(resource))
+	return s.mb.Emit(metadata.WithResource(s.databaseResource))
 }
 
 func (r *mySQLStatementRow) record(
@@ -50,7 +49,7 @@ func (r *mySQLStatementRow) record(
 	mb.RecordMysqlStmtSelectScanDataPoint(timestamp, r.selectScan, r.queryID, queryText, r.schemaName)
 	mb.RecordMysqlStmtSortRangeDataPoint(timestamp, r.sortRange, r.queryID, queryText, r.schemaName)
 	mb.RecordMysqlStmtSortScanDataPoint(timestamp, r.sortScan, r.queryID, queryText, r.schemaName)
-	if capabilities.mysql8DigestColumns {
+	if capabilities.digestExtendedColumns {
 		mb.RecordMysqlStmtP95DataPoint(timestamp, r.p95, r.queryID, queryText, r.schemaName)
 		mb.RecordMysqlStmtP99DataPoint(timestamp, r.p99, r.queryID, queryText, r.schemaName)
 		mb.RecordMysqlStmtMaxTotalMemoryDataPoint(timestamp, r.maxTotalMemory, r.queryID, queryText, r.schemaName)
