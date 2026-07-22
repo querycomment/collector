@@ -42,7 +42,7 @@ func (s *mySQLClient) Start(ctx context.Context, _ component.Host) error {
 		return err
 	}
 	db.SetMaxOpenConns(2)
-	db.SetMaxIdleConns(2)
+	db.SetMaxIdleConns(1)
 	db.SetConnMaxLifetime(5 * time.Minute)
 	if err := db.PingContext(ctx); err != nil {
 		_ = db.Close()
