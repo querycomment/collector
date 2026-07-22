@@ -7,14 +7,18 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/pdata/pcommon"
+	"go.opentelemetry.io/collector/receiver"
 )
 
 func TestSetDatabaseResourceAttributes(t *testing.T) {
 	attributes := pcommon.NewMap()
 	attributes.PutStr("existing", "value")
 
-	SetDatabaseResourceAttributes(attributes, "mysql", "0.1.1")
+	SetDatabaseResourceAttributes(attributes, "mysql", receiver.Settings{
+		BuildInfo: component.BuildInfo{Version: "0.1.1"},
+	})
 
 	require.Equal(t, "value", attributes.AsRaw()["existing"])
 	require.Equal(t, "mysql", attributes.AsRaw()[DatabaseSystemAttribute])
@@ -23,7 +27,9 @@ func TestSetDatabaseResourceAttributes(t *testing.T) {
 }
 
 func TestNewDatabaseResource(t *testing.T) {
-	resource := NewDatabaseResource("postgresql", "0.1.1")
+	resource := NewDatabaseResource("postgresql", receiver.Settings{
+		BuildInfo: component.BuildInfo{Version: "0.1.1"},
+	})
 	attributes := resource.Attributes()
 
 	require.Equal(t, "postgresql", attributes.AsRaw()[DatabaseSystemAttribute])

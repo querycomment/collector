@@ -5,6 +5,7 @@ package querymetrics
 
 import (
 	"go.opentelemetry.io/collector/pdata/pcommon"
+	"go.opentelemetry.io/collector/receiver"
 )
 
 const (
@@ -15,20 +16,18 @@ const (
 
 // NewDatabaseResource creates a resource with the common database attributes
 // used by QueryComment metrics and logs.
-func NewDatabaseResource(databaseSystem, collectorVersion string) pcommon.Resource {
+func NewDatabaseResource(databaseSystem string, settings receiver.Settings) pcommon.Resource {
 	resource := pcommon.NewResource()
-	SetDatabaseResourceAttributes(resource.Attributes(), databaseSystem, collectorVersion)
+	SetDatabaseResourceAttributes(resource.Attributes(), databaseSystem, settings)
 	return resource
 }
 
 // SetDatabaseResourceAttributes sets the common database resource attributes
 // used by QueryComment metrics and logs.
-func SetDatabaseResourceAttributes(attributes pcommon.Map, databaseSystem, collectorVersion string) {
+func SetDatabaseResourceAttributes(attributes pcommon.Map, databaseSystem string, settings receiver.Settings) {
 	if databaseSystem != "" {
 		attributes.PutStr(DatabaseSystemAttribute, databaseSystem)
 		attributes.PutStr(DatabaseSystemNameAttribute, databaseSystem)
 	}
-	if collectorVersion != "" {
-		attributes.PutStr(CollectorVersionAttribute, collectorVersion)
-	}
+	attributes.PutStr(CollectorVersionAttribute, settings.BuildInfo.Version)
 }
