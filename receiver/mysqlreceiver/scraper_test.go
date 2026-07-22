@@ -160,7 +160,7 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 		scraper.cfg.QueryMetrics.CandidateLimit,
 		scraper.cfg.QueryMetrics.LookbackTime,
 	)
-	scraper.previousStatementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
+	scraper.statementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	mock.ExpectClose()
@@ -214,7 +214,7 @@ func TestTopMySQLStatementsUsePositiveIntervalRunTimeAndUpdateEveryCandidate(t *
 	}
 	selected := scraper.selectStatementRows(first)
 	require.Empty(t, selected)
-	require.Len(t, scraper.previousStatementState, 3)
+	require.Len(t, scraper.statementState, 3)
 
 	second := []mySQLStatementRow{
 		{queryID: "new-heavy", schemaName: "app", runTime: 510},
@@ -232,7 +232,7 @@ func TestTopMySQLStatementsUsePositiveIntervalRunTimeAndUpdateEveryCandidate(t *
 	selected = scraper.selectStatementRows(reset)
 	require.Equal(t, "old-heavy", selected[0].queryID)
 	require.Equal(t, int64(10), selected[0].runTimeDelta)
-	require.Len(t, scraper.previousStatementState, 2)
+	require.Len(t, scraper.statementState, 2)
 }
 
 func TestScrapeMySQLStatementsPublishesSelectedRows(t *testing.T) {
@@ -267,7 +267,7 @@ func TestScrapeMySQLStatementsPublishesSelectedRows(t *testing.T) {
 		scraper.cfg.QueryMetrics.CandidateLimit,
 		scraper.cfg.QueryMetrics.LookbackTime,
 	)
-	scraper.previousStatementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
+	scraper.statementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
 
 	_, err = scraper.scrape(context.Background())
 	require.NoError(t, err)
@@ -310,7 +310,7 @@ func TestScrapeMySQLStatementsAllowsNilStatementStore(t *testing.T) {
 		scraper.cfg.QueryMetrics.CandidateLimit,
 		scraper.cfg.QueryMetrics.LookbackTime,
 	)
-	scraper.previousStatementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
+	scraper.statementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
 
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)

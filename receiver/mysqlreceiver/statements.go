@@ -51,7 +51,7 @@ func (s *mySQLScraper) readTopStatementRows(ctx context.Context) ([]mySQLStateme
 	}
 	defer rows.Close()
 
-	previous := s.previousStatementState
+	previous := s.statementState
 	next := make(map[mySQLStatementKey]mySQLStatementState, s.cfg.QueryMetrics.CandidateLimit)
 	top := make(mySQLStatementHeap, 0, s.cfg.QueryMetrics.Limit)
 	for rows.Next() {
@@ -64,18 +64,18 @@ func (s *mySQLScraper) readTopStatementRows(ctx context.Context) ([]mySQLStateme
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate MySQL query metrics: %w", err)
 	}
-	s.previousStatementState = next
+	s.statementState = next
 	return top.rows(), nil
 }
 
 func (s *mySQLScraper) selectStatementRows(rows []mySQLStatementRow) []mySQLStatementRow {
-	previous := s.previousStatementState
+	previous := s.statementState
 	next := make(map[mySQLStatementKey]mySQLStatementState, len(rows))
 	top := make(mySQLStatementHeap, 0, s.cfg.QueryMetrics.Limit)
 	for i := range rows {
 		s.selectStatementRow(&top, next, previous, rows[i])
 	}
-	s.previousStatementState = next
+	s.statementState = next
 	return top.rows()
 }
 

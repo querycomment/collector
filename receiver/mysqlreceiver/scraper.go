@@ -18,14 +18,14 @@ import (
 )
 
 type mySQLScraper struct {
-	cfg                    *Config
-	client                 *mySQLClient
-	statementStore         *querymetrics.SnapshotStore[mySQLStatementRow]
-	mb                     *metadata.MetricsBuilder
-	databaseResource       pcommon.Resource
-	statementCapabilities  mysqlStatementCapabilities
-	statementsQuery        string
-	previousStatementState map[mySQLStatementKey]mySQLStatementState
+	cfg                   *Config
+	client                *mySQLClient
+	statementStore        *querymetrics.SnapshotStore[mySQLStatementRow]
+	mb                    *metadata.MetricsBuilder
+	databaseResource      pcommon.Resource
+	statementCapabilities mysqlStatementCapabilities
+	statementsQuery       string
+	statementState        map[mySQLStatementKey]mySQLStatementState
 }
 
 func newMySQLScraper(
@@ -35,12 +35,12 @@ func newMySQLScraper(
 	statementStore *querymetrics.SnapshotStore[mySQLStatementRow],
 ) *mySQLScraper {
 	return &mySQLScraper{
-		cfg:                    cfg,
-		client:                 client,
-		statementStore:         statementStore,
-		mb:                     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		databaseResource:       querymetrics.NewDatabaseResource("mysql", settings),
-		previousStatementState: make(map[mySQLStatementKey]mySQLStatementState),
+		cfg:              cfg,
+		client:           client,
+		statementStore:   statementStore,
+		mb:               metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		databaseResource: querymetrics.NewDatabaseResource("mysql", settings),
+		statementState:   make(map[mySQLStatementKey]mySQLStatementState),
 	}
 }
 
