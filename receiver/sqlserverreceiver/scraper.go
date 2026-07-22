@@ -18,7 +18,6 @@ import (
 	"time"
 
 	"github.com/DataDog/go-sqllexer"
-	_ "github.com/microsoft/go-mssqldb"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
@@ -63,14 +62,12 @@ type sqlServerStatementQuery struct {
 
 type sqlServerScraper struct {
 	cfg            *Config
-	db             *sql.DB
+	client         *sqlServerClient
 	mb             *metadata.MetricsBuilder
-	openDB         func(string, string) (*sql.DB, error)
 	obfuscator     *sqllexer.Obfuscator
 	normalizer     *sqllexer.Normalizer
 	statementQuery sqlServerStatementQuery
 	state          map[string]sqlServerStatementState
-	azureSQL       bool
 }
 
 type sqlServerStatementState struct {
@@ -78,11 +75,11 @@ type sqlServerStatementState struct {
 	lastSeen     time.Time
 }
 
-func newSQLServerScraper(settings receiver.Settings, cfg *Config) *sqlServerScraper {
+func newSQLServerScraper(settings receiver.Settings, cfg *Config, client *sqlServerClient) *sqlServerScraper {
 	return &sqlServerScraper{
 		cfg:    cfg,
+		client: client,
 		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		openDB: sql.Open,
 		obfuscator: sqllexer.NewObfuscator(
 			sqllexer.WithReplacePositionalParameter(true),
 			sqllexer.WithReplaceBoolean(true),
@@ -98,63 +95,31 @@ func newSQLServerScraper(settings receiver.Settings, cfg *Config) *sqlServerScra
 }
 
 func (s *sqlServerScraper) start(ctx context.Context, _ component.Host) error {
-	db, err := s.openDB("sqlserver", sqlServerDSN(s.cfg))
+	if s.client == nil || s.client.db == nil {
+		return errors.New("SQL Server client is not started")
+	}
+	availableColumns, err := sqlServerQueryStatsColumns(ctx, s.client.db)
 	if err != nil {
 		return err
 	}
-	db.SetMaxOpenConns(2)
-	db.SetMaxIdleConns(1)
-	db.SetConnMaxLifetime(5 * time.Minute)
-	if err := db.PingContext(ctx); err != nil {
-		_ = db.Close()
-		return fmt.Errorf("connect for SQL Server query metrics: %w", err)
-	}
-
-	var engineEdition int
-	if err := db.QueryRowContext(ctx, "/* qc-agent */ SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)").Scan(&engineEdition); err != nil {
-		_ = db.Close()
-		return fmt.Errorf("detect SQL Server engine edition: %w", err)
-	}
-	availableColumns, err := sqlServerQueryStatsColumns(ctx, db)
+	statementQuery, err := newSQLServerStatementQuery(availableColumns, s.client.azureSQL)
 	if err != nil {
-		_ = db.Close()
-		return err
-	}
-	statementQuery, err := newSQLServerStatementQuery(availableColumns, engineEdition == 5)
-	if err != nil {
-		_ = db.Close()
 		return err
 	}
 
-	s.db = db
-	s.azureSQL = engineEdition == 5
 	s.statementQuery = statementQuery
 	return nil
 }
 
-func (s *sqlServerScraper) shutdown(context.Context) error {
-	if s.db == nil {
-		return nil
-	}
-	return s.db.Close()
-}
-
-func sqlServerDSN(cfg *Config) string {
-	if cfg.DataSource != "" {
-		return cfg.DataSource
-	}
-	return fmt.Sprintf("server=%s;user id=%s;password=%s;port=%d", cfg.Server, cfg.Username, string(cfg.Password), cfg.Port)
-}
-
 func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
-	if s.db == nil {
+	if s.client == nil || s.client.db == nil {
 		return pmetric.NewMetrics(), errors.New("SQL Server query metrics scraper is not started")
 	}
 	scrapeTime := time.Now()
 	now := pcommon.NewTimestampFromTime(scrapeTime)
 	lookback := max(int(s.cfg.ControllerConfig.CollectionInterval.Seconds())*2, 1)
 
-	rows, err := s.db.QueryContext(
+	rows, err := s.client.db.QueryContext(
 		ctx,
 		s.statementQuery.text,
 		sql.Named("candidate_limit", s.cfg.QueryMetrics.CandidateLimit),

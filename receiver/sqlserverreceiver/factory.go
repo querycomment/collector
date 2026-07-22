@@ -53,11 +53,11 @@ func createMetricsReceiver(
 		return base, err
 	}
 
-	queryScraper := newSQLServerScraper(settings, cfg)
+	client := newSQLServerClient(cfg)
+	queryScraper := newSQLServerScraper(settings, cfg, client)
 	s, err := scraper.NewMetrics(
 		queryScraper.scrape,
 		scraper.WithStart(queryScraper.start),
-		scraper.WithShutdown(queryScraper.shutdown),
 	)
 	if err != nil {
 		return nil, err
@@ -71,5 +71,5 @@ func createMetricsReceiver(
 	if err != nil {
 		return nil, err
 	}
-	return receiverutil.NewCompositeMetrics(base, queries), nil
+	return receiverutil.NewCompositeMetrics(base, client, queries), nil
 }

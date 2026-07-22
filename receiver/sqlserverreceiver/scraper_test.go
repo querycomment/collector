@@ -22,7 +22,7 @@ import (
 )
 
 func TestNormalize(t *testing.T) {
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{})
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{}, nil)
 
 	got, ok := scraper.normalize(
 		"SELECT * FROM [users] AS u /* access_token=super-secret */ WHERE [email] = 'secret@example.com' AND [id] = 42",
@@ -38,31 +38,22 @@ func TestNormalize(t *testing.T) {
 	require.Contains(t, got, "AS u")
 }
 
-func TestStartDetectsCapabilitiesOnce(t *testing.T) {
-	db, mock, err := sqlmock.New(sqlmock.MonitorPingsOption(true))
+func TestStartDetectsStatementCapabilitiesOnce(t *testing.T) {
+	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
-	mock.ExpectPing()
-	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */ SELECT CAST(SERVERPROPERTY('EngineEdition') AS int)")).
-		WillReturnRows(sqlmock.NewRows([]string{"engine_edition"}).AddRow(5))
 	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */ SELECT TOP 0 * FROM sys.dm_exec_query_stats")).
 		WillReturnRows(sqlmock.NewRows([]string{"execution_count", "total_elapsed_time", "total_rows"}))
 
 	cfg := createDefaultConfig().(*Config)
-	cfg.DataSource = "sqlserver://example"
-	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
-	scraper.openDB = func(driver, dsn string) (*sql.DB, error) {
-		require.Equal(t, "sqlserver", driver)
-		require.Equal(t, "sqlserver://example", dsn)
-		return db, nil
-	}
+	client := &sqlServerClient{db: db, azureSQL: true, engineEdition: 5}
+	scraper := newSQLServerScraper(receiver.Settings{}, cfg, client)
 	require.NoError(t, scraper.start(context.Background(), nil))
-	require.True(t, scraper.azureSQL)
 	require.Equal(t, []string{"execution_count", "total_elapsed_time", "total_rows"}, scraper.statementQuery.fields)
 	require.NotContains(t, scraper.statementQuery.text, "sys.dm_exec_plan_attributes")
 	require.Contains(t, scraper.statementQuery.text, "DB_ID() AS database_id")
 	require.Contains(t, scraper.statementQuery.text, "DB_NAME() AS database_name")
 	mock.ExpectClose()
-	require.NoError(t, scraper.shutdown(context.Background()))
+	require.NoError(t, db.Close())
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
@@ -98,8 +89,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	cfg.ControllerConfig.CollectionInterval = 30 * time.Second
 	scraper := newSQLServerScraper(receiver.Settings{
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
-	}, cfg)
-	scraper.db = db
+	}, cfg, &sqlServerClient{db: db})
 	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
@@ -147,7 +137,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 
 func TestRankByElapsedTimeDelta(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)}, nil)
 	scraper.statementQuery = statementQueryFor("", fields)
 	now := time.Now()
 
@@ -170,7 +160,7 @@ func TestSelectStatementRowsSkipsDeltaRankingWhenLimitsMatch(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
 	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(2)}
 	cfg.QueryMetrics.CandidateLimit = 2
-	scraper := newSQLServerScraper(receiver.Settings{}, cfg)
+	scraper := newSQLServerScraper(receiver.Settings{}, cfg, nil)
 	scraper.statementQuery = statementQueryFor("", fields)
 	now := time.Now()
 	rows := []sqlServerStatementRow{
@@ -187,7 +177,7 @@ func TestSelectStatementRowsSkipsDeltaRankingWhenLimitsMatch(t *testing.T) {
 
 func TestRankByElapsedTimeDeltaClampsShrunkenTotals(t *testing.T) {
 	fields := []string{"total_elapsed_time"}
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)})
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(1)}, nil)
 	scraper.statementQuery = statementQueryFor("", fields)
 	now := time.Now().Truncate(time.Millisecond)
 
@@ -221,8 +211,7 @@ func TestScrapeSkipsRowsThatFailNormalization(t *testing.T) {
 		AddRow([]byte{0x03}, []byte{0x04}, "SELECT 1", "app", int64(1), int64(100))
 	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).WillReturnRows(rows)
 
-	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)})
-	scraper.db = db
+	scraper := newSQLServerScraper(receiver.Settings{}, &Config{QueryMetrics: enabledQueryMetricsConfig(2)}, &sqlServerClient{db: db})
 	scraper.statementQuery = statementQueryFor("/* qc-agent */\nWITH qstats_recent AS (", fields)
 	metrics, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
