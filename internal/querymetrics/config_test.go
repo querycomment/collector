@@ -22,7 +22,7 @@ func TestExplainPlansDefaultsAndValidation(t *testing.T) {
 	require.False(t, cfg.ExplainPlans.Enabled)
 	require.Equal(t, 10, cfg.ExplainPlans.MaxPerInterval)
 	require.Equal(t, 1_000, cfg.ExplainPlans.CacheSize)
-	require.Equal(t, time.Hour, cfg.ExplainPlans.CacheTTL)
+	require.Equal(t, 12*time.Hour, cfg.ExplainPlans.CacheTTL)
 	require.Equal(t, time.Hour, cfg.ExplainPlans.CollectionInterval)
 
 	cfg.ExplainPlans.Enabled = true

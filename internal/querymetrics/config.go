@@ -14,7 +14,7 @@ const (
 	MaxQueryTextBytes             = 4 << 10 // 4 KiB
 	defaultMaxPlansPerInterval    = 10
 	defaultPlanCacheSize          = 1_000
-	defaultPlanCacheTTL           = time.Hour
+	defaultPlanCacheTTL           = 12 * time.Hour
 	defaultPlanFailureCacheTTL    = 5 * time.Minute
 	defaultPlanQueryTimeout       = 2 * time.Second
 	defaultPlanCollectionTimeout  = 10 * time.Second
