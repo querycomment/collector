@@ -33,5 +33,11 @@ WHERE DIGEST IS NOT NULL
   AND LAST_SEEN >= NOW() - INTERVAL {{.LookbackSeconds}} SECOND
   AND SCHEMA_NAME IS NOT NULL
   AND SCHEMA_NAME NOT IN ('performance_schema', 'information_schema', 'mysql', 'sys')
+  AND (DIGEST_TEXT IS NULL OR (
+    DIGEST_TEXT NOT LIKE 'EXPLAIN %'
+    AND DIGEST_TEXT NOT LIKE '/* qc-agent */%'
+    AND DIGEST_TEXT NOT LIKE '/* otel-collector-ignore */%'
+    AND DIGEST_TEXT NOT LIKE '/* DDIGNORE */%'
+  ))
 ORDER BY LAST_SEEN DESC, SUM_TIMER_WAIT DESC
 LIMIT {{.Limit}}
