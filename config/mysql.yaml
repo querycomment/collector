@@ -37,6 +37,9 @@ receivers:
       limit: ${env:QC_QUERY_METRICS_LIMIT:-250}
       candidate_limit: ${env:QC_QUERY_METRICS_CANDIDATE_LIMIT:-10000}
       lookback_time: ${env:QC_QUERY_METRICS_LOOKBACK_TIME:-60s}
+      explain_plans:
+        enabled: ${env:QC_QUERY_PLANS_ENABLED:-false}
+        collection_interval: ${env:QC_QUERY_PLANS_COLLECTION_INTERVAL:-1h}
 
 processors:
   memory_limiter:
