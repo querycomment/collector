@@ -94,7 +94,7 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		).
 		WillReturnRows(rows)
 
-	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
+	cfg := &Config{ServiceName: "sqlserver-primary", QueryMetrics: enabledQueryMetricsConfig(250)}
 	cfg.ControllerConfig.CollectionInterval = 30 * time.Second
 	scraper := newSQLServerScraper(receiver.Settings{
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
@@ -143,10 +143,6 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 	require.Equal(t, "KiBy", grant.Unit())
 	require.Equal(t, int64(1_024), grant.Sum().DataPoints().At(0).IntValue())
 
-	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
-	require.Equal(t, "sqlserver", resourceAttributes.AsRaw()["db.system"])
-	require.Equal(t, "sqlserver", resourceAttributes.AsRaw()["db.system.name"])
-	require.Equal(t, "0.1.1", resourceAttributes.AsRaw()[querymetrics.CollectorVersionAttribute])
 }
 
 func TestRankByElapsedTimeDelta(t *testing.T) {
@@ -343,6 +339,7 @@ func TestSQLServerQueryRequiresCoreColumns(t *testing.T) {
 
 func TestConfigRequiresConnectionForQueryMetrics(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
+	cfg.ServiceName = "sqlserver-primary"
 	cfg.QueryMetrics.Enabled = true
 	require.ErrorContains(t, cfg.Validate(), "query_metrics requires datasource")
 
@@ -352,6 +349,7 @@ func TestConfigRequiresConnectionForQueryMetrics(t *testing.T) {
 
 func TestConfigValidatesCandidateLimit(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
+	cfg.ServiceName = "sqlserver-primary"
 	cfg.DataSource = "sqlserver://querycomment:test@localhost:1433?database=app"
 	cfg.QueryMetrics.Enabled = true
 	require.Equal(t, 1_000, cfg.QueryMetrics.CandidateLimit)
@@ -369,6 +367,16 @@ func TestConfigValidatesCandidateLimit(t *testing.T) {
 	disabled := defaultQueryMetricsConfig()
 	disabled.CandidateLimit = 0
 	require.NoError(t, disabled.Validate())
+}
+
+func TestConfigRequiresServiceName(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	cfg.DataSource = "sqlserver://querycomment:test@localhost:1433?database=app"
+	cfg.ServiceName = " "
+	require.ErrorContains(t, cfg.Validate(), "service_name is required")
+
+	cfg.ServiceName = "sqlserver-primary"
+	require.NoError(t, cfg.Validate())
 }
 
 func TestDefaultConfigCollectsOncePerMinute(t *testing.T) {

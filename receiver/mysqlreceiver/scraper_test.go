@@ -147,7 +147,7 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 	)
 	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
 
-	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
+	cfg := &Config{ServiceName: "mysql-primary", QueryMetrics: enabledQueryMetricsConfig(250)}
 	client := newMySQLClient(cfg)
 	statementStore := querymetrics.NewSnapshotStore[mySQLStatementRow]()
 	scraper := newMySQLScraper(receiver.Settings{
@@ -188,10 +188,6 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 	require.Equal(t, pmetric.NumberDataPointValueTypeDouble, p95.Gauge().DataPoints().At(0).ValueType())
 	require.Equal(t, 20.5, p95.Gauge().DataPoints().At(0).DoubleValue())
 
-	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
-	require.Equal(t, "mysql", resourceAttributes.AsRaw()["db.system"])
-	require.Equal(t, "mysql", resourceAttributes.AsRaw()["db.system.name"])
-	require.Equal(t, "0.1.1", resourceAttributes.AsRaw()[querymetrics.CollectorVersionAttribute])
 	require.Equal(t, "github.com/querycomment/collector", metrics.ResourceMetrics().At(0).ScopeMetrics().At(0).Scope().Name())
 }
 
@@ -341,15 +337,26 @@ func TestMySQLStatementRecordLimitsQueryTextBytes(t *testing.T) {
 func TestConfigRequiresDatabaseForQueryMetrics(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
 	cfg.QueryMetrics.Enabled = true
+	cfg.ServiceName = "mysql-primary"
 	require.ErrorContains(t, cfg.Validate(), "query_metrics requires database")
 
 	cfg.Database = "app"
 	require.NoError(t, cfg.Validate())
 }
 
+func TestConfigRequiresServiceName(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	cfg.ServiceName = " "
+	require.ErrorContains(t, cfg.Validate(), "service_name is required")
+
+	cfg.ServiceName = "mysql-primary"
+	require.NoError(t, cfg.Validate())
+}
+
 func TestQueryMetricsMetadataConfig(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
 	err := confmap.NewFromStringMap(map[string]any{
+		"service_name": "mysql-primary",
 		"query_metrics": map[string]any{
 			"enabled":         true,
 			"limit":           17,
@@ -365,6 +372,7 @@ func TestQueryMetricsMetadataConfig(t *testing.T) {
 		},
 	}).Unmarshal(cfg)
 	require.NoError(t, err)
+	require.Equal(t, "mysql-primary", cfg.ServiceName)
 	require.True(t, cfg.QueryMetrics.Enabled)
 	require.Equal(t, 17, cfg.QueryMetrics.Limit)
 	require.Equal(t, 18, cfg.QueryMetrics.CandidateLimit)

@@ -1,5 +1,6 @@
 receivers:
   sqlserver:
+    service_name: ${env:QC_SERVICE_NAME}
     datasource: ${env:SQLSERVER_DATASOURCE}
     collection_interval: 1s
     query_metrics:

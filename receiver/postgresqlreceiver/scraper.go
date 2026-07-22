@@ -42,16 +42,15 @@ const (
 )
 
 type postgresScraper struct {
-	cfg              *Config
-	db               *sql.DB
-	mb               *metadata.MetricsBuilder
-	databaseResource pcommon.Resource
-	statementsQuery  string
-	walStats         bool // pg_stat_statements exposes wal_records/wal_bytes on PostgreSQL 13+
-	openDB           func(driverName, dsn string) (*sql.DB, error)
-	obfuscator       *sqllexer.Obfuscator
-	normalizer       *sqllexer.Normalizer
-	state            map[string]postgresStatementState
+	cfg             *Config
+	db              *sql.DB
+	mb              *metadata.MetricsBuilder
+	statementsQuery string
+	walStats        bool // pg_stat_statements exposes wal_records/wal_bytes on PostgreSQL 13+
+	openDB          func(driverName, dsn string) (*sql.DB, error)
+	obfuscator      *sqllexer.Obfuscator
+	normalizer      *sqllexer.Normalizer
+	state           map[string]postgresStatementState
 }
 
 type postgresStatementState struct {
@@ -61,10 +60,9 @@ type postgresStatementState struct {
 
 func newPostgresScraper(settings receiver.Settings, cfg *Config) *postgresScraper {
 	return &postgresScraper{
-		cfg:              cfg,
-		mb:               metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		databaseResource: querymetrics.NewDatabaseResource("postgresql", settings),
-		openDB:           sql.Open,
+		cfg:    cfg,
+		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		openDB: sql.Open,
 		obfuscator: sqllexer.NewObfuscator(
 			sqllexer.WithReplacePositionalParameter(true),
 			sqllexer.WithReplaceBoolean(true),
@@ -152,7 +150,7 @@ func (s *postgresScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		row.queryText = querymetrics.LimitQueryText(normalized)
 		row.record(s.mb, timestamp, s.walStats)
 	}
-	return s.mb.Emit(metadata.WithResource(s.databaseResource)), nil
+	return s.mb.Emit(), nil
 }
 
 func (s *postgresScraper) normalize(statement string) (string, bool) {

@@ -23,6 +23,7 @@ func TestMySQLPlanScraperUsesSharedSnapshotAndCachesPlan(t *testing.T) {
 	require.NoError(t, err)
 
 	cfg := createDefaultConfig().(*Config)
+	cfg.ServiceName = "mysql-primary"
 	cfg.Database = "app"
 	cfg.QueryMetrics.Enabled = true
 	cfg.QueryMetrics.ExplainPlans.Enabled = true
@@ -52,10 +53,6 @@ func TestMySQLPlanScraperUsesSharedSnapshotAndCachesPlan(t *testing.T) {
 	logs, err := scraper.scrape(context.Background())
 	require.NoError(t, err)
 	require.Equal(t, 1, logs.LogRecordCount())
-
-	resource := logs.ResourceLogs().At(0).Resource().Attributes()
-	require.Equal(t, "mysql", resource.AsRaw()[querymetrics.DatabaseSystemAttribute])
-	require.Equal(t, "test-version", resource.AsRaw()[querymetrics.CollectorVersionAttribute])
 
 	record := logs.ResourceLogs().At(0).ScopeLogs().At(0).LogRecords().At(0)
 	require.Equal(t, mysqlExplainPlanEventName, record.EventName())

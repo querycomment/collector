@@ -14,6 +14,7 @@ import (
 	"go.opentelemetry.io/collector/scraper"
 	"go.opentelemetry.io/collector/scraper/scraperhelper"
 
+	"github.com/querycomment/collector/internal/querymetrics"
 	"github.com/querycomment/collector/internal/receiverutil"
 	"github.com/querycomment/collector/receiver/sqlserverreceiver/internal/metadata"
 )
@@ -46,6 +47,7 @@ func createMetricsReceiver(
 	next consumer.Metrics,
 ) (receiver.Metrics, error) {
 	cfg := receiverConfig.(*Config)
+	next = querymetrics.NewResourceMetricsConsumer(next, "sqlserver", cfg.ServiceName, settings)
 	base, err := upstream.NewFactory().CreateMetrics(ctx, settings, &cfg.Config, next)
 	if err != nil || !cfg.QueryMetrics.Enabled {
 		return base, err

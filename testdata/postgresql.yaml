@@ -1,5 +1,6 @@
 receivers:
   postgresql:
+    service_name: ${env:QC_SERVICE_NAME}
     endpoint: ${env:PG_HOST}:${env:PG_PORT:-5432}
     username: ${env:PG_USER}
     password: ${env:PG_PASSWORD}

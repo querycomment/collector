@@ -19,7 +19,7 @@ func (s *mySQLScraper) buildStatementMetrics(rows []mySQLStatementRow, scrapeTim
 	for i := range rows {
 		rows[i].record(s.mb, timestamp, s.statementCapabilities)
 	}
-	return s.mb.Emit(metadata.WithResource(s.databaseResource))
+	return s.mb.Emit()
 }
 
 func (r *mySQLStatementRow) record(

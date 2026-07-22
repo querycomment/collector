@@ -62,16 +62,15 @@ type sqlServerStatementQuery struct {
 }
 
 type sqlServerScraper struct {
-	cfg              *Config
-	db               *sql.DB
-	mb               *metadata.MetricsBuilder
-	databaseResource pcommon.Resource
-	openDB           func(string, string) (*sql.DB, error)
-	obfuscator       *sqllexer.Obfuscator
-	normalizer       *sqllexer.Normalizer
-	statementQuery   sqlServerStatementQuery
-	state            map[string]sqlServerStatementState
-	azureSQL         bool
+	cfg            *Config
+	db             *sql.DB
+	mb             *metadata.MetricsBuilder
+	openDB         func(string, string) (*sql.DB, error)
+	obfuscator     *sqllexer.Obfuscator
+	normalizer     *sqllexer.Normalizer
+	statementQuery sqlServerStatementQuery
+	state          map[string]sqlServerStatementState
+	azureSQL       bool
 }
 
 type sqlServerStatementState struct {
@@ -81,10 +80,9 @@ type sqlServerStatementState struct {
 
 func newSQLServerScraper(settings receiver.Settings, cfg *Config) *sqlServerScraper {
 	return &sqlServerScraper{
-		cfg:              cfg,
-		mb:               metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
-		databaseResource: querymetrics.NewDatabaseResource("sqlserver", settings),
-		openDB:           sql.Open,
+		cfg:    cfg,
+		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		openDB: sql.Open,
 		obfuscator: sqllexer.NewObfuscator(
 			sqllexer.WithReplacePositionalParameter(true),
 			sqllexer.WithReplaceBoolean(true),
@@ -192,7 +190,7 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 		row.queryPlanHash = hex.EncodeToString(row.rawQueryPlanHash)
 		row.record(s.mb, now, s.statementQuery)
 	}
-	return s.mb.Emit(metadata.WithResource(s.databaseResource)), nil
+	return s.mb.Emit(), nil
 }
 
 // selectStatementRows only computes interval deltas when SQL fetched a wider

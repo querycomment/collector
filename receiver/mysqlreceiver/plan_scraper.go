@@ -32,7 +32,6 @@ type mySQLPlanScraper struct {
 	plansCfg         querymetrics.ExplainPlansConfig
 	client           *mySQLClient
 	snapshotStore    *querymetrics.SnapshotStore[mySQLStatementRow]
-	databaseResource pcommon.Resource
 	scope            pcommon.InstrumentationScope
 	logger           *zap.Logger
 	planCache        *expirable.LRU[mySQLStatementKey, struct{}]
@@ -56,12 +55,11 @@ func newMySQLPlanScraper(
 	plansCfg := cfg.QueryMetrics.ExplainPlans
 
 	return &mySQLPlanScraper{
-		plansCfg:         plansCfg,
-		client:           client,
-		snapshotStore:    snapshotStore,
-		databaseResource: querymetrics.NewDatabaseResource("mysql", settings),
-		scope:            scope,
-		logger:           logger,
+		plansCfg:      plansCfg,
+		client:        client,
+		snapshotStore: snapshotStore,
+		scope:         scope,
+		logger:        logger,
 		planCache: expirable.NewLRU[mySQLStatementKey, struct{}](
 			plansCfg.CacheSize,
 			nil,
@@ -140,7 +138,6 @@ func (s *mySQLPlanScraper) buildPlanLogs(collectedAt time.Time, plans []mySQLPla
 		return logs
 	}
 	resourceLogs := logs.ResourceLogs().AppendEmpty()
-	s.databaseResource.CopyTo(resourceLogs.Resource())
 	scopeLogs := resourceLogs.ScopeLogs().AppendEmpty()
 	s.scope.CopyTo(scopeLogs.Scope())
 	records := scopeLogs.LogRecords()

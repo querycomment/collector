@@ -23,6 +23,7 @@ receivers:
             enabled: false
 
   sqlserver:
+    service_name: ${env:QC_SERVICE_NAME}
     datasource: ${env:SQLSERVER_DATASOURCE}
     collection_interval: 60s
     query_metrics:
@@ -41,17 +42,8 @@ processors:
     override: true
     system:
       hostname_sources: [dns, os]
-  resource/database:
+  resource/common:
     attributes:
-      - key: querycomment.collector.version
-        value: ${env:QC_COLLECTOR_VERSION:-0.1.2}
-        action: insert
-      - key: db.system
-        value: ${env:QC_DB_SYSTEM:-sqlserver}
-        action: upsert
-      - key: service.name
-        value: ${env:QC_DATABASE_NAME}
-        action: upsert
       - key: deployment.environment
         value: ${env:OTEL_ENVIRONMENT:-production}
         action: upsert
@@ -83,5 +75,5 @@ service:
   pipelines:
     metrics:
       receivers: [host_metrics, sqlserver]
-      processors: [memory_limiter, resource_detection, resource/database, batch]
+      processors: [memory_limiter, resource_detection, resource/common, batch]
       exporters: [otlp_grpc/querycomment]

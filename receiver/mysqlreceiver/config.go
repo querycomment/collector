@@ -5,6 +5,7 @@ package mysqlreceiver
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	upstream "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/mysqlreceiver"
@@ -15,7 +16,10 @@ import (
 	"github.com/querycomment/collector/receiver/mysqlreceiver/internal/metadata"
 )
 
-const QUERY_METRICS_KEY = "query_metrics"
+const (
+	QUERY_METRICS_KEY = "query_metrics"
+	SERVICE_NAME_KEY  = "service_name"
+)
 
 type QueryMetricsConfig struct {
 	querymetrics.Config           `mapstructure:",squash"`
@@ -55,11 +59,20 @@ func (c QueryMetricsConfig) Validate() error {
 
 type Config struct {
 	upstream.Config `mapstructure:",squash"`
+	ServiceName     string             `mapstructure:"service_name"`
 	QueryMetrics    QueryMetricsConfig `mapstructure:"query_metrics"`
 }
 
 func (c *Config) Unmarshal(conf *confmap.Conf) error {
 	values := conf.ToStringMap()
+	if serviceValue, ok := values[SERVICE_NAME_KEY]; ok {
+		delete(values, SERVICE_NAME_KEY)
+		serviceName, ok := serviceValue.(string)
+		if !ok {
+			return errors.New("service_name must be a string")
+		}
+		c.ServiceName = serviceName
+	}
 	queryValues, ok := values[QUERY_METRICS_KEY].(map[string]any)
 	if ok {
 		queryConf := confmap.NewFromStringMap(queryValues)
@@ -73,6 +86,9 @@ func (c *Config) Unmarshal(conf *confmap.Conf) error {
 
 func (c *Config) Validate() error {
 	err := c.QueryMetrics.Validate()
+	if strings.TrimSpace(c.ServiceName) == "" {
+		err = multierr.Append(err, errors.New("service_name is required"))
+	}
 	if c.QueryMetrics.Enabled && c.Database == "" {
 		err = multierr.Append(err, errors.New("query_metrics requires database"))
 	}

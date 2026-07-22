@@ -57,6 +57,7 @@ func createMetricsReceiver(
 	next consumer.Metrics,
 ) (receiver.Metrics, error) {
 	cfg := receiverConfig.(*Config)
+	next = querymetrics.NewResourceMetricsConsumer(next, "mysql", cfg.ServiceName, settings)
 	base, err := upstream.NewFactory().CreateMetrics(ctx, settings, &cfg.Config, next)
 	if err != nil || !cfg.QueryMetrics.Enabled {
 		return base, err
@@ -100,6 +101,7 @@ func createLogsReceiver(
 	if !cfg.QueryMetrics.Enabled || !cfg.QueryMetrics.ExplainPlans.Enabled {
 		return nil, errors.New("mysql logs require query_metrics.enabled and query_metrics.explain_plans.enabled")
 	}
+	next = querymetrics.NewResourceLogsConsumer(next, "mysql", cfg.ServiceName, settings)
 
 	state, err := loadMySQLState(settings, cfg)
 	if err != nil {

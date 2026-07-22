@@ -89,7 +89,7 @@ func TestScrapePostgresStatements(t *testing.T) {
 
 	scraper := newPostgresScraper(receiver.Settings{
 		BuildInfo: component.BuildInfo{Version: "0.1.1"},
-	}, &Config{QueryMetrics: enabledQueryMetricsConfig(250)})
+	}, &Config{ServiceName: "postgres-primary", QueryMetrics: enabledQueryMetricsConfig(250)})
 	scraper.db = db
 	scraper.applyServerVersion(160000)
 	metrics, err := scraper.scrape(context.Background())
@@ -120,10 +120,6 @@ func TestScrapePostgresStatements(t *testing.T) {
 	require.Equal(t, "ms", totalTime.Unit())
 	require.Equal(t, pmetric.NumberDataPointValueTypeDouble, totalTime.Sum().DataPoints().At(0).ValueType())
 
-	resourceAttributes := metrics.ResourceMetrics().At(0).Resource().Attributes()
-	require.Equal(t, "postgresql", resourceAttributes.AsRaw()["db.system"])
-	require.Equal(t, "postgresql", resourceAttributes.AsRaw()["db.system.name"])
-	require.Equal(t, "0.1.1", resourceAttributes.AsRaw()[querymetrics.CollectorVersionAttribute])
 	require.Equal(t, "github.com/querycomment/collector", metrics.ResourceMetrics().At(0).ScopeMetrics().At(0).Scope().Name())
 }
 
@@ -220,10 +216,23 @@ func TestConfigRequiresOneDatabaseForQueryMetrics(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
 	cfg.Username = "querycomment"
 	cfg.Password = "test"
+	cfg.ServiceName = "postgres-primary"
 	cfg.QueryMetrics.Enabled = true
 	require.ErrorContains(t, cfg.Validate(), "exactly one database")
 
 	cfg.Databases = []string{"app"}
+	require.NoError(t, cfg.Validate())
+}
+
+func TestConfigRequiresServiceName(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	cfg.Username = "querycomment"
+	cfg.Password = "test"
+	cfg.Databases = []string{"app"}
+	cfg.ServiceName = " "
+	require.ErrorContains(t, cfg.Validate(), "service_name is required")
+
+	cfg.ServiceName = "postgres-primary"
 	require.NoError(t, cfg.Validate())
 }
 
