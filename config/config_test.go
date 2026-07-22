@@ -41,7 +41,6 @@ func TestDatabaseConfigsDoNotUseProcessorForDatabaseIdentity(t *testing.T) {
 					require.NotContains(t, map[string]struct{}{
 						"service.name":                   {},
 						"db.system":                      {},
-						"db.system.name":                 {},
 						"querycomment.collector.version": {},
 					}, attribute.Key)
 				}

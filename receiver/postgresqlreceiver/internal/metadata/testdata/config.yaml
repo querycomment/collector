@@ -38,8 +38,6 @@ all_set:
   resource_attributes:
     db.system:
       enabled: true
-    db.system.name:
-      enabled: true
 none_set:
   metrics:
     postgresql.stmt.blk_read_time:
@@ -79,15 +77,9 @@ none_set:
   resource_attributes:
     db.system:
       enabled: false
-    db.system.name:
-      enabled: false
 filter_set_include:
   resource_attributes:
     db.system:
-      enabled: true
-      metrics_include:
-        - regexp: ".*"
-    db.system.name:
       enabled: true
       metrics_include:
         - regexp: ".*"
@@ -97,7 +89,3 @@ filter_set_exclude:
       enabled: true
       metrics_exclude:
         - strict: "db.system-val"
-    db.system.name:
-      enabled: true
-      metrics_exclude:
-        - strict: "db.system.name-val"

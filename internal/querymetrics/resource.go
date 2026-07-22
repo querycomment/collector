@@ -15,10 +15,9 @@ import (
 )
 
 const (
-	ServiceNameAttribute        = "service.name"
-	DatabaseSystemAttribute     = "db.system"
-	DatabaseSystemNameAttribute = "db.system.name"
-	CollectorVersionAttribute   = "querycomment.collector.version"
+	ServiceNameAttribute      = "service.name"
+	DatabaseSystemAttribute   = "db.system"
+	CollectorVersionAttribute = "querycomment.collector.version"
 )
 
 // SetDatabaseResourceAttributes sets the common database resource attributes
@@ -29,7 +28,6 @@ func SetDatabaseResourceAttributes(attributes pcommon.Map, databaseSystem string
 	}
 	if databaseSystem != "" {
 		attributes.PutStr(DatabaseSystemAttribute, databaseSystem)
-		attributes.PutStr(DatabaseSystemNameAttribute, databaseSystem)
 	}
 	attributes.PutStr(CollectorVersionAttribute, settings.BuildInfo.Version)
 }

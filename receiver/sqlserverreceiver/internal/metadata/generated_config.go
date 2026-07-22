@@ -136,16 +136,12 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 
 // ResourceAttributesConfig provides config for sqlserver resource attributes.
 type ResourceAttributesConfig struct {
-	DbSystem     ResourceAttributeConfig `mapstructure:"db.system"`
-	DbSystemName ResourceAttributeConfig `mapstructure:"db.system.name"`
+	DbSystem ResourceAttributeConfig `mapstructure:"db.system"`
 }
 
 func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	return ResourceAttributesConfig{
 		DbSystem: ResourceAttributeConfig{
-			Enabled: true,
-		},
-		DbSystemName: ResourceAttributeConfig{
 			Enabled: true,
 		},
 	}

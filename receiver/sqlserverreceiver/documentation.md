@@ -341,4 +341,3 @@ Total CPU time consumed by the statement.
 | Name | Description | Values | Enabled | Semantic Convention |
 | ---- | ----------- | ------ | ------- | ------------------- |
 | db.system | The database system. | Any Str | true | - |
-| db.system.name | The database system name. | Any Str | true | - |

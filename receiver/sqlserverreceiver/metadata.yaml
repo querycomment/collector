@@ -14,10 +14,6 @@ resource_attributes:
     enabled: true
     description: The database system.
     type: string
-  db.system.name:
-    enabled: true
-    description: The database system name.
-    type: string
 attributes:
   database_name:
     description: The database name associated with the statement.

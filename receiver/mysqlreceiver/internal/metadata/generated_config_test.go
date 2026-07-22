@@ -100,8 +100,7 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					},
 				},
 				ResourceAttributes: ResourceAttributesConfig{
-					DbSystem:     ResourceAttributeConfig{Enabled: true},
-					DbSystemName: ResourceAttributeConfig{Enabled: true},
+					DbSystem: ResourceAttributeConfig{Enabled: true},
 				},
 			},
 		},
@@ -183,8 +182,7 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					},
 				},
 				ResourceAttributes: ResourceAttributesConfig{
-					DbSystem:     ResourceAttributeConfig{Enabled: false},
-					DbSystemName: ResourceAttributeConfig{Enabled: false},
+					DbSystem: ResourceAttributeConfig{Enabled: false},
 				},
 			},
 		},
@@ -220,15 +218,13 @@ func TestResourceAttributesConfig(t *testing.T) {
 		{
 			name: "all_set",
 			want: ResourceAttributesConfig{
-				DbSystem:     ResourceAttributeConfig{Enabled: true},
-				DbSystemName: ResourceAttributeConfig{Enabled: true},
+				DbSystem: ResourceAttributeConfig{Enabled: true},
 			},
 		},
 		{
 			name: "none_set",
 			want: ResourceAttributesConfig{
-				DbSystem:     ResourceAttributeConfig{Enabled: false},
-				DbSystemName: ResourceAttributeConfig{Enabled: false},
+				DbSystem: ResourceAttributeConfig{Enabled: false},
 			},
 		},
 	}

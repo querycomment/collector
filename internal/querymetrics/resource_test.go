@@ -30,7 +30,6 @@ func TestSetDatabaseResourceAttributes(t *testing.T) {
 	require.Equal(t, "value", attributes.AsRaw()["existing"])
 	require.Equal(t, "mysql-primary", attributes.AsRaw()[ServiceNameAttribute])
 	require.Equal(t, "mysql", attributes.AsRaw()[DatabaseSystemAttribute])
-	require.Equal(t, "mysql", attributes.AsRaw()[DatabaseSystemNameAttribute])
 	require.Equal(t, "0.1.1", attributes.AsRaw()[CollectorVersionAttribute])
 }
 
@@ -56,7 +55,6 @@ func TestResourceMetricsConsumerSetsDatabaseAttributes(t *testing.T) {
 	require.Equal(t, "value", resource["existing"])
 	require.Equal(t, "mysql-primary", resource[ServiceNameAttribute])
 	require.Equal(t, "mysql", resource[DatabaseSystemAttribute])
-	require.Equal(t, "mysql", resource[DatabaseSystemNameAttribute])
 	require.Equal(t, "0.1.1", resource[CollectorVersionAttribute])
 }
 
@@ -82,6 +80,5 @@ func TestResourceLogsConsumerSetsDatabaseAttributes(t *testing.T) {
 	require.Equal(t, "value", resource["existing"])
 	require.Equal(t, "sqlserver-primary", resource[ServiceNameAttribute])
 	require.Equal(t, "sqlserver", resource[DatabaseSystemAttribute])
-	require.Equal(t, "sqlserver", resource[DatabaseSystemNameAttribute])
 	require.Equal(t, "0.1.1", resource[CollectorVersionAttribute])
 }

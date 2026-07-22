@@ -295,7 +295,7 @@ type metricMysqlStmtMaxTotalMemory struct {
 // init fills mysql.stmt.max_total_memory metric with initial data.
 func (m *metricMysqlStmtMaxTotalMemory) init() {
 	m.data.SetName("mysql.stmt.max_total_memory")
-	m.data.SetDescription("Maximum controlled memory used by the statement.")
+	m.data.SetDescription("Maximum total memory used by the statement during execution.")
 	m.data.SetUnit("By")
 	m.data.SetEmptyGauge()
 	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
@@ -1547,12 +1547,6 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 	}
 	if mbc.ResourceAttributes.DbSystem.MetricsExclude != nil {
 		mb.resourceAttributeExcludeFilter["db.system"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystem.MetricsExclude)
-	}
-	if mbc.ResourceAttributes.DbSystemName.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["db.system.name"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystemName.MetricsInclude)
-	}
-	if mbc.ResourceAttributes.DbSystemName.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["db.system.name"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystemName.MetricsExclude)
 	}
 
 	for _, op := range options {

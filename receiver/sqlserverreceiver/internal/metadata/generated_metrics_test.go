@@ -141,7 +141,6 @@ func TestMetricsBuilder(t *testing.T) {
 
 			rb := mb.NewResourceBuilder()
 			rb.SetDbSystem("db.system-val")
-			rb.SetDbSystemName("db.system.name-val")
 			res := rb.Emit()
 			metrics := mb.Emit(WithResource(res))
 

@@ -62,7 +62,7 @@ Total time spent waiting for statement locks.
 
 ### mysql.stmt.max_total_memory
 
-Maximum controlled memory used by the statement.
+Maximum total memory used by the statement during execution.
 
 | Unit | Metric Type | Value Type | Stability |
 | ---- | ----------- | ---------- | --------- |
@@ -401,4 +401,3 @@ Total warnings produced by the statement.
 | Name | Description | Values | Enabled | Semantic Convention |
 | ---- | ----------- | ------ | ------- | ------------------- |
 | db.system | The database system. | Any Str | true | - |
-| db.system.name | The database system name. | Any Str | true | - |

@@ -5,7 +5,6 @@ package mysqlreceiver
 
 import (
 	"context"
-	"errors"
 
 	upstream "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/mysqlreceiver"
 	"go.opentelemetry.io/collector/component"
@@ -99,7 +98,7 @@ func createLogsReceiver(
 ) (receiver.Logs, error) {
 	cfg := receiverConfig.(*Config)
 	if !cfg.QueryMetrics.Enabled || !cfg.QueryMetrics.ExplainPlans.Enabled {
-		return nil, errors.New("mysql logs require query_metrics.enabled and query_metrics.explain_plans.enabled")
+		return receiverutil.NewCompositeLogs(), nil
 	}
 	next = querymetrics.NewResourceLogsConsumer(next, "mysql", cfg.ServiceName, settings)
 
