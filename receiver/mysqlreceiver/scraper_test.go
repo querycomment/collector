@@ -66,7 +66,7 @@ func TestMySQLStatementsQueryTemplate(t *testing.T) {
 	require.Contains(t, standard, "COALESCE(NULLIF(DIGEST_TEXT, ''), DIGEST, '')")
 	require.Contains(t, standard, "SUM_SORT_SCAN\nFROM performance_schema.events_statements_summary_by_digest")
 	require.NotContains(t, standard, "QUANTILE_95")
-	require.Contains(t, standard, "DIGEST_TEXT NOT LIKE 'EXPLAIN %'")
+	require.NotContains(t, standard, "DIGEST_TEXT NOT LIKE")
 	require.Contains(t, standard, "LAST_SEEN >= NOW() - INTERVAL 120 SECOND")
 	require.Contains(t, standard, "SCHEMA_NAME IS NOT NULL")
 	require.Contains(t, standard, "LIMIT 25")
