@@ -4,7 +4,7 @@ scope_name: github.com/querycomment/collector
 status:
   class: receiver
   stability:
-    beta: [metrics]
+    beta: [metrics, logs]
   distributions: [querycomment]
   codeowners:
     active: [querycomment]
@@ -266,3 +266,9 @@ metrics:
       aggregation_temporality: cumulative
     attributes: [query_id, query_text, schema_name]
     stability: development
+tests:
+  config:
+  goleak:
+    ignore:
+      any:
+        - github.com/hashicorp/golang-lru/v2/expirable.NewLRU[...].func1
