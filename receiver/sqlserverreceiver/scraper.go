@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"text/template"
 	"time"
@@ -251,17 +252,18 @@ func (s *sqlServerScraper) rankByElapsedTimeDelta(rows []sqlServerStatementRow, 
 }
 
 type sqlServerStatementRow struct {
-	rawQueryHash, rawQueryPlanHash               []byte
+	rawQueryHash, rawQueryPlanHash, planHandle   []byte
 	queryID, queryHash, queryPlanHash, queryText string
 	databaseName                                 string
+	databaseID                                   sql.NullInt64
 	values                                       []int64 // one per sqlServerStatementQuery.fields, in order
 	elapsedDelta                                 int64
 }
 
 func (r *sqlServerStatementRow) scan(rows *sql.Rows, fieldCount int) error {
 	r.values = make([]int64, fieldCount)
-	dest := make([]any, 0, fieldCount+4)
-	dest = append(dest, &r.rawQueryHash, &r.rawQueryPlanHash, &r.queryText, &r.databaseName)
+	dest := make([]any, 0, fieldCount+6)
+	dest = append(dest, &r.rawQueryHash, &r.rawQueryPlanHash, &r.planHandle, &r.databaseID, &r.queryText, &r.databaseName)
 	for i := range r.values {
 		dest = append(dest, &r.values[i])
 	}
@@ -269,7 +271,15 @@ func (r *sqlServerStatementRow) scan(rows *sql.Rows, fieldCount int) error {
 }
 
 func (r *sqlServerStatementRow) key() string {
-	return r.databaseName + "\x00" + string(r.rawQueryHash) + "\x00" + string(r.rawQueryPlanHash)
+	databaseID := "unknown"
+	if r.databaseID.Valid {
+		databaseID = strconv.FormatInt(r.databaseID.Int64, 10)
+	}
+	key := databaseID + "\x00" + string(r.rawQueryHash) + "\x00" + string(r.rawQueryPlanHash)
+	if !r.databaseID.Valid {
+		key += "\x00" + string(r.planHandle)
+	}
+	return key
 }
 
 func (r *sqlServerStatementRow) record(mb *metadata.MetricsBuilder, timestamp pcommon.Timestamp, query sqlServerStatementQuery) {
