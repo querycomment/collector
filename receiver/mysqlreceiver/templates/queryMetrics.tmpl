@@ -23,10 +23,11 @@ SELECT
   SUM_SELECT_RANGE_CHECK,
   SUM_SELECT_SCAN,
   SUM_SORT_RANGE,
-  SUM_SORT_SCAN{{if .MySQL8DigestColumns}},
+  SUM_SORT_SCAN{{if .DigestExtendedColumns}},
   ROUND(QUANTILE_95 / 1000000000, 3),
   ROUND(QUANTILE_99 / 1000000000, 3),
-  MAX_TOTAL_MEMORY{{end}}
+  MAX_TOTAL_MEMORY{{end}}{{if .QuerySampleTextColumn}},
+  COALESCE(QUERY_SAMPLE_TEXT, ''){{end}}
 FROM performance_schema.events_statements_summary_by_digest
 WHERE DIGEST IS NOT NULL
   AND LAST_SEEN >= NOW() - INTERVAL {{.LookbackSeconds}} SECOND
