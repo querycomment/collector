@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"go.opentelemetry.io/collector/component"
+	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 
@@ -67,4 +68,12 @@ func (s *mySQLScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		s.statementStore.Publish(statements, scrapeTime)
 	}
 	return s.buildStatementMetrics(statements, scrapeTime), nil
+}
+
+func (s *mySQLScraper) buildStatementMetrics(rows []mySQLStatementRow, scrapeTime time.Time) pmetric.Metrics {
+	timestamp := pcommon.NewTimestampFromTime(scrapeTime)
+	for i := range rows {
+		rows[i].record(s.mb, timestamp, s.statementCapabilities)
+	}
+	return s.mb.Emit()
 }
