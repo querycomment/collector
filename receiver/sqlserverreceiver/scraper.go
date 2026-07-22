@@ -27,6 +27,7 @@ import (
 type sqlServerScraper struct {
 	cfg            *Config
 	client         *sqlServerClient
+	statementStore *querymetrics.SnapshotStore[sqlServerStatementRow]
 	mb             *metadata.MetricsBuilder
 	obfuscator     *sqllexer.Obfuscator
 	normalizer     *sqllexer.Normalizer
@@ -38,11 +39,17 @@ type sqlServerStatementState struct {
 	totalElapsed int64
 }
 
-func newSQLServerScraper(settings receiver.Settings, cfg *Config, client *sqlServerClient) *sqlServerScraper {
+func newSQLServerScraper(
+	settings receiver.Settings,
+	cfg *Config,
+	client *sqlServerClient,
+	statementStore *querymetrics.SnapshotStore[sqlServerStatementRow],
+) *sqlServerScraper {
 	return &sqlServerScraper{
-		cfg:    cfg,
-		client: client,
-		mb:     metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
+		cfg:            cfg,
+		client:         client,
+		statementStore: statementStore,
+		mb:             metadata.NewMetricsBuilder(cfg.QueryMetrics.MetricsBuilderConfig, settings),
 		obfuscator: sqllexer.NewObfuscator(
 			sqllexer.WithReplacePositionalParameter(true),
 			sqllexer.WithReplaceBoolean(true),
@@ -105,11 +112,19 @@ func (s *sqlServerScraper) scrape(ctx context.Context) (pmetric.Metrics, error) 
 	}
 
 	selected := s.selectStatementRows(statementRows)
-	return s.buildStatementMetrics(selected, scrapeTime), nil
+	metrics, prepared := s.buildStatementMetrics(selected, scrapeTime)
+	if s.statementStore != nil {
+		s.statementStore.Publish(prepared, scrapeTime)
+	}
+	return metrics, nil
 }
 
-func (s *sqlServerScraper) buildStatementMetrics(rows []sqlServerStatementRow, scrapeTime time.Time) pmetric.Metrics {
+func (s *sqlServerScraper) buildStatementMetrics(
+	rows []sqlServerStatementRow,
+	scrapeTime time.Time,
+) (pmetric.Metrics, []sqlServerStatementRow) {
 	timestamp := pcommon.NewTimestampFromTime(scrapeTime)
+	prepared := rows[:0]
 	for i := range rows {
 		row := &rows[i]
 		normalized, ok := s.normalize(row.queryText)
@@ -121,8 +136,9 @@ func (s *sqlServerScraper) buildStatementMetrics(rows []sqlServerStatementRow, s
 		row.queryHash = hex.EncodeToString(row.rawQueryHash)
 		row.queryPlanHash = hex.EncodeToString(row.rawQueryPlanHash)
 		row.record(s.mb, timestamp, s.statementQuery)
+		prepared = append(prepared, *row)
 	}
-	return s.mb.Emit()
+	return s.mb.Emit(), prepared
 }
 
 func (s *sqlServerScraper) normalize(statement string) (string, bool) {

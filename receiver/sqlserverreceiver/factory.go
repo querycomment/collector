@@ -16,10 +16,21 @@ import (
 
 	"github.com/querycomment/collector/internal/querymetrics"
 	"github.com/querycomment/collector/internal/receiverutil"
+	"github.com/querycomment/collector/internal/sharedcomponent"
 	"github.com/querycomment/collector/receiver/sqlserverreceiver/internal/metadata"
 )
 
-var queryScraperType = component.MustNewType("sqlserverquery")
+type sqlServerStateKey struct{ id component.ID }
+
+type sqlServerSharedState struct {
+	client     *sqlServerClient
+	statements *querymetrics.SnapshotStore[sqlServerStatementRow]
+}
+
+var (
+	queryScraperType = component.MustNewType("sqlserverquery")
+	sqlServerStates  = sharedcomponent.NewMap[sqlServerStateKey, *sqlServerSharedState]()
+)
 
 func NewFactory() receiver.Factory {
 	return receiver.NewFactory(
@@ -53,8 +64,11 @@ func createMetricsReceiver(
 		return base, err
 	}
 
-	client := newSQLServerClient(cfg)
-	queryScraper := newSQLServerScraper(settings, cfg, client)
+	state, err := loadSQLServerState(settings, cfg)
+	if err != nil {
+		return nil, err
+	}
+	queryScraper := newSQLServerScraper(settings, cfg, state.Unwrap().client, state.Unwrap().statements)
 	s, err := scraper.NewMetrics(
 		queryScraper.scrape,
 		scraper.WithStart(queryScraper.start),
@@ -71,5 +85,29 @@ func createMetricsReceiver(
 	if err != nil {
 		return nil, err
 	}
-	return receiverutil.NewCompositeMetrics(base, client, queries), nil
+	return receiverutil.NewCompositeMetrics(base, state, queries), nil
 }
+
+func loadSQLServerState(
+	settings receiver.Settings,
+	cfg *Config,
+) (*sharedcomponent.Component[*sqlServerSharedState], error) {
+	key := sqlServerStateKey{id: settings.ID}
+	return sqlServerStates.LoadOrStore(key, func() (*sqlServerSharedState, error) {
+		state := &sqlServerSharedState{client: newSQLServerClient(cfg)}
+		if cfg.QueryMetrics.ExplainPlans.Enabled {
+			state.statements = querymetrics.NewSnapshotStore[sqlServerStatementRow]()
+		}
+		return state, nil
+	})
+}
+
+func (s *sqlServerSharedState) Start(ctx context.Context, host component.Host) error {
+	return s.client.Start(ctx, host)
+}
+
+func (s *sqlServerSharedState) Shutdown(ctx context.Context) error {
+	return s.client.Shutdown(ctx)
+}
+
+var _ component.Component = (*sqlServerSharedState)(nil)
