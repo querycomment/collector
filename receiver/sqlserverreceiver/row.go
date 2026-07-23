@@ -17,6 +17,7 @@ type sqlServerStatementRow struct {
 	queryID, queryHash, queryPlanHash, queryText string
 	databaseName                                 string
 	databaseID                                   sql.NullInt64
+	statementStartOffset, statementEndOffset     int64
 	values                                       []int64
 	elapsedDelta                                 int64
 	stateKey                                     string
@@ -24,8 +25,18 @@ type sqlServerStatementRow struct {
 
 func (r *sqlServerStatementRow) scan(rows *sql.Rows, fieldCount int) error {
 	r.values = make([]int64, fieldCount)
-	dest := make([]any, 0, fieldCount+6)
-	dest = append(dest, &r.rawQueryHash, &r.rawQueryPlanHash, &r.planHandle, &r.databaseID, &r.queryText, &r.databaseName)
+	dest := make([]any, 0, fieldCount+8)
+	dest = append(
+		dest,
+		&r.rawQueryHash,
+		&r.rawQueryPlanHash,
+		&r.planHandle,
+		&r.statementStartOffset,
+		&r.statementEndOffset,
+		&r.databaseID,
+		&r.queryText,
+		&r.databaseName,
+	)
 	for i := range r.values {
 		dest = append(dest, &r.values[i])
 	}

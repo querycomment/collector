@@ -50,6 +50,8 @@ SELECT
   candidates.query_hash,
   candidates.query_plan_hash,
   representative.plan_handle,
+  representative.statement_start_offset,
+  representative.statement_end_offset,
   candidates.database_id,
   resolved.statement_text,
 {{if .AzureSQL}}  COALESCE(DB_NAME(), N'') AS database_name{{else}}  COALESCE(DB_NAME(candidates.database_id), N'') AS database_name{{end}}{{range .Fields}},

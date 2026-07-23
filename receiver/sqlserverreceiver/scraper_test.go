@@ -72,15 +72,18 @@ func TestScrapeSQLServerStatements(t *testing.T) {
 		"total_grant_kb",
 	}
 	columns := append([]string{
-		"query_hash", "query_plan_hash", "plan_handle", "database_id", "statement_text", "database_name",
+		"query_hash", "query_plan_hash", "plan_handle", "statement_start_offset", "statement_end_offset",
+		"database_id", "statement_text", "database_name",
 	}, fields...)
 	firstRows := sqlmock.NewRows(columns).AddRow(
-		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee, 0xff}, int64(7), "SELECT * FROM users WHERE id = 42", "app",
+		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee, 0xff}, int64(0), int64(-1),
+		int64(7), "SELECT * FROM users WHERE id = 42", "app",
 		int64(4), int64(30_000), int64(8), int64(3), int64(80), int64(4_000),
 		int64(90_000), int64(40), int64(900),
 	)
 	secondRows := sqlmock.NewRows(columns).AddRow(
-		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee, 0xff}, int64(7), "SELECT * FROM users WHERE id = 42", "app",
+		[]byte{0xaa, 0xbb}, []byte{0xcc, 0xdd}, []byte{0xee, 0xff}, int64(0), int64(-1),
+		int64(7), "SELECT * FROM users WHERE id = 42", "app",
 		int64(5), int64(40_000), int64(10), int64(4), int64(100), int64(5_000),
 		int64(100_000), int64(50), int64(1_024),
 	)
@@ -162,9 +165,10 @@ func TestSQLServerStatementRowPreservesUnknownDatabaseID(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	mock.ExpectQuery("SELECT").WillReturnRows(sqlmock.NewRows([]string{
-		"query_hash", "query_plan_hash", "plan_handle", "database_id", "statement_text", "database_name", "total_elapsed_time",
+		"query_hash", "query_plan_hash", "plan_handle", "statement_start_offset", "statement_end_offset",
+		"database_id", "statement_text", "database_name", "total_elapsed_time",
 	}).AddRow(
-		[]byte{0x01}, []byte{0x02}, []byte{0x03}, nil, "SELECT 1", "", int64(10),
+		[]byte{0x01}, []byte{0x02}, []byte{0x03}, int64(4), int64(12), nil, "SELECT 1", "", int64(10),
 	))
 
 	rows, err := db.QueryContext(context.Background(), "SELECT")
@@ -174,6 +178,8 @@ func TestSQLServerStatementRowPreservesUnknownDatabaseID(t *testing.T) {
 	require.NoError(t, row.scan(rows, 1))
 	require.False(t, row.databaseID.Valid)
 	require.Equal(t, []byte{0x03}, row.planHandle)
+	require.Equal(t, int64(4), row.statementStartOffset)
+	require.Equal(t, int64(12), row.statementEndOffset)
 	require.Empty(t, row.databaseName)
 	require.NoError(t, rows.Close())
 	mock.ExpectClose()
@@ -299,10 +305,11 @@ func TestScrapePublishesOnlyRowsThatNormalize(t *testing.T) {
 	require.NoError(t, err)
 	fields := []string{"execution_count", "total_elapsed_time"}
 	rows := sqlmock.NewRows(append([]string{
-		"query_hash", "query_plan_hash", "plan_handle", "database_id", "statement_text", "database_name",
+		"query_hash", "query_plan_hash", "plan_handle", "statement_start_offset", "statement_end_offset",
+		"database_id", "statement_text", "database_name",
 	}, fields...)).
-		AddRow([]byte{0x01}, []byte{0x02}, []byte{0x11}, int64(7), "/* comment only */", "app", int64(1), int64(9_000)).
-		AddRow([]byte{0x03}, []byte{0x04}, []byte{0x12}, int64(7), "SELECT 1", "app", int64(1), int64(100))
+		AddRow([]byte{0x01}, []byte{0x02}, []byte{0x11}, int64(0), int64(-1), int64(7), "/* comment only */", "app", int64(1), int64(9_000)).
+		AddRow([]byte{0x03}, []byte{0x04}, []byte{0x12}, int64(0), int64(-1), int64(7), "SELECT 1", "app", int64(1), int64(100))
 	mock.ExpectQuery(regexp.QuoteMeta("/* qc-agent */\nWITH qstats_recent AS (")).WillReturnRows(rows)
 
 	statementStore := querymetrics.NewSnapshotStore[sqlServerStatementRow]()
@@ -415,6 +422,8 @@ func TestSQLServerQueryAggregatesOneCoherentRepresentativeTuple(t *testing.T) {
 	require.Contains(t, query.text, "SUBSTRING(candidates.representative_tuple, 271, 10)")
 	require.Contains(t, query.text, ") AS representative(plan_handle, sql_handle, statement_start_offset, statement_end_offset)")
 	require.Contains(t, query.text, "representative.plan_handle")
+	require.Contains(t, query.text, "representative.statement_start_offset")
+	require.Contains(t, query.text, "representative.statement_end_offset")
 	require.NotContains(t, query.text, "MAX(plan_handle)")
 	require.NotContains(t, query.text, "MAX(sql_handle)")
 	require.NotContains(t, query.text, "MAX(statement_start_offset)")
@@ -522,12 +531,13 @@ func statementQueryFor(text string, fields []string) sqlServerStatementQuery {
 
 func statementRow(queryHash, queryPlanHash, databaseName string, elapsed int64) sqlServerStatementRow {
 	return sqlServerStatementRow{
-		rawQueryHash:     []byte(queryHash),
-		rawQueryPlanHash: []byte(queryPlanHash),
-		planHandle:       []byte("plan-handle"),
-		databaseID:       sql.NullInt64{Int64: 7, Valid: true},
-		databaseName:     databaseName,
-		values:           []int64{elapsed},
+		rawQueryHash:       []byte(queryHash),
+		rawQueryPlanHash:   []byte(queryPlanHash),
+		planHandle:         []byte("plan-handle"),
+		statementEndOffset: -1,
+		databaseID:         sql.NullInt64{Int64: 7, Valid: true},
+		databaseName:       databaseName,
+		values:             []int64{elapsed},
 	}
 }
 
