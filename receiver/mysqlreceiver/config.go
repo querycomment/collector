@@ -29,7 +29,7 @@ type QueryMetricsConfig struct {
 }
 
 const (
-	defaultMySQLCandidateLimit = 10_000
+	defaultMySQLCandidateLimit = 1_000
 	maxMySQLCandidateLimit     = 10_000
 	defaultMySQLLookbackTime   = time.Minute
 )
