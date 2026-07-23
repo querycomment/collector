@@ -7,9 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"strings"
-	"time"
 
 	"github.com/DataDog/datadog-agent/pkg/obfuscate"
 	"github.com/hashicorp/golang-lru/v2/expirable"
@@ -25,8 +23,12 @@ import (
 const (
 	mysqlLocalExplainProcedureQuery        = "/* qc-agent */ CALL explain_statement(?)"
 	mysqlQueryCommentExplainProcedureQuery = "/* qc-agent */ CALL querycomment.explain_statement(?)"
-	mysqlExplainPlanEventName              = "db.mysql.explain_plan"
 )
+
+type mySQLPlan struct {
+	row  *mySQLStatementRow
+	text string
+}
 
 type mySQLPlanScraper struct {
 	plansCfg         querymetrics.ExplainPlansConfig
@@ -85,14 +87,14 @@ func (s *mySQLPlanScraper) scrape(ctx context.Context) (plog.Logs, error) {
 	if len(snapshot.Rows) == 0 {
 		return plog.NewLogs(), nil
 	}
-	return s.collectExplainPlans(ctx, snapshot.Rows, snapshot.CollectedAt), nil
+	plans := s.collectExplainPlans(ctx, snapshot.Rows)
+	return s.buildPlanLogs(snapshot.CollectedAt, plans), nil
 }
 
 func (s *mySQLPlanScraper) collectExplainPlans(
 	ctx context.Context,
 	rows []mySQLStatementRow,
-	collectedAt time.Time,
-) plog.Logs {
+) []mySQLPlan {
 	collectionCtx, cancel := context.WithTimeout(ctx, s.plansCfg.CollectionTimeout)
 	defer cancel()
 
@@ -124,41 +126,7 @@ func (s *mySQLPlanScraper) collectExplainPlans(
 		s.planCache.Add(key, struct{}{})
 		plans = append(plans, mySQLPlan{row: row, text: plan})
 	}
-	return s.buildPlanLogs(collectedAt, plans)
-}
-
-type mySQLPlan struct {
-	row  *mySQLStatementRow
-	text string
-}
-
-func (s *mySQLPlanScraper) buildPlanLogs(collectedAt time.Time, plans []mySQLPlan) plog.Logs {
-	logs := plog.NewLogs()
-	if len(plans) == 0 {
-		return logs
-	}
-	resourceLogs := logs.ResourceLogs().AppendEmpty()
-	scopeLogs := resourceLogs.ScopeLogs().AppendEmpty()
-	s.scope.CopyTo(scopeLogs.Scope())
-	records := scopeLogs.LogRecords()
-	records.EnsureCapacity(len(plans))
-
-	timestamp := pcommon.NewTimestampFromTime(collectedAt)
-	for _, plan := range plans {
-		row := plan.row
-		record := records.AppendEmpty()
-		record.SetTimestamp(timestamp)
-		record.SetObservedTimestamp(timestamp)
-		record.SetEventName(mysqlExplainPlanEventName)
-		record.Body().SetStr(fmt.Sprintf("Collected MySQL explain plan for query_id: %s", row.queryID))
-		attributes := record.Attributes()
-		attributes.PutStr("db.namespace", row.schemaName)
-		attributes.PutStr("db.query.id", row.queryID)
-		attributes.PutStr("db.query.text", strings.TrimSpace(row.queryText))
-		attributes.PutStr("db.mysql.query_plan", plan.text)
-		attributes.PutStr("db.mysql.query_plan.hash", querymetrics.SQLSignature(plan.text))
-	}
-	return logs
+	return plans
 }
 
 func (s *mySQLPlanScraper) explainQuery(ctx context.Context, row *mySQLStatementRow) (string, error) {

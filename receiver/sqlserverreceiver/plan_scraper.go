@@ -8,7 +8,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/hashicorp/golang-lru/v2/expirable"
 	"go.opentelemetry.io/collector/pdata/pcommon"
@@ -20,8 +19,6 @@ import (
 	"github.com/querycomment/collector/receiver/sqlserverreceiver/internal/metadata"
 	"github.com/querycomment/collector/receiver/sqlserverreceiver/internal/planxml"
 )
-
-const sqlServerExplainPlanEventName = "db.sqlserver.explain_plan"
 
 const sqlServerPlanQuery = `
 		/* qc-agent */
@@ -146,37 +143,6 @@ func (s *sqlServerPlanScraper) collectExplainPlans(ctx context.Context, rows []s
 		plans = append(plans, sqlServerPlan{row: row, text: plan})
 	}
 	return plans
-}
-
-func (s *sqlServerPlanScraper) buildPlanLogs(collectedAt time.Time, plans []sqlServerPlan) plog.Logs {
-	logs := plog.NewLogs()
-	if len(plans) == 0 {
-		return logs
-	}
-	resourceLogs := logs.ResourceLogs().AppendEmpty()
-	scopeLogs := resourceLogs.ScopeLogs().AppendEmpty()
-	s.scope.CopyTo(scopeLogs.Scope())
-	records := scopeLogs.LogRecords()
-	records.EnsureCapacity(len(plans))
-
-	timestamp := pcommon.NewTimestampFromTime(collectedAt)
-	for _, plan := range plans {
-		row := plan.row
-		record := records.AppendEmpty()
-		record.SetTimestamp(timestamp)
-		record.SetObservedTimestamp(timestamp)
-		record.SetEventName(sqlServerExplainPlanEventName)
-		record.Body().SetStr(fmt.Sprintf("Collected SQL Server explain plan for query_id: %s", row.queryID))
-		attributes := record.Attributes()
-		attributes.PutStr("db.namespace", row.databaseName)
-		attributes.PutStr("db.query.id", row.queryID)
-		attributes.PutStr("db.query.text", row.queryText)
-		attributes.PutStr("db.sqlserver.query_hash", row.queryHash)
-		attributes.PutStr("db.sqlserver.query_plan_hash", row.queryPlanHash)
-		attributes.PutStr("db.sqlserver.query_plan", plan.text)
-		attributes.PutStr("db.sqlserver.query_plan.hash", querymetrics.SQLSignature(plan.text))
-	}
-	return logs
 }
 
 func (s *sqlServerPlanScraper) explainQuery(ctx context.Context, row *sqlServerStatementRow) (string, error) {
