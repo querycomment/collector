@@ -72,7 +72,7 @@ func (r *mySQLStatementRow) record(
 	timestamp pcommon.Timestamp,
 	capabilities mysqlStatementCapabilities,
 ) {
-	queryText := querymetrics.LimitQueryText(strings.TrimSpace(r.queryText))
+	queryText := strings.TrimSpace(r.queryText)
 	mb.RecordMysqlStmtExecCountDataPoint(timestamp, r.execCount, r.queryID, queryText, r.schemaName)
 	mb.RecordMysqlStmtRunTimeDataPoint(timestamp, r.runTime, r.queryID, queryText, r.schemaName)
 	mb.RecordMysqlStmtLockTimeDataPoint(timestamp, r.lockTime, r.queryID, queryText, r.schemaName)

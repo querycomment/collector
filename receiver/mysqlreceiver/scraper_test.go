@@ -15,12 +15,10 @@ import (
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/confmap"
-	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 
 	"github.com/querycomment/collector/internal/querymetrics"
-	"github.com/querycomment/collector/receiver/mysqlreceiver/internal/metadata"
 )
 
 func TestMySQLDSNUsesReceiverClient(t *testing.T) {
@@ -317,21 +315,46 @@ func TestScrapeMySQLStatementsAllowsNilStatementStore(t *testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestMySQLStatementRecordLimitsQueryTextBytes(t *testing.T) {
-	mb := metadata.NewMetricsBuilder(metadata.NewDefaultMetricsBuilderConfig(), receiver.Settings{})
-	row := mySQLStatementRow{
-		queryID:    "AABB",
-		queryText:  strings.Repeat("x", querymetrics.MaxQueryTextBytes+1),
-		schemaName: "app",
-		execCount:  1,
-	}
-	row.record(mb, pcommon.NewTimestampFromTime(time.Unix(1, 0)), mysqlStatementCapabilities{})
+func TestScrapeMySQLStatementsLimitsQueryTextBytes(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
 
-	metrics := mb.Emit()
+	rows := sqlmock.NewRows([]string{
+		"query_id", "query_text", "schema_name", "exec_count", "run_time", "lock_time",
+		"rows_examined", "rows_sent", "rows_affected", "errors", "warnings",
+		"tmp_disk_tables", "tmp_tables", "sort_merge_passes", "sort_rows",
+		"no_index_used", "no_good_index_used", "select_full_join", "select_full_range_join",
+		"select_range", "select_range_check", "select_scan", "sort_range", "sort_scan",
+	}).AddRow(
+		"AABB", strings.Repeat("x", querymetrics.MaxQueryTextBytes+1), "app", int64(1), int64(100), int64(0),
+		int64(0), int64(0), int64(0), int64(0), int64(0),
+		int64(0), int64(0), int64(0), int64(0),
+		int64(0), int64(0), int64(0), int64(0),
+		int64(0), int64(0), int64(0), int64(0), int64(0),
+	)
+	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
+
+	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
+	client := newMySQLClient(cfg)
+	scraper := newMySQLScraper(receiver.Settings{}, cfg, client, nil)
+	client.db = db
+	scraper.statementsQuery = mysqlStatementsQuery(
+		scraper.statementCapabilities,
+		scraper.cfg.QueryMetrics.CandidateLimit,
+		scraper.cfg.QueryMetrics.LookbackTime,
+	)
+	scraper.statementState[mySQLStatementKey{schemaName: "app", queryID: "AABB"}] = mySQLStatementState{runTime: 50}
+
+	metrics, err := scraper.scrape(context.Background())
+	require.NoError(t, err)
 	executions := findMySQLMetric(t, metrics, "mysql.stmt.exec_count")
 	queryText, ok := executions.Sum().DataPoints().At(0).Attributes().Get("query_text")
 	require.True(t, ok)
 	require.Len(t, queryText.Str(), querymetrics.MaxQueryTextBytes)
+
+	mock.ExpectClose()
+	require.NoError(t, db.Close())
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
 func TestConfigRequiresDatabaseForQueryMetrics(t *testing.T) {

@@ -154,7 +154,7 @@ func (s *mySQLPlanScraper) buildPlanLogs(collectedAt time.Time, plans []mySQLPla
 		attributes := record.Attributes()
 		attributes.PutStr("db.namespace", row.schemaName)
 		attributes.PutStr("db.query.id", row.queryID)
-		attributes.PutStr("db.query.text", querymetrics.LimitQueryText(strings.TrimSpace(row.queryText)))
+		attributes.PutStr("db.query.text", strings.TrimSpace(row.queryText))
 		attributes.PutStr("db.mysql.query_plan", plan.text)
 		attributes.PutStr("db.mysql.query_plan.hash", querymetrics.SQLSignature(plan.text))
 	}
