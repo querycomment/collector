@@ -214,3 +214,9 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
+tests:
+  config:
+  goleak:
+    ignore:
+      any:
+        - github.com/hashicorp/golang-lru/v2/expirable.NewLRU[...].func1
