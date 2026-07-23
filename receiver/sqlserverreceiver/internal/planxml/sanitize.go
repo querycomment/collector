@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"io"
 	"strings"
-	"sync"
 
 	"github.com/DataDog/datadog-agent/pkg/obfuscate"
 )
@@ -19,7 +18,6 @@ const sqlServerDBMS = "mssql"
 
 type Sanitizer struct {
 	obfuscator *obfuscate.Obfuscator
-	mu         sync.Mutex
 }
 
 func NewSanitizer() *Sanitizer {
@@ -117,20 +115,25 @@ func (s *Sanitizer) sanitize(plan []byte, maxInputBytes, maxOutputBytes int) ([]
 }
 
 func (s *Sanitizer) sanitizeAttributes(element *xml.StartElement) error {
+	attributes := element.Attr[:0]
 	for i := range element.Attr {
-		attribute := &element.Attr[i]
+		attribute := element.Attr[i]
+		if attribute.Name.Local == "xmlns" || attribute.Name.Space == "xmlns" {
+			continue
+		}
 		if !isSensitiveAttribute(attribute.Name.Local) || attribute.Value == "" {
+			attributes = append(attributes, attribute)
 			continue
 		}
 
-		s.mu.Lock()
 		obfuscated, err := s.obfuscator.ObfuscateSQLString(attribute.Value)
-		s.mu.Unlock()
 		if err != nil {
 			return fmt.Errorf("obfuscate SQL Server plan attribute %q: %w", attribute.Name.Local, err)
 		}
 		attribute.Value = obfuscated.Query
+		attributes = append(attributes, attribute)
 	}
+	element.Attr = attributes
 	return nil
 }
 

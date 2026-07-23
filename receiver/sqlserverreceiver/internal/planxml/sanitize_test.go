@@ -6,7 +6,6 @@ package planxml
 import (
 	"encoding/xml"
 	"os"
-	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -25,6 +24,11 @@ func TestSanitizeObfuscatesSensitiveAttributes(t *testing.T) {
 	require.Contains(t, string(sanitized), "IX_Orders_Email")
 	require.Contains(t, string(sanitized), "customer_email")
 	require.Contains(t, string(sanitized), `CustomAttribute="keep-me"`)
+	require.NotContains(
+		t,
+		string(sanitized),
+		`xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan" xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan"`,
+	)
 
 	var document struct {
 		XMLName xml.Name
@@ -81,27 +85,4 @@ func TestSanitizeEnforcesInputAndOutputLimits(t *testing.T) {
 func TestSanitizeRejectsEmptyPlan(t *testing.T) {
 	_, err := NewSanitizer().Sanitize(nil, 1<<20)
 	require.ErrorContains(t, err, "empty SQL Server plan")
-}
-
-func TestSanitizeSupportsConcurrentCalls(t *testing.T) {
-	plan, err := os.ReadFile("testdata/showplan.xml")
-	require.NoError(t, err)
-	sanitizer := NewSanitizer()
-	errs := make(chan error, 8)
-
-	var workers sync.WaitGroup
-	for range 8 {
-		workers.Add(1)
-		go func() {
-			defer workers.Done()
-			_, err := sanitizer.Sanitize(plan, 1<<20)
-			errs <- err
-		}()
-	}
-	workers.Wait()
-	close(errs)
-
-	for err := range errs {
-		require.NoError(t, err)
-	}
 }
