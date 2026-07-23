@@ -4,7 +4,7 @@ scope_name: github.com/querycomment/collector
 status:
   class: receiver
   stability:
-    beta: [metrics]
+    beta: [metrics, logs]
   distributions: [querycomment]
   codeowners:
     active: [querycomment]
