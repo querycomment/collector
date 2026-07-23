@@ -28,8 +28,9 @@ type sqlServerSharedState struct {
 }
 
 var (
-	queryScraperType = component.MustNewType("sqlserverquery")
-	sqlServerStates  = sharedcomponent.NewMap[sqlServerStateKey, *sqlServerSharedState]()
+	queryScraperType     = component.MustNewType("sqlserverquery")
+	queryPlanScraperType = component.MustNewType("sqlserverqueryplan")
+	sqlServerStates      = sharedcomponent.NewMap[sqlServerStateKey, *sqlServerSharedState]()
 )
 
 func NewFactory() receiver.Factory {
@@ -37,6 +38,7 @@ func NewFactory() receiver.Factory {
 		metadata.Type,
 		createDefaultConfig,
 		receiver.WithMetrics(createMetricsReceiver, metadata.MetricsStability),
+		receiver.WithLogs(createLogsReceiver, metadata.LogsStability),
 	)
 }
 
@@ -86,6 +88,52 @@ func createMetricsReceiver(
 		return nil, err
 	}
 	return receiverutil.NewCompositeMetrics(base, state, queries), nil
+}
+
+func createLogsReceiver(
+	_ context.Context,
+	settings receiver.Settings,
+	receiverConfig component.Config,
+	next consumer.Logs,
+) (receiver.Logs, error) {
+	cfg := receiverConfig.(*Config)
+	if !cfg.QueryMetrics.Enabled || !cfg.QueryMetrics.ExplainPlans.Enabled {
+		return receiverutil.NewCompositeLogs(), nil
+	}
+	next = querymetrics.NewResourceLogsConsumer(next, "sqlserver", cfg.ServiceName, settings)
+
+	state, err := loadSQLServerState(settings, cfg)
+	if err != nil {
+		return nil, err
+	}
+	planScraper := newSQLServerPlanScraper(settings, cfg, state.Unwrap().client, state.Unwrap().statements)
+	s, err := scraper.NewLogs(planScraper.scrape)
+	if err != nil {
+		return nil, err
+	}
+	planControllerConfig := sqlServerPlanControllerConfig(cfg)
+	plans, err := scraperhelper.NewLogsController(
+		&planControllerConfig,
+		settings,
+		next,
+		scraperhelper.AddFactoryWithConfig(scraper.NewFactory(
+			queryPlanScraperType,
+			nil,
+			scraper.WithLogs(func(context.Context, scraper.Settings, component.Config) (scraper.Logs, error) {
+				return s, nil
+			}, metadata.LogsStability),
+		), nil),
+	)
+	if err != nil {
+		return nil, err
+	}
+	return receiverutil.NewCompositeLogs(state, plans), nil
+}
+
+func sqlServerPlanControllerConfig(cfg *Config) scraperhelper.ControllerConfig {
+	controllerConfig := cfg.ControllerConfig
+	controllerConfig.CollectionInterval = cfg.QueryMetrics.ExplainPlans.CollectionInterval
+	return controllerConfig
 }
 
 func loadSQLServerState(

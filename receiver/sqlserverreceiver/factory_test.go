@@ -6,11 +6,23 @@ package sqlserverreceiver
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/receiver"
 )
+
+func TestSQLServerPlanControllerConfigUsesExplainPlanInterval(t *testing.T) {
+	cfg := createDefaultConfig().(*Config)
+	cfg.ControllerConfig.CollectionInterval = 20 * time.Second
+	cfg.QueryMetrics.ExplainPlans.CollectionInterval = time.Hour
+
+	planControllerConfig := sqlServerPlanControllerConfig(cfg)
+
+	require.Equal(t, time.Hour, planControllerConfig.CollectionInterval)
+	require.Equal(t, 20*time.Second, cfg.ControllerConfig.CollectionInterval)
+}
 
 func TestLoadSQLServerStateSharesByReceiverID(t *testing.T) {
 	cfg := createDefaultConfig().(*Config)
