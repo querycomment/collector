@@ -15,7 +15,7 @@ func TestSanitizeObfuscatesSensitiveAttributes(t *testing.T) {
 	plan, err := os.ReadFile("testdata/showplan.xml")
 	require.NoError(t, err)
 
-	sanitized, err := NewSanitizer().Sanitize(plan, 1<<20)
+	sanitized, err := Sanitize(plan, 1<<20)
 	require.NoError(t, err)
 	require.NotContains(t, string(sanitized), "secret@example.com")
 	require.Contains(t, string(sanitized), "SalesDB")
@@ -37,52 +37,38 @@ func TestSanitizeObfuscatesSensitiveAttributes(t *testing.T) {
 	require.Equal(t, "ShowPlanXML", document.XMLName.Local)
 }
 
-func TestSanitizeTrimsElementText(t *testing.T) {
-	sanitized, err := NewSanitizer().Sanitize([]byte(`<ShowPlanXML><Info>  useful text  </Info></ShowPlanXML>`), 1<<20)
+func TestSanitizePreservesElementText(t *testing.T) {
+	sanitized, err := Sanitize([]byte(`<ShowPlanXML><Info>  useful text  </Info></ShowPlanXML>`), 1<<20)
 	require.NoError(t, err)
-	require.Contains(t, string(sanitized), `<Info>useful text</Info>`)
-	require.NotContains(t, string(sanitized), "  useful text  ")
+	require.Contains(t, string(sanitized), `<Info>  useful text  </Info>`)
 }
 
-func TestSanitizeRejectsUnsafeOrMalformedXML(t *testing.T) {
-	tests := map[string]string{
-		"DTD":                    `<!DOCTYPE plan [<!ENTITY secret "value">]><ShowPlanXML>&secret;</ShowPlanXML>`,
-		"directive":              `<!SOMETHING value><ShowPlanXML />`,
-		"processing instruction": `<ShowPlanXML><?querycomment value?></ShowPlanXML>`,
-		"malformed":              `<ShowPlanXML><RelOp></ShowPlanXML>`,
-		"missing root":           `only text`,
-		"multiple roots":         `<ShowPlanXML /><ShowPlanXML />`,
-	}
-
-	for name, plan := range tests {
-		t.Run(name, func(t *testing.T) {
-			_, err := NewSanitizer().Sanitize([]byte(plan), 1<<20)
-			require.Error(t, err)
-		})
-	}
+func TestSanitizeReturnsXMLParserErrors(t *testing.T) {
+	_, err := Sanitize([]byte(`<ShowPlanXML><RelOp></ShowPlanXML>`), 1<<20)
+	require.Error(t, err)
 }
 
-func TestSanitizeAcceptsXMLDeclaration(t *testing.T) {
-	sanitized, err := NewSanitizer().Sanitize([]byte(`<?xml version="1.0"?><ShowPlanXML />`), 1<<20)
+func TestSanitizePreservesNonElementTokens(t *testing.T) {
+	sanitized, err := Sanitize([]byte(`<?xml version="1.0"?><ShowPlanXML />`), 1<<20)
 	require.NoError(t, err)
-	require.Equal(t, `<ShowPlanXML></ShowPlanXML>`, string(sanitized))
+	require.Equal(t, `<?xml version="1.0"?><ShowPlanXML></ShowPlanXML>`, string(sanitized))
 }
 
 func TestSanitizeEnforcesInputAndOutputLimits(t *testing.T) {
-	sanitizer := NewSanitizer()
 	plan := []byte(`<ShowPlanXML><Info>value</Info></ShowPlanXML>`)
 
-	_, err := sanitizer.Sanitize(plan, len(plan)-1)
+	_, err := Sanitize(plan, len(plan)-1)
 	require.ErrorContains(t, err, "input size limit")
 
-	_, err = sanitizer.sanitize(plan, len(plan), 8)
+	plan = []byte(`<ShowPlanXML/>`)
+	_, err = Sanitize(plan, len(plan))
 	require.ErrorContains(t, err, "output size limit")
 
-	_, err = sanitizer.Sanitize(plan, 0)
+	_, err = Sanitize(plan, 0)
 	require.ErrorContains(t, err, "must be greater than zero")
 }
 
 func TestSanitizeRejectsEmptyPlan(t *testing.T) {
-	_, err := NewSanitizer().Sanitize(nil, 1<<20)
+	_, err := Sanitize(nil, 1<<20)
 	require.ErrorContains(t, err, "empty SQL Server plan")
 }

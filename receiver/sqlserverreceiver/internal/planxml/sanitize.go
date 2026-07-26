@@ -9,49 +9,43 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"strings"
 
 	"github.com/DataDog/datadog-agent/pkg/obfuscate"
 )
 
 const sqlServerDBMS = "mssql"
 
-type Sanitizer struct {
-	obfuscator *obfuscate.Obfuscator
+var obfuscatorConfig = obfuscate.Config{
+	SQL: obfuscate.SQLConfig{
+		DBMS:            sqlServerDBMS,
+		KeepSQLAlias:    true,
+		ObfuscationMode: obfuscate.ObfuscateAndNormalize,
+	},
 }
 
-func NewSanitizer() *Sanitizer {
-	return &Sanitizer{
-		obfuscator: obfuscate.NewObfuscator(obfuscate.Config{
-			SQL: obfuscate.SQLConfig{
-				DBMS:            sqlServerDBMS,
-				KeepSQLAlias:    true,
-				ObfuscationMode: obfuscate.ObfuscateAndNormalize,
-			},
-		}),
-	}
-}
-
-func (s *Sanitizer) Sanitize(plan []byte, maxBytes int) ([]byte, error) {
-	return s.sanitize(plan, maxBytes, maxBytes)
-}
-
-func (s *Sanitizer) sanitize(plan []byte, maxInputBytes, maxOutputBytes int) ([]byte, error) {
+func Sanitize(plan []byte, maxBytes int) (sanitized []byte, err error) {
 	if len(plan) == 0 {
 		return nil, errors.New("empty SQL Server plan")
 	}
-	if maxInputBytes <= 0 || maxOutputBytes <= 0 {
+	if maxBytes <= 0 {
 		return nil, errors.New("SQL Server plan size limit must be greater than zero")
 	}
-	if len(plan) > maxInputBytes {
+	if len(plan) > maxBytes {
 		return nil, errors.New("SQL Server plan exceeds configured input size limit")
 	}
+
+	obfuscator := obfuscate.NewObfuscator(obfuscatorConfig)
+	defer obfuscator.Stop()
 
 	decoder := xml.NewDecoder(bytes.NewReader(plan))
 	var output bytes.Buffer
 	encoder := xml.NewEncoder(&output)
-	depth := 0
-	rootSeen := false
+	defer func() {
+		if closeErr := encoder.Close(); err == nil && closeErr != nil {
+			sanitized = nil
+			err = fmt.Errorf("close sanitized SQL Server plan encoder: %w", closeErr)
+		}
+	}()
 
 	for {
 		token, err := decoder.Token()
@@ -62,59 +56,28 @@ func (s *Sanitizer) sanitize(plan []byte, maxInputBytes, maxOutputBytes int) ([]
 			return nil, fmt.Errorf("parse SQL Server plan: %w", err)
 		}
 
-		encodedToken := token
-		switch token := token.(type) {
-		case xml.Directive:
-			return nil, errors.New("SQL Server plan contains an XML directive")
-		case xml.ProcInst:
-			if !strings.EqualFold(token.Target, "xml") || rootSeen {
-				return nil, errors.New("SQL Server plan contains an XML processing instruction")
-			}
-			continue
-		case xml.StartElement:
-			if depth == 0 {
-				if rootSeen {
-					return nil, errors.New("SQL Server plan contains multiple root elements")
-				}
-				rootSeen = true
-			}
-			if err := s.sanitizeAttributes(&token); err != nil {
+		if start, ok := token.(xml.StartElement); ok {
+			if err := sanitizeAttributes(&start, obfuscator); err != nil {
 				return nil, err
 			}
-			depth++
-			encodedToken = token
-		case xml.EndElement:
-			depth--
-		case xml.CharData:
-			trimmed := strings.TrimSpace(string(token))
-			if trimmed == "" {
-				continue
-			}
-			if depth == 0 {
-				return nil, errors.New("SQL Server plan contains text outside the root element")
-			}
-			token = xml.CharData(trimmed)
-			encodedToken = token
+			token = start
 		}
 
-		if err := encoder.EncodeToken(encodedToken); err != nil {
+		if err := encoder.EncodeToken(token); err != nil {
 			return nil, fmt.Errorf("encode sanitized SQL Server plan: %w", err)
 		}
 	}
 
-	if !rootSeen {
-		return nil, errors.New("SQL Server plan has no root element")
-	}
 	if err := encoder.Flush(); err != nil {
 		return nil, fmt.Errorf("encode sanitized SQL Server plan: %w", err)
 	}
-	if output.Len() > maxOutputBytes {
+	if output.Len() > maxBytes {
 		return nil, errors.New("sanitized SQL Server plan exceeds configured output size limit")
 	}
 	return output.Bytes(), nil
 }
 
-func (s *Sanitizer) sanitizeAttributes(element *xml.StartElement) error {
+func sanitizeAttributes(element *xml.StartElement, obfuscator *obfuscate.Obfuscator) error {
 	attributes := element.Attr[:0]
 	for i := range element.Attr {
 		attribute := element.Attr[i]
@@ -126,7 +89,7 @@ func (s *Sanitizer) sanitizeAttributes(element *xml.StartElement) error {
 			continue
 		}
 
-		obfuscated, err := s.obfuscator.ObfuscateSQLString(attribute.Value)
+		obfuscated, err := obfuscator.ObfuscateSQLString(attribute.Value)
 		if err != nil {
 			return fmt.Errorf("obfuscate SQL Server plan attribute %q: %w", attribute.Name.Local, err)
 		}

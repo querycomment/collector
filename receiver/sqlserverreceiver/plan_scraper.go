@@ -48,7 +48,6 @@ type sqlServerPlanScraper struct {
 	snapshotStore    *querymetrics.SnapshotStore[sqlServerStatementRow]
 	scope            pcommon.InstrumentationScope
 	logger           *zap.Logger
-	sanitizer        *planxml.Sanitizer
 	planCache        *expirable.LRU[sqlServerPlanCacheKey, struct{}]
 	planFailureCache *expirable.LRU[sqlServerPlanCacheKey, struct{}]
 }
@@ -73,7 +72,6 @@ func newSQLServerPlanScraper(
 		snapshotStore: snapshotStore,
 		scope:         scope,
 		logger:        logger,
-		sanitizer:     planxml.NewSanitizer(),
 		planCache: expirable.NewLRU[sqlServerPlanCacheKey, struct{}](
 			plansCfg.CacheSize,
 			nil,
@@ -165,7 +163,7 @@ func (s *sqlServerPlanScraper) explainQuery(ctx context.Context, row *sqlServerS
 		return "", errors.New("SQL Server query plan is unavailable")
 	}
 
-	sanitized, err := s.sanitizer.Sanitize([]byte(rawPlan.String), s.plansCfg.MaxPlanBytes)
+	sanitized, err := planxml.Sanitize([]byte(rawPlan.String), s.plansCfg.MaxPlanBytes)
 	if err != nil {
 		return "", fmt.Errorf("sanitize SQL Server query plan: %w", err)
 	}
