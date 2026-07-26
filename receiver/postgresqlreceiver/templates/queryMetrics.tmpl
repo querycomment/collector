@@ -3,7 +3,6 @@ SELECT
   pgss.queryid::text,
   pgss.dbid::bigint,
   pgss.userid::bigint,
-  pgss.query,
   COALESCE(pg_database.datname, 'unknown'),
   COALESCE(pg_roles.rolname, 'unknown'),
   pgss.calls,
@@ -23,7 +22,7 @@ SELECT
   pgss.wal_bytes,
 {{end}}  {{.ReadTime}},
   {{.WriteTime}}
-FROM pg_stat_statements AS pgss
+FROM pg_stat_statements(false) AS pgss
 LEFT JOIN pg_roles ON pgss.userid = pg_roles.oid
 LEFT JOIN pg_database ON pgss.dbid = pg_database.oid
 WHERE pgss.queryid IS NOT NULL
