@@ -1,5 +1,5 @@
 receivers:
-  postgresql:
+  qc_postgresql:
     service_name: ${env:QC_SERVICE_NAME}
     endpoint: ${env:PG_HOST}:${env:PG_PORT:-5432}
     username: ${env:PG_USER}
@@ -24,8 +24,8 @@ exporters:
 service:
   pipelines:
     metrics:
-      receivers: [postgresql]
+      receivers: [qc_postgresql]
       exporters: [debug]
     logs:
-      receivers: [postgresql]
+      receivers: [qc_postgresql]
       exporters: [debug]

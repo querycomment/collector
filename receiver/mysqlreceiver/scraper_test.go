@@ -143,7 +143,7 @@ func TestScrapeMySQLStatementsUsesCachedQueryShape(t *testing.T) {
 		int64(12), int64(13), int64(14), int64(15), int64(16),
 		20.5, 30.5, int64(4096),
 	)
-	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 1000").WillReturnRows(rows)
 
 	cfg := &Config{ServiceName: "mysql-primary", QueryMetrics: enabledQueryMetricsConfig(250)}
 	client := newMySQLClient(cfg)
@@ -248,7 +248,7 @@ func TestScrapeMySQLStatementsPublishesSelectedRows(t *testing.T) {
 		int64(12), int64(13), int64(14), int64(15), int64(16),
 		"SELECT * FROM users WHERE id = 7",
 	)
-	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 1000").WillReturnRows(rows)
 
 	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
 	client := newMySQLClient(cfg)
@@ -293,7 +293,7 @@ func TestScrapeMySQLStatementsAllowsNilStatementStore(t *testing.T) {
 		int64(0), int64(0), int64(0), int64(0),
 		int64(0), int64(0), int64(0), int64(0), int64(0),
 	)
-	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 1000").WillReturnRows(rows)
 
 	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
 	client := newMySQLClient(cfg)
@@ -332,7 +332,7 @@ func TestScrapeMySQLStatementsLimitsQueryTextBytes(t *testing.T) {
 		int64(0), int64(0), int64(0), int64(0),
 		int64(0), int64(0), int64(0), int64(0), int64(0),
 	)
-	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 10000").WillReturnRows(rows)
+	mock.ExpectQuery("(?s)FROM performance_schema.events_statements_summary_by_digest.*LIMIT 1000").WillReturnRows(rows)
 
 	cfg := &Config{QueryMetrics: enabledQueryMetricsConfig(250)}
 	client := newMySQLClient(cfg)

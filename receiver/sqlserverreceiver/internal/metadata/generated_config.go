@@ -27,7 +27,7 @@ func (ms *MetricConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
-// MetricsConfig provides config for sqlserver metrics.
+// MetricsConfig provides config for qc_sqlserver metrics.
 type MetricsConfig struct {
 	SqlserverStmtAvgElapsedTimeMs             MetricConfig `mapstructure:"sqlserver.stmt.avg_elapsed_time_ms"`
 	SqlserverStmtExecutionCount               MetricConfig `mapstructure:"sqlserver.stmt.execution_count"`
@@ -134,7 +134,7 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
-// ResourceAttributesConfig provides config for sqlserver resource attributes.
+// ResourceAttributesConfig provides config for qc_sqlserver resource attributes.
 type ResourceAttributesConfig struct {
 	DbSystem ResourceAttributeConfig `mapstructure:"db.system"`
 }
@@ -147,7 +147,7 @@ func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	}
 }
 
-// MetricsBuilderConfig is a configuration for sqlserver metrics builder.
+// MetricsBuilderConfig is a configuration for qc_sqlserver metrics builder.
 type MetricsBuilderConfig struct {
 	Metrics            MetricsConfig            `mapstructure:"metrics"`
 	ResourceAttributes ResourceAttributesConfig `mapstructure:"resource_attributes"`

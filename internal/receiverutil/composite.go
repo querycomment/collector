@@ -63,6 +63,13 @@ func NewCompositeLogs(components ...component.Component) *CompositeLogs {
 	return &CompositeLogs{composite: newComposite(components)}
 }
 
+// SettingsWithType preserves a receiver's configured name and telemetry
+// settings while adapting its type for a wrapped receiver implementation.
+func SettingsWithType(settings receiver.Settings, typ component.Type) receiver.Settings {
+	settings.ID = component.NewIDWithName(typ, settings.ID.Name())
+	return settings
+}
+
 var (
 	_ receiver.Metrics = (*CompositeMetrics)(nil)
 	_ receiver.Logs    = (*CompositeLogs)(nil)

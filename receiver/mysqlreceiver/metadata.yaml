@@ -1,4 +1,4 @@
-type: mysql
+type: qc_mysql
 display_name: QueryComment MySQL Receiver
 scope_name: github.com/querycomment/collector
 status:

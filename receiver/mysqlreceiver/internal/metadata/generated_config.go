@@ -27,7 +27,7 @@ func (ms *MetricConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
-// MetricsConfig provides config for mysql metrics.
+// MetricsConfig provides config for qc_mysql metrics.
 type MetricsConfig struct {
 	MysqlStmtErrors              MetricConfig `mapstructure:"mysql.stmt.errors"`
 	MysqlStmtExecCount           MetricConfig `mapstructure:"mysql.stmt.exec_count"`
@@ -158,7 +158,7 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
-// ResourceAttributesConfig provides config for mysql resource attributes.
+// ResourceAttributesConfig provides config for qc_mysql resource attributes.
 type ResourceAttributesConfig struct {
 	DbSystem ResourceAttributeConfig `mapstructure:"db.system"`
 }
@@ -171,7 +171,7 @@ func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	}
 }
 
-// MetricsBuilderConfig is a configuration for mysql metrics builder.
+// MetricsBuilderConfig is a configuration for qc_mysql metrics builder.
 type MetricsBuilderConfig struct {
 	Metrics            MetricsConfig            `mapstructure:"metrics"`
 	ResourceAttributes ResourceAttributesConfig `mapstructure:"resource_attributes"`

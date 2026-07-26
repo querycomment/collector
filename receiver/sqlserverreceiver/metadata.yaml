@@ -1,4 +1,4 @@
-type: sqlserver
+type: qc_sqlserver
 display_name: QueryComment SQL Server Receiver
 scope_name: github.com/querycomment/collector
 status:

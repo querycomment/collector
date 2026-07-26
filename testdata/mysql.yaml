@@ -1,5 +1,5 @@
 receivers:
-  mysql:
+  qc_mysql:
     service_name: ${env:QC_SERVICE_NAME}
     endpoint: ${env:MYSQL_HOST}:${env:MYSQL_PORT:-3306}
     username: ${env:MYSQL_USER}
@@ -12,6 +12,9 @@ receivers:
     query_metrics:
       enabled: true
       limit: 250
+      explain_plans:
+        enabled: true
+        collection_interval: 1m
 
 exporters:
   debug:
@@ -20,5 +23,8 @@ exporters:
 service:
   pipelines:
     metrics:
-      receivers: [mysql]
+      receivers: [qc_mysql]
+      exporters: [debug]
+    logs:
+      receivers: [qc_mysql]
       exporters: [debug]

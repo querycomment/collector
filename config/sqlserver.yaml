@@ -22,7 +22,7 @@ receivers:
           system.network.connections:
             enabled: false
 
-  sqlserver:
+  qc_sqlserver:
     service_name: ${env:QC_SERVICE_NAME}
     datasource: ${env:SQLSERVER_DATASOURCE}
     collection_interval: 60s
@@ -74,6 +74,6 @@ service:
   extensions: [health_check]
   pipelines:
     metrics:
-      receivers: [host_metrics, sqlserver]
+      receivers: [host_metrics, qc_sqlserver]
       processors: [memory_limiter, resource_detection, resource/common, batch]
       exporters: [otlp_grpc/querycomment]

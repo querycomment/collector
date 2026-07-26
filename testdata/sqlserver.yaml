@@ -1,5 +1,5 @@
 receivers:
-  sqlserver:
+  qc_sqlserver:
     service_name: ${env:QC_SERVICE_NAME}
     datasource: ${env:SQLSERVER_DATASOURCE}
     collection_interval: 1s
@@ -15,5 +15,5 @@ exporters:
 service:
   pipelines:
     metrics:
-      receivers: [sqlserver]
+      receivers: [qc_sqlserver]
       exporters: [debug]

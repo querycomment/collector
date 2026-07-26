@@ -16,9 +16,9 @@ func TestDatabaseConfigsRequireReceiverServiceName(t *testing.T) {
 		file     string
 		receiver string
 	}{
-		{file: "mysql.yaml", receiver: "mysql"},
-		{file: "postgresql.yaml", receiver: "postgresql"},
-		{file: "sqlserver.yaml", receiver: "sqlserver"},
+		{file: "mysql.yaml", receiver: "qc_mysql"},
+		{file: "postgresql.yaml", receiver: "qc_postgresql"},
+		{file: "sqlserver.yaml", receiver: "qc_sqlserver"},
 	} {
 		t.Run(test.file, func(t *testing.T) {
 			cfg := readConfig(t, test.file)
@@ -54,11 +54,25 @@ func TestPostgresConfigWiresExplainPlanLogs(t *testing.T) {
 		t.Run(file, func(t *testing.T) {
 			cfg := readConfig(t, file)
 
-			queryMetrics := cfg.Receivers["postgresql"]["query_metrics"].(map[string]any)
+			queryMetrics := cfg.Receivers["qc_postgresql"]["query_metrics"].(map[string]any)
 			explainPlans := queryMetrics["explain_plans"].(map[string]any)
 			require.Contains(t, explainPlans, "enabled")
 			require.Contains(t, explainPlans, "collection_interval")
-			require.Contains(t, cfg.Service.Pipelines["logs"].Receivers, "postgresql")
+			require.Contains(t, cfg.Service.Pipelines["logs"].Receivers, "qc_postgresql")
+		})
+	}
+}
+
+func TestMySQLConfigWiresExplainPlanLogs(t *testing.T) {
+	for _, file := range []string{"mysql.yaml", "../testdata/mysql.yaml"} {
+		t.Run(file, func(t *testing.T) {
+			cfg := readConfig(t, file)
+
+			queryMetrics := cfg.Receivers["qc_mysql"]["query_metrics"].(map[string]any)
+			explainPlans := queryMetrics["explain_plans"].(map[string]any)
+			require.Contains(t, explainPlans, "enabled")
+			require.Contains(t, explainPlans, "collection_interval")
+			require.Contains(t, cfg.Service.Pipelines["logs"].Receivers, "qc_mysql")
 		})
 	}
 }
