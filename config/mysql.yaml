@@ -85,6 +85,10 @@ service:
   extensions: [health_check]
   pipelines:
     metrics:
-      receivers: [host_metrics, mysql]
+      receivers: [host_metrics, qc_mysql]
+      processors: [memory_limiter, resource_detection, resource/common, batch]
+      exporters: [otlp_grpc/querycomment]
+    logs:
+      receivers: [qc_mysql]
       processors: [memory_limiter, resource_detection, resource/common, batch]
       exporters: [otlp_grpc/querycomment]
