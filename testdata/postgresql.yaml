@@ -13,6 +13,9 @@ receivers:
     query_metrics:
       enabled: true
       limit: 250
+      explain_plans:
+        enabled: ${env:QC_QUERY_PLANS_ENABLED:-false}
+        collection_interval: ${env:QC_QUERY_PLANS_COLLECTION_INTERVAL:-1m}
 
 exporters:
   debug:
@@ -21,5 +24,8 @@ exporters:
 service:
   pipelines:
     metrics:
+      receivers: [postgresql]
+      exporters: [debug]
+    logs:
       receivers: [postgresql]
       exporters: [debug]

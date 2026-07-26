@@ -49,9 +49,32 @@ func TestDatabaseConfigsDoNotUseProcessorForDatabaseIdentity(t *testing.T) {
 	}
 }
 
+func TestPostgresConfigWiresExplainPlanLogs(t *testing.T) {
+	for _, file := range []string{"postgresql.yaml", "../testdata/postgresql.yaml"} {
+		t.Run(file, func(t *testing.T) {
+			cfg := readConfig(t, file)
+
+			queryMetrics := cfg.Receivers["postgresql"]["query_metrics"].(map[string]any)
+			explainPlans := queryMetrics["explain_plans"].(map[string]any)
+			require.Contains(t, explainPlans, "enabled")
+			require.Contains(t, explainPlans, "collection_interval")
+			require.Contains(t, cfg.Service.Pipelines["logs"].Receivers, "postgresql")
+		})
+	}
+}
+
 type configFile struct {
 	Receivers  map[string]map[string]any `yaml:"receivers"`
 	Processors map[string]processor      `yaml:"processors"`
+	Service    serviceConfig             `yaml:"service"`
+}
+
+type serviceConfig struct {
+	Pipelines map[string]pipeline `yaml:"pipelines"`
+}
+
+type pipeline struct {
+	Receivers []string `yaml:"receivers"`
 }
 
 type processor struct {

@@ -37,6 +37,9 @@ receivers:
     query_metrics:
       enabled: ${env:QC_QUERY_METRICS_ENABLED:-true}
       limit: ${env:QC_QUERY_METRICS_LIMIT:-250}
+      explain_plans:
+        enabled: ${env:QC_QUERY_PLANS_ENABLED:-false}
+        collection_interval: ${env:QC_QUERY_PLANS_COLLECTION_INTERVAL:-1h}
 
 processors:
   memory_limiter:
@@ -82,5 +85,9 @@ service:
   pipelines:
     metrics:
       receivers: [host_metrics, postgresql]
+      processors: [memory_limiter, resource_detection, resource/common, batch]
+      exporters: [otlp_grpc/querycomment]
+    logs:
+      receivers: [postgresql]
       processors: [memory_limiter, resource_detection, resource/common, batch]
       exporters: [otlp_grpc/querycomment]
