@@ -99,7 +99,7 @@ type metricPostgresqlStmtBlkReadTime struct {
 // init fills postgresql.stmt.blk_read_time metric with initial data.
 func (m *metricPostgresqlStmtBlkReadTime) init() {
 	m.data.SetName("postgresql.stmt.blk_read_time")
-	m.data.SetDescription("Total time spent reading data file blocks by the statement.")
+	m.data.SetDescription("Total time spent reading blocks by the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
 	m.data.Sum().SetIsMonotonic(true)
@@ -156,7 +156,7 @@ type metricPostgresqlStmtBlkWriteTime struct {
 // init fills postgresql.stmt.blk_write_time metric with initial data.
 func (m *metricPostgresqlStmtBlkWriteTime) init() {
 	m.data.SetName("postgresql.stmt.blk_write_time")
-	m.data.SetDescription("Total time spent writing data file blocks by the statement.")
+	m.data.SetDescription("Total time spent writing blocks by the statement.")
 	m.data.SetUnit("ms")
 	m.data.SetEmptySum()
 	m.data.Sum().SetIsMonotonic(true)
@@ -1128,12 +1128,6 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 	}
 	if mbc.ResourceAttributes.DbSystem.MetricsExclude != nil {
 		mb.resourceAttributeExcludeFilter["db.system"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystem.MetricsExclude)
-	}
-	if mbc.ResourceAttributes.DbSystemName.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["db.system.name"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystemName.MetricsInclude)
-	}
-	if mbc.ResourceAttributes.DbSystemName.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["db.system.name"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystemName.MetricsExclude)
 	}
 
 	for _, op := range options {

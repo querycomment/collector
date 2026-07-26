@@ -28,13 +28,6 @@ func (rb *ResourceBuilder) SetDbSystem(val string) {
 	}
 }
 
-// SetDbSystemName sets provided value as "db.system.name" attribute.
-func (rb *ResourceBuilder) SetDbSystemName(val string) {
-	if rb.config.DbSystemName.Enabled {
-		rb.res.Attributes().PutStr("db.system.name", val)
-	}
-}
-
 // Emit returns the built resource and resets the internal builder state.
 func (rb *ResourceBuilder) Emit() pcommon.Resource {
 	r := rb.res

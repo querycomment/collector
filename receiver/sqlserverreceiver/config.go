@@ -6,6 +6,7 @@ package sqlserverreceiver
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	upstream "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/sqlserverreceiver"
 	"go.uber.org/multierr"
@@ -64,11 +65,15 @@ func (c QueryMetricsConfig) Validate() error {
 
 type Config struct {
 	upstream.Config `mapstructure:",squash"`
+	ServiceName     string             `mapstructure:"service_name"`
 	QueryMetrics    QueryMetricsConfig `mapstructure:"query_metrics"`
 }
 
 func (c *Config) Validate() error {
 	err := c.Config.Validate()
+	if strings.TrimSpace(c.ServiceName) == "" {
+		err = multierr.Append(err, errors.New("service_name is required"))
+	}
 	err = multierr.Append(err, c.QueryMetrics.Validate())
 	if c.QueryMetrics.Enabled && c.DataSource == "" && (c.Server == "" || c.Username == "" || string(c.Password) == "" || c.Port == 0) {
 		err = multierr.Append(err, errors.New("query_metrics requires datasource or all of server, port, username, and password"))

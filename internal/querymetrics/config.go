@@ -6,28 +6,128 @@ package querymetrics
 import (
 	"errors"
 	"fmt"
+	"time"
 )
 
-const DefaultLimit = 250
+const (
+	DefaultLimit                  = 250
+	MaxQueryTextBytes             = 4 << 10 // 4 KiB
+	defaultMaxPlansPerInterval    = 10
+	defaultPlanCacheSize          = 1_000
+	defaultPlanCacheTTL           = 12 * time.Hour
+	defaultPlanFailureCacheTTL    = 5 * time.Minute
+	defaultPlanQueryTimeout       = 2 * time.Second
+	defaultPlanCollectionTimeout  = 10 * time.Second
+	defaultPlanCollectionInterval = time.Hour
+	defaultMaxPlanBytes           = 1 << 20 // 1 MiB
+	maxPlansPerInterval           = 100
+	maxPlanCacheSize              = 100_000
+	maxPlanBytes                  = 16 << 20 // 16 MiB
+)
 
-type Config struct {
-	Enabled bool `mapstructure:"enabled"`
-	Limit   int  `mapstructure:"limit"`
+type ExplainPlansConfig struct {
+	Enabled            bool          `mapstructure:"enabled"`
+	MaxPerInterval     int           `mapstructure:"max_per_interval"`
+	CacheSize          int           `mapstructure:"cache_size"`
+	CacheTTL           time.Duration `mapstructure:"cache_ttl"`
+	FailureCacheTTL    time.Duration `mapstructure:"failure_cache_ttl"`
+	QueryTimeout       time.Duration `mapstructure:"query_timeout"`
+	CollectionTimeout  time.Duration `mapstructure:"collection_timeout"`
+	CollectionInterval time.Duration `mapstructure:"collection_interval"`
+	MaxPlanBytes       int           `mapstructure:"max_plan_bytes"`
 }
 
-func DefaultConfig() Config {
-	return Config{Limit: DefaultLimit}
+func defaultExplainPlansConfig() ExplainPlansConfig {
+	return ExplainPlansConfig{
+		MaxPerInterval:     defaultMaxPlansPerInterval,
+		CacheSize:          defaultPlanCacheSize,
+		CacheTTL:           defaultPlanCacheTTL,
+		FailureCacheTTL:    defaultPlanFailureCacheTTL,
+		QueryTimeout:       defaultPlanQueryTimeout,
+		CollectionTimeout:  defaultPlanCollectionTimeout,
+		CollectionInterval: defaultPlanCollectionInterval,
+		MaxPlanBytes:       defaultMaxPlanBytes,
+	}
 }
 
-func (c Config) Validate() error {
+func (c ExplainPlansConfig) Validate() error {
 	if !c.Enabled {
 		return nil
 	}
+	var err error
+	if c.MaxPerInterval <= 0 || c.MaxPerInterval > maxPlansPerInterval {
+		err = errors.Join(err, fmt.Errorf("query_metrics.explain_plans.max_per_interval must be between 1 and %d", maxPlansPerInterval))
+	}
+	if c.CacheSize <= 0 || c.CacheSize > maxPlanCacheSize {
+		err = errors.Join(err, fmt.Errorf("query_metrics.explain_plans.cache_size must be between 1 and %d", maxPlanCacheSize))
+	}
+	if c.CacheTTL <= 0 {
+		err = errors.Join(err, errors.New("query_metrics.explain_plans.cache_ttl must be greater than zero"))
+	}
+	if c.FailureCacheTTL <= 0 {
+		err = errors.Join(err, errors.New("query_metrics.explain_plans.failure_cache_ttl must be greater than zero"))
+	}
+	if c.QueryTimeout <= 0 {
+		err = errors.Join(err, errors.New("query_metrics.explain_plans.query_timeout must be greater than zero"))
+	}
+	if c.CollectionTimeout <= 0 {
+		err = errors.Join(err, errors.New("query_metrics.explain_plans.collection_timeout must be greater than zero"))
+	}
+	if c.CollectionInterval <= 0 {
+		err = errors.Join(err, errors.New("query_metrics.explain_plans.collection_interval must be greater than zero"))
+	}
+	if c.MaxPlanBytes <= 0 || c.MaxPlanBytes > maxPlanBytes {
+		err = errors.Join(err, fmt.Errorf("query_metrics.explain_plans.max_plan_bytes must be between 1 and %d", maxPlanBytes))
+	}
+	return err
+}
+
+type Config struct {
+	Enabled      bool               `mapstructure:"enabled"`
+	Limit        int                `mapstructure:"limit"`
+	ExplainPlans ExplainPlansConfig `mapstructure:"explain_plans"`
+}
+
+func DefaultConfig() Config {
+	return Config{
+		Limit:        DefaultLimit,
+		ExplainPlans: defaultExplainPlansConfig(),
+	}
+}
+
+func (c Config) Validate() error {
+	if c.ExplainPlans.Enabled && !c.Enabled {
+		return errors.New("query_metrics.explain_plans requires query_metrics.enabled")
+	}
+	if !c.Enabled {
+		return nil
+	}
+	var err error
 	if c.Limit <= 0 {
-		return errors.New("query_metrics.limit must be greater than zero")
+		err = errors.Join(err, errors.New("query_metrics.limit must be greater than zero"))
 	}
 	if c.Limit > 10_000 {
-		return fmt.Errorf("query_metrics.limit must not exceed 10000, got %d", c.Limit)
+		err = errors.Join(err, fmt.Errorf("query_metrics.limit must not exceed 10000, got %d", c.Limit))
 	}
-	return nil
+	return errors.Join(err, c.ExplainPlans.Validate())
+}
+
+// ValidateCandidateLimit checks the common top-N candidate-pool bounds.
+func ValidateCandidateLimit(limit, candidateLimit, maximum int) error {
+	switch {
+	case candidateLimit <= 0:
+		return errors.New("query_metrics.candidate_limit must be greater than zero")
+	case candidateLimit < limit:
+		return fmt.Errorf(
+			"query_metrics.candidate_limit must be at least query_metrics.limit (%d), got %d",
+			limit, candidateLimit,
+		)
+	case candidateLimit > maximum:
+		return fmt.Errorf(
+			"query_metrics.candidate_limit must not exceed %d, got %d",
+			maximum, candidateLimit,
+		)
+	default:
+		return nil
+	}
 }

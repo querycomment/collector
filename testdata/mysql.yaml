@@ -1,5 +1,6 @@
 receivers:
   mysql:
+    service_name: ${env:QC_SERVICE_NAME}
     endpoint: ${env:MYSQL_HOST}:${env:MYSQL_PORT:-3306}
     username: ${env:MYSQL_USER}
     password: ${env:MYSQL_PASSWORD}

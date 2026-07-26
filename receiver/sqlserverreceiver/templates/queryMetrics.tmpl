@@ -3,18 +3,16 @@ WITH qstats_recent AS (
   SELECT
     qs.query_hash,
     qs.query_plan_hash,
+    qs.plan_handle,
     qs.sql_handle,
     qs.statement_start_offset,
     qs.statement_end_offset,
     qs.last_execution_time,
-{{if .AzureSQL}}    DB_ID() AS database_id{{else}}    COALESCE(
-      TRY_CONVERT(int, (
-        SELECT value
-        FROM sys.dm_exec_plan_attributes(qs.plan_handle)
-        WHERE attribute = N'dbid'
-      )),
-      DB_ID()
-    ) AS database_id{{end}}{{range .Fields}},
+{{if .AzureSQL}}    DB_ID() AS database_id{{else}}    TRY_CONVERT(int, (
+      SELECT value
+      FROM sys.dm_exec_plan_attributes(qs.plan_handle)
+      WHERE attribute = N'dbid'
+    )) AS database_id{{end}}{{range .Fields}},
     qs.{{.}}{{end}}
   FROM sys.dm_exec_query_stats AS qs
   WHERE qs.query_hash IS NOT NULL
@@ -27,6 +25,7 @@ qstats_grouped AS (
     query_plan_hash,
     database_id,
     MAX(CONCAT(
+      CONVERT(varchar(130), CONVERT(binary(64), plan_handle), 1),
       CONVERT(varchar(130), CONVERT(binary(64), sql_handle), 1),
       CONVERT(varchar(10), CONVERT(binary(4), statement_start_offset), 1),
       CONVERT(varchar(10), CONVERT(binary(4), statement_end_offset), 1)
@@ -50,15 +49,20 @@ candidates AS (
 SELECT
   candidates.query_hash,
   candidates.query_plan_hash,
+  representative.plan_handle,
+  representative.statement_start_offset,
+  representative.statement_end_offset,
+  candidates.database_id,
   resolved.statement_text,
-{{if .AzureSQL}}  DB_NAME() AS database_name{{else}}  COALESCE(DB_NAME(candidates.database_id), DB_NAME()) AS database_name{{end}}{{range .Fields}},
+{{if .AzureSQL}}  COALESCE(DB_NAME(), N'') AS database_name{{else}}  COALESCE(DB_NAME(candidates.database_id), N'') AS database_name{{end}}{{range .Fields}},
   candidates.{{.}}{{end}}
 FROM candidates
 CROSS APPLY (VALUES (
   CONVERT(varbinary(64), SUBSTRING(candidates.representative_tuple, 1, 130), 1),
-  CONVERT(int, CONVERT(binary(4), SUBSTRING(candidates.representative_tuple, 131, 10), 1)),
-  CONVERT(int, CONVERT(binary(4), SUBSTRING(candidates.representative_tuple, 141, 10), 1))
-)) AS representative(sql_handle, statement_start_offset, statement_end_offset)
+  CONVERT(varbinary(64), SUBSTRING(candidates.representative_tuple, 131, 130), 1),
+  CONVERT(int, CONVERT(binary(4), SUBSTRING(candidates.representative_tuple, 261, 10), 1)),
+  CONVERT(int, CONVERT(binary(4), SUBSTRING(candidates.representative_tuple, 271, 10), 1))
+)) AS representative(plan_handle, sql_handle, statement_start_offset, statement_end_offset)
 CROSS APPLY sys.dm_exec_sql_text(representative.sql_handle) AS sql_text
 CROSS APPLY (VALUES (
   SUBSTRING(

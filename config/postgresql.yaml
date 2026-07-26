@@ -23,6 +23,7 @@ receivers:
             enabled: false
 
   postgresql:
+    service_name: ${env:QC_SERVICE_NAME}
     endpoint: ${env:PG_HOST}:${env:PG_PORT:-5432}
     transport: tcp
     username: ${env:PG_USER}
@@ -36,6 +37,9 @@ receivers:
     query_metrics:
       enabled: ${env:QC_QUERY_METRICS_ENABLED:-true}
       limit: ${env:QC_QUERY_METRICS_LIMIT:-250}
+      explain_plans:
+        enabled: ${env:QC_QUERY_PLANS_ENABLED:-false}
+        collection_interval: ${env:QC_QUERY_PLANS_COLLECTION_INTERVAL:-1h}
 
 processors:
   memory_limiter:
@@ -48,17 +52,8 @@ processors:
     override: true
     system:
       hostname_sources: [dns, os]
-  resource/database:
+  resource/common:
     attributes:
-      - key: qc_agent_version
-        value: ${env:QC_AGENT_VERSION:-0.1.2}
-        action: insert
-      - key: db.system
-        value: postgresql
-        action: upsert
-      - key: service.name
-        value: ${env:QC_DATABASE_NAME}
-        action: upsert
       - key: deployment.environment
         value: ${env:OTEL_ENVIRONMENT:-production}
         action: upsert
@@ -90,5 +85,9 @@ service:
   pipelines:
     metrics:
       receivers: [host_metrics, postgresql]
-      processors: [memory_limiter, resource_detection, resource/database, batch]
+      processors: [memory_limiter, resource_detection, resource/common, batch]
+      exporters: [otlp_grpc/querycomment]
+    logs:
+      receivers: [postgresql]
+      processors: [memory_limiter, resource_detection, resource/common, batch]
       exporters: [otlp_grpc/querycomment]

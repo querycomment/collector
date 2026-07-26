@@ -4,7 +4,7 @@ scope_name: github.com/querycomment/collector
 status:
   class: receiver
   stability:
-    beta: [metrics]
+    beta: [metrics, logs]
   distributions: [querycomment]
   codeowners:
     active: [querycomment]
@@ -13,10 +13,6 @@ resource_attributes:
   db.system:
     enabled: true
     description: The database system.
-    type: string
-  db.system.name:
-    enabled: true
-    description: The database system name.
     type: string
 attributes:
   database_name:
@@ -218,3 +214,9 @@ metrics:
       aggregation_temporality: cumulative
     attributes: *query_attributes
     stability: development
+tests:
+  config:
+  goleak:
+    ignore:
+      any:
+        - github.com/hashicorp/golang-lru/v2/expirable.NewLRU[...].func1

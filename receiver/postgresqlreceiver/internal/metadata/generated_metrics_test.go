@@ -137,7 +137,6 @@ func TestMetricsBuilder(t *testing.T) {
 
 			rb := mb.NewResourceBuilder()
 			rb.SetDbSystem("db.system-val")
-			rb.SetDbSystemName("db.system.name-val")
 			res := rb.Emit()
 			metrics := mb.Emit(WithResource(res))
 
@@ -171,7 +170,7 @@ func TestMetricsBuilder(t *testing.T) {
 					validatedMetrics["postgresql.stmt.blk_read_time"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
-					assert.Equal(t, "Total time spent reading data file blocks by the statement.", mi.Description())
+					assert.Equal(t, "Total time spent reading blocks by the statement.", mi.Description())
 					assert.Equal(t, "ms", mi.Unit())
 					assert.True(t, mi.Sum().IsMonotonic())
 					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())
@@ -197,7 +196,7 @@ func TestMetricsBuilder(t *testing.T) {
 					validatedMetrics["postgresql.stmt.blk_write_time"] = true
 					assert.Equal(t, pmetric.MetricTypeSum, mi.Type())
 					assert.Equal(t, 1, mi.Sum().DataPoints().Len())
-					assert.Equal(t, "Total time spent writing data file blocks by the statement.", mi.Description())
+					assert.Equal(t, "Total time spent writing blocks by the statement.", mi.Description())
 					assert.Equal(t, "ms", mi.Unit())
 					assert.True(t, mi.Sum().IsMonotonic())
 					assert.Equal(t, pmetric.AggregationTemporalityCumulative, mi.Sum().AggregationTemporality())

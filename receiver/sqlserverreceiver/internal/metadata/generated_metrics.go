@@ -1216,12 +1216,6 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 	if mbc.ResourceAttributes.DbSystem.MetricsExclude != nil {
 		mb.resourceAttributeExcludeFilter["db.system"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystem.MetricsExclude)
 	}
-	if mbc.ResourceAttributes.DbSystemName.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["db.system.name"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystemName.MetricsInclude)
-	}
-	if mbc.ResourceAttributes.DbSystemName.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["db.system.name"] = filter.CreateFilter(mbc.ResourceAttributes.DbSystemName.MetricsExclude)
-	}
 
 	for _, op := range options {
 		op.apply(mb)
