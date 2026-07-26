@@ -16,9 +16,9 @@ func TestDatabaseConfigsRequireReceiverServiceName(t *testing.T) {
 		file     string
 		receiver string
 	}{
-		{file: "mysql.yaml", receiver: "mysql"},
-		{file: "postgresql.yaml", receiver: "postgresql"},
-		{file: "sqlserver.yaml", receiver: "sqlserver"},
+		{file: "mysql.yaml", receiver: "qc_mysql"},
+		{file: "postgresql.yaml", receiver: "qc_postgresql"},
+		{file: "sqlserver.yaml", receiver: "qc_sqlserver"},
 	} {
 		t.Run(test.file, func(t *testing.T) {
 			cfg := readConfig(t, test.file)

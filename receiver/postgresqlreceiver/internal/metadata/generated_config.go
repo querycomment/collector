@@ -27,7 +27,7 @@ func (ms *MetricConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
-// MetricsConfig provides config for postgresql metrics.
+// MetricsConfig provides config for qc_postgresql metrics.
 type MetricsConfig struct {
 	PostgresqlStmtBlkReadTime       MetricConfig `mapstructure:"postgresql.stmt.blk_read_time"`
 	PostgresqlStmtBlkWriteTime      MetricConfig `mapstructure:"postgresql.stmt.blk_write_time"`
@@ -130,7 +130,7 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
-// ResourceAttributesConfig provides config for postgresql resource attributes.
+// ResourceAttributesConfig provides config for qc_postgresql resource attributes.
 type ResourceAttributesConfig struct {
 	DbSystem ResourceAttributeConfig `mapstructure:"db.system"`
 }
@@ -143,7 +143,7 @@ func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	}
 }
 
-// MetricsBuilderConfig is a configuration for postgresql metrics builder.
+// MetricsBuilderConfig is a configuration for qc_postgresql metrics builder.
 type MetricsBuilderConfig struct {
 	Metrics            MetricsConfig            `mapstructure:"metrics"`
 	ResourceAttributes ResourceAttributesConfig `mapstructure:"resource_attributes"`

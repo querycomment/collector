@@ -1,4 +1,4 @@
-type: postgresql
+type: qc_postgresql
 display_name: QueryComment PostgreSQL Receiver
 scope_name: github.com/querycomment/collector
 status:

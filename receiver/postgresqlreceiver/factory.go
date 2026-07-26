@@ -57,7 +57,8 @@ func createMetricsReceiver(
 ) (receiver.Metrics, error) {
 	cfg := receiverConfig.(*Config)
 	next = querymetrics.NewResourceMetricsConsumer(next, "postgresql", cfg.ServiceName, settings)
-	base, err := upstream.NewFactory().CreateMetrics(ctx, settings, &cfg.Config, next)
+	upstreamFactory := upstream.NewFactory()
+	base, err := upstreamFactory.CreateMetrics(ctx, receiverutil.SettingsWithType(settings, upstreamFactory.Type()), &cfg.Config, next)
 	if err != nil || !cfg.QueryMetrics.Enabled {
 		return base, err
 	}

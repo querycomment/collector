@@ -22,7 +22,7 @@ receivers:
           system.network.connections:
             enabled: false
 
-  mysql:
+  qc_mysql:
     service_name: ${env:QC_SERVICE_NAME}
     endpoint: ${env:MYSQL_HOST}:${env:MYSQL_PORT:-3306}
     transport: tcp
